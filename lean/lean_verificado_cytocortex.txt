@@ -1,0 +1,49 @@
+Module: CytoCortex.lean
+Compiler: Lean 4.36.0 (bare kernel, 0 Mathlib)
+ExitCode: 0
+DeclaredTheorems: 63
+ZeroSorry: True | ZeroNativeDecide: True | ZeroWarnings: True
+NegativeControlsRejected: 6/6
+--- Negative Controls ---
+  NegControl_CytoCortex_1.lean: exit=1 rejected=True
+  NegControl_CytoCortex_2.lean: exit=1 rejected=True
+  NegControl_CytoCortex_3.lean: exit=1 rejected=True
+  NegControl_CytoCortex_4.lean: exit=1 rejected=True
+  NegControl_CytoCortex_5.lean: exit=1 rejected=True
+  NegControl_CytoCortex_6.lean: exit=1 rejected=True
+--- Axiom Audit Output ---
+'CytoCortex.int_sq_nonneg' depends on axioms: [propext, Quot.sound]
+'CytoCortex.dendron_nonmonotonic_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.dendron_solves_xor_single_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.monotone_unit_cannot_separate_xor' depends on axioms: [propext, Quot.sound]
+'CytoCortex.shunt_veto_zero_write' depends on axioms: [propext, Quot.sound]
+'CytoCortex.shunt_veto_unit_retention' depends on axioms: [propext, Quot.sound]
+'CytoCortex.shunt_filler_state_invariant' depends on axioms: [propext, Quot.sound]
+'CytoCortex.shunt_multi_step_filler_invariance' depends on axioms: [propext, Quot.sound]
+'CytoCortex.divisive_shunt_attenuates' depends on axioms: [propext, Quot.sound]
+'CytoCortex.C.normSq_bind' depends on axioms: [propext, Quot.sound]
+'CytoCortex.C.oscillon_unit_isometry' depends on axioms: [propext, Quot.sound]
+'CytoCortex.C.pi_negation_flips_sign' depends on axioms: [propext, Quot.sound]
+'CytoCortex.C.pi_negation_involution' depends on axioms: [propext, Quot.sound]
+'CytoCortex.C.quarter_turn_order_4' depends on axioms: [propext, Quot.sound]
+'CytoCortex.C.oscillon_exact_bind_unbind' depends on axioms: [propext, Quot.sound]
+'CytoCortex.astrocyte_base_immutable' does not depend on any axioms
+'CytoCortex.astrocyte_zero_forgetting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.calibron_uncertainty_nonneg_4' depends on axioms: [propext, Quot.sound]
+'CytoCortex.calibron_consensus_zero_4' depends on axioms: [propext, Quot.sound]
+'CytoCortex.calibron_precision_convex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.system1_easy_halts_in_one' depends on axioms: [propext]
+'CytoCortex.system2_hard_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.sparsemax_nonneg' depends on axioms: [propext, Quot.sound]
+'CytoCortex.sparsemax_exact_zero_distractor' depends on axioms: [propext]
+'CytoCortex.sparsemax_positive_needle' depends on axioms: [propext, Quot.sound]
+'CytoCortex.alu_log_mul_identity' depends on axioms: [propext]
+'CytoCortex.nmu_exact_mul_two' depends on axioms: [propext]
+'CytoCortex.cytocortex_unified_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.delta_triangular_two_step_equiv' depends on axioms: [propext]
+'CytoCortex.metaplastic_occ_nonneg' depends on axioms: [propext, Quot.sound]
+'CytoCortex.metaplastic_brake_suppresses_write' depends on axioms: [propext, Quot.sound]
+'CytoCortex.metaplastic_occupied_key_exact_veto' depends on axioms: [propext, Quot.sound]
+'CytoCortex.episodic_bank_disabled_restores_base' does not depend on any axioms
+'CytoCortex.episodic_bank_per_query_zero_forgetting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.cytocortex_v11_unified_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]

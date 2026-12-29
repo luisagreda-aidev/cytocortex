@@ -1,0 +1,77 @@
+cff-version: 1.2.0
+message: "If you use CytoCortex, its formal Lean 4 proofs, pure-Rust kernels, Triton 3.6.0 kernels, or polyneuronal benchmarks, please cite this work."
+type: software
+title: "CytoCortex: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes"
+version: 1.1.0
+doi: "10.5281/zenodo.25764814"
+date-released: 2026-12-29
+license: MIT
+url: "https://doi.org/10.5281/zenodo.25764814"
+repository-code: "https://github.com/luisagreda-aidev/cytocortex"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25764814"
+    description: "Zenodo archival preprint and release bundle for CytoCortex v1.1.0"
+authors:
+  - family-names: "Agreda Gonzalez"
+    given-names: "Luis Eduardo"
+    email: "luisagreda.ai@gmail.com"
+    orcid: "https://orcid.org/0009-0005-0761-9337"
+    affiliation: "Independent Researcher, Caracas, Venezuela"
+keywords:
+  - polyneuronal microcircuits
+  - dendritic computation
+  - shunting inhibition
+  - metaplastic memory protection
+  - complex phasor networks
+  - tripartite astrocyte fast weights
+  - episodic continual learning
+  - epistemic uncertainty
+  - sparsemax
+  - neural arithmetic logic units
+  - triton kernels
+  - formal verification
+  - lean 4
+  - continual learning
+abstract: >-
+  Modern deep learning reduces the neocortex to a single homogeneous point-neuron
+  abstraction. CytoCortex v1.1 replaces homogeneous layers with a competitive
+  thalamic-gated parallel polyneuronal cortical microcircuit uniting six specialized
+  biophysical cell classes over one shared embedding: Pyramidal Dendrons (dCaAP +
+  chunked triangular-solve O(1) Gated DeltaNet), Metaplastic Key-Occupancy
+  Surprise-Shunting Interneurons, Non-Commutative Complex Phasor Oscillons in C^d
+  with progressive rational-phase locking, Tripartite Astrocytes with persistent
+  per-query 0-BP EpisodicDomainBank consolidation, Prior-Anchored Epistemic
+  Calibrons with active-subset wall-clock System-1/System-2 VOI halting, and
+  Sparsemax Pointers paired with Sign-Exact Neural ALUs, trained with DecoupledAdam.
+  All structural invariants are machine-checked in bare Lean 4.36.0 (63 theorems,
+  6 falsified negative controls), mirrored in a zero-dependency Rust crate (8/8
+  tests, <6.1e-8 PyTorch parity), and validated across eight benchmarks including
+  a 22.89M-parameter real Spanish LM (50M tokens, Kaggle 2x T4 DDP, fused Triton
+  3.6.0 kernels with 3.96x speedup, 4x KV-cache reduction, and 0.000 bpb earlier-
+  domain continual learning forgetting across 4 unseen domains).
+references:
+  - type: software
+    title: "Glypton-Dendron: Biophysical Active-Dendrite Compartmentalization, Zero-Forgetting 200-Task Continual Learning Without Task IDs or Replay, and VOI Routing"
+    authors:
+      - family-names: "Agreda Gonzalez"
+        given-names: "Luis Eduardo"
+        orcid: "https://orcid.org/0009-0005-0761-9337"
+    year: 2026
+    doi: "10.5281/zenodo.25709170"
+  - type: software
+    title: "Glypton-Dendron-H2: Dual-Phase Hybrid Active-Dendrite Language Models with 4x Smaller KV-Cache, Negative-Eigenvalue Gated DeltaNet Memory, and Zero-Backprop Continual Adaptation"
+    authors:
+      - family-names: "Agreda Gonzalez"
+        given-names: "Luis Eduardo"
+        orcid: "https://orcid.org/0009-0005-0761-9337"
+    year: 2026
+    doi: "10.5281/zenodo.25738856"
+  - type: software
+    title: "Polar-Woodbury Target Propagation (PWTP v0.8.0)"
+    authors:
+      - family-names: "Agreda Gonzalez"
+        given-names: "Luis Eduardo"
+        orcid: "https://orcid.org/0009-0005-0761-9337"
+    year: 2026
+    doi: "10.5281/zenodo.25706322"

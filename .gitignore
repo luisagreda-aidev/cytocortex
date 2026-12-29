@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Rust build artifacts
+crates/cytocortex_rs/target/
+**/target/
+
+# LaTeX intermediates & release bundles
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.xdv
+paper/*.zip
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

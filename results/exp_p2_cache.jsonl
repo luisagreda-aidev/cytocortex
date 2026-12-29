@@ -1,0 +1,40 @@
+{"kind": "mod5", "result": {"arm": "oscillon", "seed": 303, "params": 35717, "accs": {"T24": 1.0, "T64": 1.0, "T128": 1.0, "T256": 1.0, "T512": 1.0}}}
+{"kind": "mod5", "result": {"arm": "oscillon", "seed": 505, "params": 35717, "accs": {"T24": 0.25, "T64": 0.2031, "T128": 0.1992, "T256": 0.1914, "T512": 0.2227}}}
+{"kind": "mod5", "result": {"arm": "oscillon", "seed": 404, "params": 35717, "accs": {"T24": 1.0, "T64": 1.0, "T128": 1.0, "T256": 1.0, "T512": 1.0}}}
+{"kind": "mod5", "result": {"arm": "oscillon", "seed": 101, "params": 35717, "accs": {"T24": 1.0, "T64": 1.0, "T128": 1.0, "T256": 1.0, "T512": 1.0}}}
+{"kind": "mod5", "result": {"arm": "oscillon", "seed": 202, "params": 35717, "accs": {"T24": 1.0, "T64": 1.0, "T128": 1.0, "T256": 1.0, "T512": 1.0}}}
+{"kind": "mod5", "result": {"arm": "transformer", "seed": 202, "params": 55981, "accs": {"T24": 0.1836, "T64": 0.1914, "T128": 0.2539, "T256": 0.2031, "T512": 0.207}}}
+{"kind": "mod5", "result": {"arm": "transformer", "seed": 404, "params": 55981, "accs": {"T24": 0.1602, "T64": 0.1992, "T128": 0.1992, "T256": 0.1758, "T512": 0.1836}}}
+{"kind": "mod5", "result": {"arm": "transformer", "seed": 505, "params": 55981, "accs": {"T24": 0.1992, "T64": 0.1836, "T128": 0.1836, "T256": 0.1953, "T512": 0.1953}}}
+{"kind": "mod5", "result": {"arm": "transformer", "seed": 303, "params": 55981, "accs": {"T24": 0.2578, "T64": 0.2578, "T128": 0.1992, "T256": 0.2422, "T512": 0.1562}}}
+{"kind": "mod5", "result": {"arm": "transformer", "seed": 101, "params": 55981, "accs": {"T24": 0.1992, "T64": 0.1992, "T128": 0.2188, "T256": 0.2344, "T512": 0.2109}}}
+{"kind": "mod5", "result": {"arm": "gru", "seed": 101, "params": 28709, "accs": {"T24": 0.2227, "T64": 0.2148, "T128": 0.1758, "T256": 0.1914, "T512": 0.2266}}}
+{"kind": "mod5", "result": {"arm": "gru", "seed": 202, "params": 28709, "accs": {"T24": 0.1562, "T64": 0.2109, "T128": 0.2148, "T256": 0.1758, "T512": 0.1719}}}
+{"kind": "mod5", "result": {"arm": "gru", "seed": 303, "params": 28709, "accs": {"T24": 0.1641, "T64": 0.1641, "T128": 0.2266, "T256": 0.2109, "T512": 0.1758}}}
+{"kind": "mod5", "result": {"arm": "gru", "seed": 505, "params": 28709, "accs": {"T24": 0.1719, "T64": 0.1992, "T128": 0.1914, "T256": 0.207, "T512": 0.1641}}}
+{"kind": "mod5", "result": {"arm": "gru", "seed": 404, "params": 28709, "accs": {"T24": 0.207, "T64": 0.1953, "T128": 0.207, "T256": 0.2266, "T512": 0.1523}}}
+{"kind": "mod5", "result": {"arm": "deltanet", "seed": 101, "params": 53445, "accs": {"T24": 0.1953, "T64": 0.1992, "T128": 0.2305, "T256": 0.2227, "T512": 0.2148}}}
+{"kind": "mod5", "result": {"arm": "deltanet", "seed": 303, "params": 53445, "accs": {"T24": 0.2734, "T64": 0.1836, "T128": 0.1914, "T256": 0.1797, "T512": 0.2305}}}
+{"kind": "mod5", "result": {"arm": "deltanet", "seed": 202, "params": 53445, "accs": {"T24": 0.1797, "T64": 0.2109, "T128": 0.1914, "T256": 0.1562, "T512": 0.2305}}}
+{"kind": "negswap", "result": {"arm": "oscillon", "seed": 101, "params": 36052, "accs": {"H4": 1.0, "H16": 0.9961, "H32": 0.7188, "H64": 0.0078}}}
+{"kind": "mod5", "result": {"arm": "deltanet", "seed": 404, "params": 53445, "accs": {"T24": 0.1758, "T64": 0.1875, "T128": 0.25, "T256": 0.1836, "T512": 0.1797}}}
+{"kind": "negswap", "result": {"arm": "transformer", "seed": 101, "params": 56316, "accs": {"H4": 0.6445, "H16": 0.4062, "H32": 0.2773, "H64": 0.2031}}}
+{"kind": "negswap", "result": {"arm": "oscillon", "seed": 303, "params": 36052, "accs": {"H4": 1.0, "H16": 1.0, "H32": 1.0, "H64": 1.0}}}
+{"kind": "negswap", "result": {"arm": "oscillon", "seed": 202, "params": 36052, "accs": {"H4": 1.0, "H16": 1.0, "H32": 1.0, "H64": 1.0}}}
+{"kind": "negswap", "result": {"arm": "transformer", "seed": 404, "params": 56316, "accs": {"H4": 0.6797, "H16": 0.4922, "H32": 0.5039, "H64": 0.5117}}}
+{"kind": "negswap", "result": {"arm": "transformer", "seed": 303, "params": 56316, "accs": {"H4": 0.8594, "H16": 0.4531, "H32": 0.5156, "H64": 0.5391}}}
+{"kind": "negswap", "result": {"arm": "transformer", "seed": 202, "params": 56316, "accs": {"H4": 0.6523, "H16": 0.5117, "H32": 0.4531, "H64": 0.4648}}}
+{"kind": "negswap", "result": {"arm": "transformer", "seed": 505, "params": 56316, "accs": {"H4": 0.6094, "H16": 0.4688, "H32": 0.5625, "H64": 0.4688}}}
+{"kind": "negswap", "result": {"arm": "oscillon", "seed": 404, "params": 36052, "accs": {"H4": 1.0, "H16": 1.0, "H32": 1.0, "H64": 1.0}}}
+{"kind": "negswap", "result": {"arm": "oscillon", "seed": 505, "params": 36052, "accs": {"H4": 1.0, "H16": 1.0, "H32": 1.0, "H64": 1.0}}}
+{"kind": "negswap", "result": {"arm": "gru", "seed": 101, "params": 29044, "accs": {"H4": 1.0, "H16": 0.9453, "H32": 0.4453, "H64": 0.4414}}}
+{"kind": "negswap", "result": {"arm": "gru", "seed": 202, "params": 29044, "accs": {"H4": 1.0, "H16": 1.0, "H32": 0.793, "H64": 0.5273}}}
+{"kind": "negswap", "result": {"arm": "gru", "seed": 303, "params": 29044, "accs": {"H4": 1.0, "H16": 0.9141, "H32": 0.5078, "H64": 0.4531}}}
+{"kind": "negswap", "result": {"arm": "deltanet", "seed": 101, "params": 53780, "accs": {"H4": 1.0, "H16": 1.0, "H32": 1.0, "H64": 0.8242}}}
+{"kind": "negswap", "result": {"arm": "gru", "seed": 404, "params": 29044, "accs": {"H4": 1.0, "H16": 0.9961, "H32": 0.6172, "H64": 0.4492}}}
+{"kind": "mod5", "result": {"arm": "deltanet", "seed": 505, "params": 53445, "accs": {"T24": 0.2305, "T64": 0.2148, "T128": 0.2031, "T256": 0.2148, "T512": 0.1875}}}
+{"kind": "negswap", "result": {"arm": "gru", "seed": 505, "params": 29044, "accs": {"H4": 1.0, "H16": 0.9648, "H32": 0.4961, "H64": 0.543}}}
+{"kind": "negswap", "result": {"arm": "deltanet", "seed": 404, "params": 53780, "accs": {"H4": 1.0, "H16": 1.0, "H32": 0.8516, "H64": 0.5508}}}
+{"kind": "negswap", "result": {"arm": "deltanet", "seed": 303, "params": 53780, "accs": {"H4": 1.0, "H16": 1.0, "H32": 0.7734, "H64": 0.5352}}}
+{"kind": "negswap", "result": {"arm": "deltanet", "seed": 202, "params": 53780, "accs": {"H4": 1.0, "H16": 1.0, "H32": 0.832, "H64": 0.3711}}}
+{"kind": "negswap", "result": {"arm": "deltanet", "seed": 505, "params": 53780, "accs": {"H4": 1.0, "H16": 0.9844, "H32": 0.8281, "H64": 0.2617}}}

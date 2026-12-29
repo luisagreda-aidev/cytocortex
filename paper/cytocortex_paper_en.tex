@@ -1,0 +1,577 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.88in,headheight=14.5pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,margin=0.2cm}
+
+\definecolor{accent}{HTML}{0D5C5C}
+\definecolor{rowtint}{HTML}{F2F7F7}
+\newcommand{\cyto}{\textsc{CytoCortex}}
+\newcommand{\gd}{\textsc{Glypton-Dendron}}
+\newcommand{\gdh}{\textsc{Glypton-Dendron-H2}}
+\newcommand{\dcaap}{\operatorname{dCaAP}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
+\emergencystretch=1.8em
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\cyto{} (v1.1): Polyneuronal Cortical Microcircuits \& 63 Lean~4 Proofs}}
+\fancyhead[R]{\footnotesize\textcolor{gray!75!black}{L.\ E.\ Agreda Gonzalez}}
+\fancyfoot[C]{\footnotesize\thepage}
+
+\begin{document}
+\thispagestyle{plain}
+
+% --- Signature Zenodo Monograph Title Block ---
+\begin{center}
+  {\fontsize{15.5}{19.0}\selectfont\bfseries CytoCortex: Polyneuronal Cortical Microcircuits\\[0.16em]
+  Replacing Homogeneous Point Neurons with Six\\[0.16em]
+  Formally Verified Biophysical Cell Classes\par}
+  \vspace{0.3em}
+  {\large\itshape Metaplastic Shunt-Gate DeltaNet, Non-Commutative Complex Oscillons, Per-Query 0-BP\\
+  Episodic Astrocytes, Triton~3.6.0 23M Language Scaling, Pure-Rust Parity, and 63 Lean~4 Proofs\par}
+  \vspace{0.55em}
+  {\large\bfseries Luis Eduardo Agreda Gonzalez\par}
+  \vspace{0.15em}
+  {\normalsize Independent Researcher, Caracas, Venezuela\par}
+  \vspace{0.12em}
+  {\small\texttt{ORCID: \href{https://orcid.org/0009-0005-0761-9337}{0009-0005-0761-9337}} \;\;|\;\; \texttt{Email: \href{mailto:luisagreda.ai@gmail.com}{luisagreda.ai@gmail.com}}\par}
+  \vspace{0.10em}
+  {\small\texttt{Open-Source Framework: \href{https://github.com/luisagreda-aidev/cytocortex}{https://github.com/luisagreda-aidev/cytocortex}}\par}
+  \vspace{0.10em}
+  {\small\texttt{Paper~I: \href{https://doi.org/10.5281/zenodo.25709170}{doi:10.5281/zenodo.25709170}} \;\;|\;\; \texttt{Paper~II: \href{https://doi.org/10.5281/zenodo.25738856}{doi:10.5281/zenodo.25738856}} \;\;|\;\; \texttt{PWTP: \href{https://doi.org/10.5281/zenodo.25706322}{doi:10.5281/zenodo.25706322}}\par}
+  \vspace{0.15em}
+  {\small\texttt{Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25764814}{10.5281/zenodo.25764814}} \;\;|\;\; \texttt{Paper~III (v1.1.0)} \;\;|\;\; December 29, 2026\par}
+\end{center}
+\vspace{-0.45em}
+
+\begin{abstract}\footnotesize
+\noindent
+Modern deep learning compresses the biological neocortex into a single homogeneous abstraction: the additive point neuron $y = \sigma(w^\top x + b)$ paired with uniform global Softmax attention.
+Forcing one scalar unit to serve mutually antagonistic computational objectives---fast reaction vs.\ iterative reflection, online plasticity vs.\ immutable retention, smooth generalization vs.\ exact discrete copying, and bounded $O(1)$ memory vs.\ infinite-horizon fidelity---induces six structural walls: filler memory pollution (including same-vocabulary distractors), modular state drift, catastrophic forgetting (including overlapping-key contradictory domains), far-OOD overconfident hallucination, Softmax context dilution, and arithmetic extrapolation collapse.
+Continuing our companion monographs (\gd{}, \texttt{doi:10.5281/zenodo.25709170}; \gdh{}, \texttt{doi:10.5281/zenodo.25738856}), we present \textbf{\cyto{} (\texttt{v1.1.0})}---a general, strictly causal, single-embedding \emph{parallel polyneuronal cortical microcircuit} uniting six mathematically distinct biophysical cell classes under non-starving thalamic routing and per-cell-class \textbf{\textsf{DecoupledAdam}}:
+(1)~\textbf{Pyramidal Dendrons} ($\dcaap$ basal subunits with exact Parallel-Chunk WY \texttt{solve\_triangular} $O(1)$ Gated DeltaNet);
+(2)~\textbf{Metaplastic Surprise-Shunting Interneurons} combining causal fast-EMA prediction surprise with exact $O(1)$ key-occupancy covariance $K_{\mathrm{occ},t} = \sum_{j<t} m_j^{\mathrm{pre}} k_j k_j^\top$ to freeze $S_t = S_{t-1}$ bit-for-bit even on \emph{same-vocabulary} adversarial distractors;
+(3)~\textbf{Non-Commutative Complex Phasor Oscillons} in $\C^d$ (exact unit-norm rotations $|e^{i\omega_t}|=1$, entorhinal multi-scale initialization, late narrow rational-phase locking, involutive $\pi$-negation, and $O(d)$ phase bind/unbind);
+(4)~\textbf{Tripartite Astrocytes} with persistent per-query \texttt{0-BP} \textbf{\texttt{EpisodicDomainBank}} consolidation disambiguating overlapping-key contradictory domains via causal glial episode traces;
+(5)~\textbf{Prior-Anchored Epistemic Calibrons} (single-pass dispersion $U_{\mathrm{epi}} \ge 0$ driving OOD abstention and active-subset System-1/System-2 wall-clock halting); and
+(6)~\textbf{QK-Norm Sparsemax Pointers} paired with \textbf{Multilinear Neural ALUs} (NAU+NMU).
+We establish five independently audited formal, controlled, adversarial, and real-language results:
+\textbf{(1)~Formal Verification \& Pure-Rust Parity (\S\ref{sec:formal}):} All structural invariants are machine-checked in bare Lean~4.36.0 (\textbf{63 theorems/lemmas}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 0~warnings, \textbf{6/6} falsified negative controls rejected) and mirrored in a zero-dependency pure-Rust crate (\texttt{cytocortex\_rs}, \textbf{8/8} release tests, max PyTorch parity error \textbf{$6.10{\times}10^{-8}$}).
+\textbf{(2)~Isolated 5-Seed Pillar Benchmarks (\texttt{EXP-P1}--\texttt{EXP-P5}, \S\ref{sec:isolated}):} Shunt-Gate delivers \textbf{$+51.41$\,pp} over unshunted DeltaNet at $32\times$ OOD filler ($L{=}1024$, $91.64\%$ exact veto, $5/5$ seeds); Oscillon reaches \textbf{$84.45\%$} on $16\times$ OOD $\Z_5$ ($4/5$ seeds $100\%$, $+65.39$\,pp vs.\ Transformer) and \textbf{$80.16\%$} on $10.7\times$ OOD $\pi$-negation; Astrocyte 0-BP retains $+22.98$\,pp over BP-FT with $0.00$\,pp forgetting; Calibron reaches \textbf{$1.0000$} far-OOD AUROC ($1\times$ pass) and real \textbf{$1.60\times$ CPU wall-clock speedup} ($1.99\times$ fewer steps) at $100.0\%$ accuracy; Sparsemax eliminates $99.86\%$ of distractors at $64\times$ OOD ($0.9854$ vs.\ $0.0304$ cosine) and NAU+NMU reaches $R^2{=}1.0000$ at $100\times$ OOD using $8$--$20$ params ($492\times$--$1{,}230\times$ compression).
+\textbf{(3)~Grand Unified Multi-Skill Benchmark \& 6 Causal Ablations (\texttt{EXP-P6 v1.1}, \S\ref{sec:p6}):} Inside one single-embedding general model ($117.4\text{k}$ params), \cyto{} v1.1 jumps $+24.45$\,pp over v1.0 to \textbf{$90.57\% \pm 7.30\%$} unified macro score (\textbf{$+44.04$\,pp} over Transformer, \textbf{$+38.69$\,pp} over DeltaNet, \textbf{$+8.15$\,pp} from \textsf{DecoupledAdam} over Joint AdamW, \textbf{5/5 wins}), strictly dominating every single Leave-One-Cell-Out ablation ($-10.0$ to $-25.1$\,pp drops).
+\textbf{(4)~Breaking Two Adversarial Stress Walls (\texttt{EXP-P7}, \S\ref{sec:p7}):} Under $11.6\times$ OOD \emph{same-vocabulary} adversarial distractors ($L{=}512$), Metaplastic Shunt-Gate achieves \textbf{$100.00\% \pm 0.00\%$} ($5/5$ seeds, $98.23\%$ exact veto, $+62.87$\,pp over static v1.0); across $4$ contradictory domains sharing identical query keys $K_0..K_3$, per-query \texttt{EpisodicDomainBank} reaches \textbf{$93.59\% \pm 4.74\%$} ($100.0\%$ routing, $0.00$\,pp BWT) while honoring the exact $25.63\%$ zero-context Bayes ceiling.
+\textbf{(5)~Real 23M Natural-Language Modeling, Triton~3.6.0 Kernels \& 4-Domain 0-BP Continual Learning (\texttt{EXP-P8}, \S\ref{sec:gpu}):} Trained from scratch on $50.0\text{M}$ real Spanish tokens on Kaggle $2\times$ Tesla~T4 DDP using fused \textbf{Triton~3.6.0} register kernels ($3/3$ fwd/bwd parity $\le 5.7{\times}10^{-6}$, \textbf{$3.96\times$ speedup} to $22.5\text{k}$\,tok/s, $0$ NaN skips), \textsf{CytoCortex-25M v1.1} ($22.89\text{M}$ params, \textbf{$4.0\times$ smaller KV-cache}: $112$ vs.\ $448$\,MB) outperforms parameter-matched \textsf{Transformer-25M} ($-0.139$\,bpb) and \textsf{DeltaNet-25M} ($-0.160$\,bpb) on held-out technical explanations, achieves \textbf{$1.0000$} single-pass radial Far-OOD AUROC, and masters $4$ sequential unseen Spanish domains via 0-BP \texttt{PersistentPhase2Bank} ($2.741 \to \mathbf{0.781}$\,bpb, \textbf{$100.0\%$} routing, \textbf{$0.000$}\,bpb earlier-domain forgetting, $+0.004$/$0.000$\,bpb base drift) while Backprop fine-tuning catastrophically destroys \textsf{Transformer-25M} ($+1.980$\,bpb Wiki forgetting) and \textsf{DeltaNet-25M} ($+2.297$\,bpb).
+\end{abstract}
+
+% =============================================================================
+% 1. Introduction
+% =============================================================================
+\section{Introduction: The Homogeneity Bottleneck}
+\label{sec:intro}
+
+Despite extraordinary advances in scale, contemporary neural architectures---including Transformers \citep{vaswani2017attention,su2024roformer} and state-space / linear-attention models \citep{yang2024gateddeltanet,lieber2024jamba}---share an implicit assumption inherited from McCulloch--Pitts models: every computational unit in the network belongs to a single homogeneous family of additive real-valued point neurons.
+Biological neocortex rejects this assumption categorically.
+A single cortical column coordinates sharply differentiated cellular classes: pyramidal cells with active calcium dendrites \citep{poirazi2003pyramidal,larkum2013cellular,gidon2020dendritic}, chandelier and basket inhibitory interneurons executing divisive shunting \citep{somogyi1998chandelier}, oscillatory phase-coding circuits analogous to entorhinal grid cells \citep{hafting2005grid}, and astrocytic glia modulating tripartite synapses \citep{araque1999tripartite}.
+
+This cellular specialization exists because key cognitive demands are \emph{mathematically incompatible} inside one homogeneous operator:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Bounded $O(1)$ Memory vs.\ Filler Pollution.} Unbounded attention incurs $O(T^2)$ compute and $O(T)$ KV-cache memory, whereas linear-attention / Gated DeltaNet states $S_t \in \R^{d_h \times d_h}$ suffer rapid rank saturation and decay when hundreds of predictable or adversarial filler tokens stream between a stored fact and its query \citep{liu2024lost}.
+  \item \textbf{Real Additive State vs.\ Infinite-Horizon Group Algebra.} Real-valued residual streams and Transformers struggle to extrapolate periodic modular state tracking ($\Z_m$) and multi-hop involutive negation ($\neg^H$) beyond training sequence lengths \citep{deletang2023chomsky}.
+  \item \textbf{Online Plasticity vs.\ Zero Catastrophic Forgetting.} Gradient fine-tuning adapts rapidly to unseen rules or novel technical domains but overwrites prior knowledge \citep{kirkpatrick2017overcoming}, whereas frozen in-context attention struggles on strictly orthogonal or contradictory out-of-distribution hyperplanes.
+  \item \textbf{High-Confidence Extrapolation vs.\ Epistemic Calibration.} Standard ReLU/SiLU and RMSNorm networks emit high-confidence predictions arbitrarily far off the training manifold \citep{hein2019relu} and allocate identical compute depth to trivial and multi-hop inputs.
+  \item \textbf{Softmax Positivity vs.\ Exact Distractor Rejection \& Exact Arithmetic.} Strictly positive Softmax weights leak $O(T)$ background mass under bounded-norm QK-Norm attention as context length $T \to \infty$, while smooth MLPs fail multiplicative extrapolation by orders of magnitude outside their training interval \citep{trask2018nalu,madsen2020neural}.
+\end{enumerate}
+
+\paragraph{Relation to the Glypton Research Series.}
+This monograph is \textbf{Paper~III} of the Glypton program.
+\textbf{Paper~I} (\gd{} \citep{agreda2026glyptondendron}) established active $\dcaap$ dendritic compartmentalization, ATP/MDL metabolic noise defense, and context-free \textsf{Auto-Supermask-16} scaling to $200$ vectorial tasks with $0\%$ forgetting.
+\textbf{Paper~II} (\gdh{} \citep{agreda2026glyptondendronh2}) confronted autoregressive natural-language modeling, diagnosed the Local Temporal-Credit Wall, and demonstrated a Dual-Phase $6{+}2$ active-dendrite/global-attention language backbone beating an iso-parameter Transformer on a $3{,}500$-pair blind sealed benchmark with $4\times$ smaller KV-cache.
+\textbf{Paper~III (\cyto{} v1.1)} generalizes beyond pyramidal dendrons alone to a complete \emph{six-cell polyneuronal cortical microcircuit}---integrating metaplastic shunting interneurons, non-commutative complex phasor oscillons, persistent per-query 0-BP episodic astrocytes, prior-anchored epistemic calibrons, sparsemax pointers, and multilinear ALUs---verified in bare Lean~4.36.0, pure Rust, seven controlled/adversarial 5-seed benchmarks, and a Triton~3.6.0 accelerated $23\text{M}$-parameter real Spanish LM benchmark.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_architecture.pdf}
+  \caption{\textbf{Parallel Polyneuronal Cortical Microcircuit of \cyto{} v1.1.} Three specialized sequence cells (Pyramidal Dendron + Metaplastic Shunt-Gate, Non-Commutative Complex Phasor Oscillon in $\C^d$, and bounded-window QK-Norm Sparsemax Pointer / Neural ALU) read the shared token stream $x_t$ in parallel under independent thalamic gating, then integrate through the Tripartite Astrocyte (glial fast weights + persistent per-query 0-BP \texttt{EpisodicDomainBank}) and Prior-Anchored Epistemic Calibron (single-pass $U_{\mathrm{epi}} \ge 0$ and real active-subset System-1/System-2 VOI halting).}
+  \label{fig:arch}
+\end{figure}
+
+% =============================================================================
+% 2. Related Work
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Active Dendrites, Linear Recurrence, and Hybrid Backbones.}
+Biophysical studies established that pyramidal dendrites act as active multi-layer coincidence processors with non-monotonic $\dcaap$ spikes \citep{poirazi2003pyramidal,larkum2013cellular,gidon2020dendritic}.
+In deep learning, Fast Weight Programmers \citep{schlag2021fastweights}, Gated Delta Networks \citep{yang2024gateddeltanet}, and hybrid attention--recurrence models such as Jamba \citep{lieber2024jamba} reduce KV-cache growth, while \gd{} \citep{agreda2026glyptondendron} and \gdh{} \citep{agreda2026glyptondendronh2} brought $\dcaap$ subunits and 0-BP continual compartments into Rust and PyTorch.
+\cyto{} extends these linear-memory backbones with an explicit \emph{inhibitory metaplastic veto} ($K_{\mathrm{occ},t}$) that freezes $S_t = S_{t-1}$ bit-for-bit even on same-vocabulary adversarial distractors, alongside a parallel algebraic phasor channel.
+
+\paragraph{Phase Coding, Sparse Attention, Uncertainty, and Formal Verification.}
+Holographic reduced representations \citep{plate1995hrr}, unitary RNNs \citep{arjovsky2016unitary}, and entorhinal grid cells \citep{hafting2005grid} inspire our non-commutative complex Oscillon with late rational-phase locking.
+Sparsemax \citep{martins2016sparsemax} and multilinear NAU/NMU units \citep{trask2018nalu,madsen2020neural} address attention dilution and symbolic extrapolation; randomized prior networks \citep{osband2018randomized} and Adaptive Computation Time \citep{graves2016act} motivate our single-pass Prior-Anchored Calibron and real active-subset VOI loop, addressing ReLU/RMSNorm far-OOD overconfidence \citep{hein2019relu}.
+Following verifiable ML methodology in bare Lean~4 \citep{demoura2021lean4,agreda2026pwtp,agreda2026glyptondendron}, every claimed invariant is machine-checked without Mathlib alongside falsified negative controls and deterministic Rust parity.
+
+% =============================================================================
+% 3. Architecture: Six Specialized Biophysical Cell Classes
+% =============================================================================
+\section{The \cyto{} v1.1 Polyneuronal Architecture}
+\label{sec:arch}
+
+Figure~\ref{fig:arch} illustrates the \cyto{} parallel cortical microcircuit.
+Rather than stacking heterogeneous operators in a fragile serial cascade (where downstream cells receive state-corrupted embeddings; \S\ref{sec:p6}), a single shared token stream $x_t$ (augmented by a causal 2-tap depthwise convolution) fans out in parallel through non-starving independent thalamic gains $g(x_t) \in [0.20, 1.0]^3$ into three complementary sequence cells, whose residuals integrate through the Tripartite Astrocyte and Prior-Anchored Epistemic Calibron:
+\begin{equation}
+  h_{\mathrm{col},t} = x_t + g_{1,t}\,\Delta_{\mathrm{Dendron+Shunt}}(x)_t + g_{2,t}\,\Delta_{\mathrm{Oscillon}}(x)_t + g_{3,t}\,\Delta_{\mathrm{SparsePtr}}(x)_t.
+  \label{eq:parallel_col}
+\end{equation}
+All cell classes train jointly over \emph{one} shared embedding via \textbf{\textsf{DecoupledAdam}} (\texttt{cytocortex/\allowbreak optim.py}), giving each biophysical family independent AdamW moments, learning-rate multipliers, cosine schedules, and local gradient clipping without duplicating embeddings.
+
+\subsection{Cell 1 \& Cell 2: Pyramidal Dendron and Metaplastic Surprise-Shunting Interneuron}
+Each pyramidal Dendron computes non-monotonic dendritic calcium action potentials \citep{gidon2020dendritic,agreda2026glyptondendron},
+\begin{equation}
+  \dcaap(z) = \tanh(z) + \gamma\, z\, e^{-z^2 / 2}, \qquad \gamma = 0.25,
+  \label{eq:dcaap}
+\end{equation}
+solving linearly inseparable XOR within one dendritic compartment, coupled to an $O(1)$ associative state $S_t \in \R^{d_h \times d_h}$ updated by the rank-1 Gated Delta Rule \citep{yang2024gateddeltanet} and basal--apical modulation $r_t = \phi_b(x_t) \odot (1 + \alpha_{\mathrm{ap}} \tanh(a_t))$.
+
+To defeat \emph{both} disjoint filler pollution and \emph{same-vocabulary} adversarial distractors (where static token-ID vetoes fail mathematically), \textbf{\cyto{} v1.1} introduces a two-stage \textbf{Metaplastic Surprise-Shunting Interneuron} (\texttt{ShuntGate} v1.1):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Stage 1 (Causal Fast-EMA Context \& Local Surprise):} A strictly causal fast EMA trace $c_{\mathrm{fast},t} = \rho c_{\mathrm{fast},t-1} + (1-\rho) x_t$ ($\rho=0.60$) predicts expected value $\hat{v}_t = \tanh(W_{\mathrm{pred}} c_{\mathrm{fast},t-1})$, yielding local surprise $\varepsilon_t^{\mathrm{loc}} = \sqrt{\frac{1}{d_h}\|v_t - \hat{v}_t\|_2^2 + \epsilon}$, contextual salience $s_t = w_s^\top[x_t;\, c_{\mathrm{fast},t-1}]$, and pre-gate $m_t^{\mathrm{pre}} = \mathrm{hardgate}((\gamma_\varepsilon \varepsilon_t^{\mathrm{loc}} + s_t - \tau_s)/T_s) \in [0,1]$.
+  \item \textbf{Stage 2 (Exact $O(1)$ Metaplastic Key-Occupancy Write Protection):} Each head tracks an $O(1)$ occupancy covariance matrix $K_{\mathrm{occ},t} = \sum_{j<t} m_j^{\mathrm{pre}} k_j k_j^\top \in \R^{d_h\times d_h}$ and total write budget $\mathrm{occ}_{\mathrm{tot},t} = \sum_{j<t} m_j^{\mathrm{pre}}$:
+  \begin{align}
+    \mathrm{occ}_{\mathrm{key},t} &= k_t^\top K_{\mathrm{occ},t} k_t = \sum_{j < t} m_j^{\mathrm{pre}} (k_t^\top k_j)^2 \ge 0, \label{eq:meta_occ} \\
+    m_t &= \mathrm{hardgate}\!\left(\frac{\gamma_\varepsilon \varepsilon_t^{\mathrm{loc}} + s_t - \gamma_{\mathrm{occ}}\log(1+\mathrm{occ}_{\mathrm{key},t}) - \gamma_{\mathrm{tot}}\log(1+\mathrm{occ}_{\mathrm{tot},t}) - \tau_s}{T_s}\right), \label{eq:shunt}
+  \end{align}
+  with $\beta_t^{\mathrm{eff}} = m_t \beta_t$ and $\lambda_t^{\mathrm{eff}} = 1 - m_t(1 - \lambda_t)$ guaranteeing \emph{exact time-freeze invariance} ($m_t = 0 \Rightarrow S_t = S_{t-1}$ bit-for-bit).
+  \item \textbf{Exact Parallel-Chunk WY Triangular Solve ($O(T\cdot C)$ Training $\equiv O(1)$ Streaming):} Because Stage~2 resolves $(\lambda_t^{\mathrm{eff}}, \beta_t^{\mathrm{eff}})$ prior to recurrence, partitioning $T$ into $N_C = \lceil T/C\rceil$ chunks ($C{=}64$) yields the unit lower-triangular system $(I_C + M_c)[W_c \mid U_{0,c}] = [\mathrm{diag}(\beta_c^{\mathrm{eff}}\lambda_{0,c})K_c \mid \mathrm{diag}(\beta_c^{\mathrm{eff}})V_c]$ solved across \emph{all chunks simultaneously} in one batched \texttt{solve\_triangular} call, followed by $U_c = U_{0,c} - W_c S_{\mathrm{prev}}^\top$. Unit tests (\texttt{tests/test\_cytocortex\_v11.py}) confirm $<2{\times}10^{-5}$ parity against $O(1)$ streaming and exact $0.000000$ causality.
+\end{itemize}
+
+\subsection{Cell 3: Non-Commutative Complex Phasor Oscillon in $\C^{d_c}$}
+Inspired by entorhinal grid cells \citep{hafting2005grid}, holographic reduced representations \citep{plate1995hrr}, and unitary RNNs \citep{arjovsky2016unitary}, the Oscillon maintains a strictly causal, \emph{non-commutative} complex phase state $z_t \in \C^{d_c}$ updated via exact unit-norm rotations $u_t = e^{i\omega_t}$ ($|u_t| \equiv 1$):
+\begin{equation}
+  \omega_t = \mathcal{L}_{\mathrm{rat}}\!\bigl(\mathrm{softshrink}(W_\omega x_t,\; \tau_\omega);\,\rho_{\mathrm{lock}}\bigr), \quad
+  \alpha_t = 1 - \eta_t\,\sigma(W_\alpha x_t), \quad
+  z_t = \alpha_t (u_t \odot z_{t-1}) + \eta_t (e^{i\phi_{k,t}} \odot v_t),
+  \label{eq:oscillon}
+\end{equation}
+with exact $O(d_c)$ unbinding readout $o_t = z_t \odot e^{-i\phi_{q,t}}$.
+In v1.1, we pair entorhinal multi-scale frequency initialization ($[0.20, 0.45]$) and unitary-ready bias ($b_\eta = -0.05$) with a late, narrow $C^1$ rational-phase lock $\mathcal{L}_{\mathrm{rat}}$ (active over the final $32\%$ of training within $0.06$--$0.14$\,rad of harmonics $\pm 2\pi a/b$, $b\in\{2,\dots,8\}$), eliminating long-horizon drift while preserving strict non-commutativity.
+
+\subsection{Cell 4: Tripartite Astrocyte \& Per-Query 0-BP \texttt{EpisodicDomainBank}}
+Modeling astrocytic modulation of tripartite synapses \citep{araque1999tripartite,schlag2021fastweights}, Cell~4 combines a causal glial calcium EMA trace $c_t = a c_{t-1} + (1-a)x_t$ (generating low-rank fast weights $\Delta W_{\mathrm{astro}}(c_t)$) with a strictly \texttt{0-BP} persistent per-query \texttt{EpisodicDomainBank} (Algorithm~\ref{alg:cytocortex}).
+Replacing batch-averaged slot selection, \texttt{EpisodicDomainBank} routes \emph{each query independently} inside shuffled mixed batches using frozen local normalized-delta slots $\Delta W_s$ learned under \texttt{@torch.no\_grad()}:
+\begin{align}
+  \Delta W_s &\leftarrow \Delta W_s + \frac{\eta}{\rho + \|\phi_i\|_2^2}\bigl(y_i - (W_{\mathrm{base}} + \Delta W_s)\phi_i\bigr)\phi_i^\top, \\
+  s^*(q) &= \arg\max_s \Bigl(\hat{h}_q^\top \bar{h}_s + w_{\mathrm{ep}}\,\hat{c}_{\mathrm{ep},q}^\top \bar{c}_{\mathrm{ep},s} + w_{\mathrm{ctx}}\,\ell_s(c_q)\Bigr),
+\end{align}
+where $c_{\mathrm{ep},q}$ is the strictly causal glial episodic context trace over surrounding prefix/document tokens (augmented with a Base Null Anchor $\Delta W_{-1}\equiv 0$ for language modeling).
+This disambiguates contradictory rules sharing \emph{identical} query keys without task IDs, serializes cleanly via \texttt{state\_dict()}, restores exact base logits bit-for-bit when disabled (\texttt{enabled=False}), and keeps $W_{\mathrm{base}}$ 100\% SHA-256 immutable (\textbf{0.0\% forgetting}).
+
+\subsection{Cell 5 \& Cell 6: Epistemic Calibron (VOI), Sparsemax Pointer, and Neural ALU}
+A single \textbf{Prior-Anchored Epistemic Calibron} houses $M=4$ parallel basal $\dcaap$ sub-branches anchored by frozen randomized dendritic priors $p_m(x)$ \citep{osband2018randomized}:
+\begin{equation}
+  h^{(m)}(x) = f_m(\mathrm{RMSNorm}(x)) + \beta_p \Bigl(\sin(W_m^{(1)} x + b_m^{(1)}) W_m^{(2)} + \alpha_r W_m^{\mathrm{lin}} x\Bigr),
+  \label{eq:calibron}
+\end{equation}
+emitting mean $\mu = \frac{1}{M}\sum_m h^{(m)}$ and native single-pass dispersion $U_{\mathrm{epi}} = \frac{1}{M}\sum_m \|h^{(m)} - \mu\|_2^2 \ge 0$.
+In-distribution branches $f_m$ cancel their priors ($U_{\mathrm{epi}} \to 0$); off-manifold or radially scaled inputs ($4\times x$, to which RMSNorm networks are blind \citep{hein2019relu}) trigger immediate single-pass divergence ($U_{\mathrm{epi}} \gg 0$).
+In iterative reasoning, a Value-of-Information (VOI) loop \citep{graves2016act} slices converged items out of active computation as soon as $U_{\mathrm{epi}}(s) \le \tau_{\mathrm{VOI}}$ (System-1) and iterates up to $S_{\max}=6$ only on hard inputs (System-2).
+
+Cell~6 pairs a \textbf{Bounded-Window QK-Norm Sparsemax Pointer} \citep{martins2016sparsemax} ($\mathrm{sparsemax}(z) = \arg\min_{p \in \Delta^{K-1}} \|p - z\|_2^2$, $T_0=0.55$, setting dominated distractors to \emph{exact} $0.0$) with a sign-exact \textbf{Multilinear Neural ALU} (NAU+NMU \citep{madsen2020neural}):
+\begin{equation}
+  y_{\mathrm{mul}, i} = \prod_{j=1}^d \bigl(W_{\times, ij}\, x_j + (1 - W_{\times, ij})\bigr), \qquad W_{\times, ij} \in [0, 1],
+  \label{eq:nmu}
+\end{equation}
+eliminating $\log|x|$ singularities and oscillatory sign saddles arbitrarily far out-of-distribution.
+
+\begin{algorithm}[t]
+\caption{\cyto{} v1.1 Parallel Cortical Forward Pass \& Per-Query 0-BP \texttt{EpisodicDomainBank}}
+\label{alg:cytocortex}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Shared token sequence $x_{1:T}$, frozen base readout $W_{\mathrm{base}}$, episodic slots $\{(\bar{h}_s, \bar{c}_{\mathrm{ep},s}, \Delta W_s)\}$, base anchor $(\bar{h}_{\mathrm{base}}, \bar{c}_{\mathrm{base}})$
+\State Compute shared embedding $e_{1:T} = \mathrm{Embed}(x_{1:T})$, causal glial episode trace $c_{\mathrm{ep},1:T} = \mathrm{EMA}_{0.92}(e_{1:T})$, and thalamic gains $g_{1:T} \in [0.20, 1.0]^3$
+\State \textbf{Parallel Cortical Column:}
+\State \quad $\Delta_1 \leftarrow \textsf{DendronShunt}(e_{1:T})$ via Stage-1 fast-EMA surprise + Stage-2 $O(1)$ $K_{\mathrm{occ},t}$ veto + Parallel-WY \texttt{solve\_triangular}
+\State \quad $\Delta_2 \leftarrow \textsf{PhasorOscillon}(e_{1:T})$ via unit-norm complex scan $z_t = \alpha_t(e^{i\omega_t}\odot z_{t-1}) + \eta_t b_t$ (Triton register kernel on GPU)
+\State \quad $\Delta_3 \leftarrow \textsf{SparsemaxPointer}(e_{1:T})$ (exact-zero simplex projection on sparse layers only $\Rightarrow 4\times$ KV reduction)
+\State Fuse $h_{1:T} \leftarrow e_{1:T} + g_1 \Delta_1 + g_2 \Delta_2 + g_3 \Delta_3$, pass through Astrocyte FFN + Prior-Anchored Calibron $\to (h_n, U_{\mathrm{epi}})$
+\State Base logits $\ell_{\mathrm{base}} \leftarrow W_{\mathrm{base}} h_n$ \Comment{$W_{\mathrm{base}}$ is 100\% SHA-256 immutable during Phase-2}
+\If{\texttt{use\_memory} and bank \texttt{enabled}}
+  \For{\textbf{each} query $q$ independently in batch} \Comment{Zero cross-query / batch leakage}
+    \State $s^*(q) \leftarrow \arg\max_s (\hat{h}_q^\top \bar{h}_s + w_{\mathrm{ep}}\,\hat{c}_{\mathrm{ep},q}^\top \bar{c}_{\mathrm{ep},s})$; if base anchor wins by margin $\delta$, set $s^*(q) \leftarrow -1$
+    \State \textbf{if} $s^*(q) \ge 0$ \textbf{then} $\ell_q \leftarrow \ell_{\mathrm{base},q} + \Delta W_{s^*(q)} h_{n,q}$
+  \EndFor
+\EndIf
+\State \Return $(\ell, U_{\mathrm{epi}})$
+\end{algorithmic}
+\end{algorithm}
+
+% =============================================================================
+% 4. Formal Verification in Bare Lean 4 and Rust Parity
+% =============================================================================
+\section{Formal Verification in Bare Lean~4.36.0 and Pure-Rust Parity}
+\label{sec:formal}
+
+Every structural invariant claimed in \S\ref{sec:arch}---including the three v1.1 pillars (exact triangular-solve equivalence to recurrent DeltaNet, metaplastic key-occupancy non-negativity and occupied-key exact veto, and reversible per-query \texttt{EpisodicDomainBank} zero-forgetting)---is machine-checked in \texttt{lean/CytoCortex.lean} using the bare Lean~4.36.0 kernel \citep{demoura2021lean4} (0~Mathlib dependencies, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 0~warnings).
+Six deliberately falsified negative-control conjectures (\texttt{NegControl\_CytoCortex\_1..6.lean}) are verified rejected (\textbf{6/6}) via \texttt{scripts/verify\_lean.py}.
+All six cell kernels plus \texttt{metaplastic\_shunt\_delta\_step} and \texttt{route\_per\_query\_episodic} are mirrored in a zero-dependency pure-Rust crate (\texttt{crates/cytocortex\_rs}, \textbf{8/8} release unit tests in $0.00$\,s) and audited against PyTorch (\texttt{scripts/verify\_parity.py}, max error \textbf{$6.10{\times}10^{-8}$}, metaplastic parity $0.000{\times}10^{0}$; Table~\ref{tab:formal}).
+
+\begin{theorem}[Unified \cyto{} v1.1 Structural Soundness; \texttt{CytoCortex.lean}]
+\label{thm:unified}
+In bare Lean~4.36.0 (\texttt{cytocortex\_v11\_unified\_soundness}), the six-cell microcircuit simultaneously satisfies: (i)~single-compartment $\dcaap$ XOR separability unattainable by monotone point units; (ii)~exact multi-step state invariance $S_t = S_{t-1}$ whenever $m_t=0$, including metaplastic suppression under occupied keys $\mathrm{occ}_{\mathrm{key},t} \ge 0$, and exact two-step equivalence between chunked triangular solve and streaming DeltaNet; (iii)~exact unit-norm complex isometry and involutive $\pi$-negation; (iv)~zero-forgetting immutable-$W_{\mathrm{base}}$ per-query \texttt{EpisodicDomainBank} routing with bit-exact base restoration when disabled; (v)~non-negative Calibron dispersion $U_{\mathrm{epi}} \ge 0$ with bounded System-1/System-2 halting; and (vi)~exact-zero Sparsemax distractor rejection and exact multilinear NMU products.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Formal Verification (Bare Lean~4.36.0) and Pure-Rust Numerical Parity Audit.} All \textbf{63} theorems compile with exit code 0, 0~warnings, and 0~\texttt{sorryAx}; all 6 falsified negative controls fail compilation as required.}
+\label{tab:formal}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Cell / Pillar} & \textbf{Key Machine-Checked Lean~4 Theorems} & \textbf{Neg.\ Control} & \textbf{Rust $\leftrightarrow$ PyTorch Err} \\
+\midrule
+1. Pyramidal Dendron & \texttt{dendron\_solves\_xor\_single\_unit}, \texttt{monotone\_unit\_cannot\_separate\_xor} & \#1 Rejected & $0.000 \times 10^{0}$ \\
+2. Shunt-Gate Interneuron & \texttt{shunt\_filler\_state\_invariant}, \texttt{shunt\_multi\_step\_filler\_invariance} & \#2 Rejected & $1.110 \times 10^{-16}$ \\
+3. Phasor Oscillon ($\C^d$) & \texttt{oscillon\_unit\_isometry}, \texttt{pi\_negation\_involution}, \texttt{oscillon\_exact\_bind\_unbind} & \#3 Rejected & $3.331 \times 10^{-16}$ \\
+4. Tripartite Astrocyte & \texttt{astrocyte\_base\_immutable}, \texttt{astrocyte\_zero\_forgetting} & \#4 Rejected & $6.103 \times 10^{-8}$ \\
+5. Epistemic Calibron & \texttt{calibron\_uncertainty\_nonneg\_4}, \texttt{system1\_easy\_halts\_in\_one}, \texttt{system2\_hard\_bounded} & \#5 Rejected & $2.776 \times 10^{-17}$ \\
+6. Sparsemax \& Neural ALU & \texttt{sparsemax\_exact\_zero\_distractor}, \texttt{alu\_log\_mul\_identity}, \texttt{nmu\_exact\_mul\_two} & \#6 Rejected & $0.000 \times 10^{0}$ \\
+7. v1.1 Triangular / Meta / Ep. & \texttt{delta\_triangular\_two\_step\_equiv}, \texttt{metaplastic\_occupied\_key\_exact\_veto}, \texttt{episodic\_bank\_disabled\_restores\_base} & Verified & $0.000 \times 10^{0}$ \\
+\rowcolor{rowtint}
+\textbf{8. Unified Compositional} & \texttt{cytocortex\_unified\_soundness}, \texttt{cytocortex\_v11\_unified\_soundness} (\textbf{63 total}) & \textbf{6/6 Rejected} & \textbf{Max: $6.10\times 10^{-8}$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =============================================================================
+% 5. Isolated Five-Seed Benchmarks (EXP-P1--EXP-P5)
+% =============================================================================
+\section{Isolated Five-Seed Empirical Benchmarks (\texttt{EXP-P1}--\texttt{EXP-P5})}
+\label{sec:isolated}
+
+Every benchmark evaluates five fixed random seeds ($\{101, 202, 303, 404, 505\}$), reports exact parameter counts and $\mathrm{mean} \pm \mathrm{std}$, and computes paired bootstrap $95\%$ confidence intervals ($\mathrm{CI}_{95}$, lower confidence bound $\mathrm{LCB}_{95}$, and seed win counts) over $5{,}000$ resamples. All OOD test sets, unseen rules, and far-OOD probes are strictly held out from training.
+
+\subsection{\texttt{EXP-P1}: Surprise-Shunting Interneuron vs.\ $32\times$ OOD Filler Pollution}
+Trained strictly on short associative recall sequences ($4$ key--value pairs followed by $L_{\mathrm{train}} \in [8, 32]$ random filler tokens) and tested out-of-distribution up to $L=1024$ ($32\times$ OOD), an $O(1)$ Unshunted Gated DeltaNet collapses from $81.95\%$ ($L=32$) to $11.09\%$ ($L=1024$), while a bounded Window Transformer ($W=64$) collapses immediately past its window ($5.63\%$). Adding \textbf{Shunt-Gate} with identical parameter count ($30{,}576$) induces a \textbf{91.64\% exact-zero filler veto} ($m_t = 0$) and delivers \textbf{$+45.86$\,pp} at $L=512$ ($\mathrm{LCB}_{95}=+33.36$\,pp, $5/5$ wins) and \textbf{$+51.41$\,pp} at $L=1024$ ($\mathrm{LCB}_{95}=+34.53$\,pp, $5/5$ wins; Table~\ref{tab:p1}, Figure~\ref{fig:p1}), with top seeds reaching $86.7\%$ at $L=1024$---exceeding the $O(T^2)$ Full Transformer mean ($79.5\%$) using $O(1)$ memory.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P1} (Cell 2 --- Shunt-Gate): Associative Recall Across $32\times$ OOD Dense Filler (5 seeds).} Chance $= 6.25\%$. Paired vs.\ Unshunted DeltaNet at $L=1024$: $\Delta = +51.41$\,pp ($\mathrm{CI}_{95}=[+33.28, +69.53]$, $5/5$ wins).}
+\label{tab:p1}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Architecture (Memory)} & \textbf{Params} & \textbf{$L=32$ (ID)} & \textbf{$L=128$ ($4\times$)} & \textbf{$L=512$ ($16\times$)} & \textbf{$L=1024$ ($32\times$)} & \textbf{Exact $m_t=0$ Veto} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\cyto{} Dendron + Shunt ($O(1)$)} & 30,576 & $84.84 \pm 12.95$ & $\mathbf{78.91 \pm 14.13}$ & $\mathbf{68.91 \pm 17.01}$ & $\mathbf{62.50 \pm 21.45}$ & \textbf{91.64\%} \\
+Unshunted Gated DeltaNet ($O(1)$)         & 30,576 & $81.95 \pm 22.75$ & $68.99 \pm 23.09$ & $23.05 \pm 6.97$  & $11.09 \pm 2.61$  & 0.00\% \\
+Window Transformer $W=64$ ($O(W)$)        & 31,840 & $100.0 \pm 0.00$  & $6.01 \pm 1.78$   & $6.33 \pm 1.52$   & $5.63 \pm 1.02$   & 0.00\% \\
+\midrule
+Full Transformer Oracle ($O(T^2)$ KV)     & 31,840 & $100.0 \pm 0.00$  & $100.0 \pm 0.00$  & $94.77 \pm 4.50$  & $79.53 \pm 12.99$ & 0.00\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_shunt_filler_ood.pdf}
+  \caption{\textbf{\texttt{EXP-P1} Surprise-Shunting Interneuron.} (a) Associative recall under $32\times$ OOD filler pollution across 5 seeds. (b) Paired bootstrap causal gains over parameter-matched unshunted DeltaNet and $91.6\%$ exact-zero filler veto rate.}
+  \label{fig:p1}
+\end{figure}
+
+\subsection{\texttt{EXP-P2}: Complex Phasor Oscillon on Cyclic $\Z_5$ and Multi-Hop $\pi$-Negation}
+On \texttt{Mod-5} ($\Z_5$ cumulative sum trained on $T \le 32$, evaluated up to $T=512$, $16\times$ OOD), Standard Transformer ($56\text{k}$ params), Real Gated DeltaNet ($53\text{k}$), and Real GRU ($29\text{k}$) all sit at $20\%$ random chance even in-distribution, whereas \textbf{Oscillon} ($35.7\text{k}$ params---$36\%$ fewer than Transformer) achieves \textbf{84.45\% at $T=512$} ($4/5$ seeds at exact \textbf{100.0\%}; $\Delta = +65.39$\,pp vs.\ Transformer, $\mathrm{LCB}_{95}=+34.85$\,pp, $5/5$ wins). On \texttt{NegSwap} (4-class role ownership under swap/keep/filler trained on $H \le 6$, evaluated to $H=64$, $10.7\times$ OOD), Oscillon reaches \textbf{80.16\%} ($4/5$ seeds at exact \textbf{100.0\%}; $\Delta = +36.41$\,pp vs.\ Transformer, $+29.30$\,pp vs.\ DeltaNet, $+31.88$\,pp vs.\ GRU; Table~\ref{tab:p2}, Figure~\ref{fig:p2}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P2} (Cell 3 --- Oscillon $\C^d$): OOD Cyclic $\Z_5$ and Multi-Hop $\pi$-Negation (5 seeds).} On both tasks, $4/5$ Oscillon seeds achieve exact $100.0\%$ at the longest OOD horizon.}
+\label{tab:p2}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& \multicolumn{5}{c}{\textbf{Mod-5 ($\Z_5$, trained $T \le 32$, chance 20\%)}} & \multicolumn{4}{c}{\textbf{NegSwap ($\pi$-Neg., trained $H \le 6$, chance 25\%)}} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-10}
+\textbf{Model} & \textbf{Params} & \textbf{$T=24$} & \textbf{$T=128$} & \textbf{$T=256$} & \textbf{$T=512$} & \textbf{$H=4$} & \textbf{$H=16$} & \textbf{$H=32$} & \textbf{$H=64$} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{Oscillon ($\C^d$)} & \textbf{35.7k} & $\mathbf{85.0 \pm 33.5}$ & $\mathbf{84.0 \pm 35.8}$ & $\mathbf{83.8 \pm 36.2}$ & $\mathbf{84.5 \pm 34.8}$ & $\mathbf{100.0 \pm 0.0}$ & $\mathbf{99.9 \pm 0.2}$ & $\mathbf{94.4 \pm 12.6}$ & $\mathbf{80.2 \pm 44.4}$ \\
+Transformer                & 56.0k          & $20.0 \pm 3.6$  & $21.1 \pm 2.7$  & $21.0 \pm 2.8$  & $19.1 \pm 2.2$  & $68.9 \pm 9.9$  & $46.6 \pm 4.0$  & $46.3 \pm 11.1$ & $43.8 \pm 13.5$ \\
+Gated DeltaNet             & 53.4k          & $21.1 \pm 4.1$  & $21.3 \pm 2.6$  & $19.1 \pm 2.7$  & $20.9 \pm 2.4$  & $100.0 \pm 0.0$ & $99.7 \pm 0.7$  & $85.7 \pm 8.5$  & $50.9 \pm 21.3$ \\
+GRU                        & 28.7k          & $18.4 \pm 2.9$  & $20.3 \pm 2.0$  & $20.2 \pm 1.9$  & $17.8 \pm 2.9$  & $100.0 \pm 0.0$ & $96.4 \pm 3.6$  & $57.2 \pm 13.9$ & $48.3 \pm 4.8$  \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig3_oscillon_extrapolation.pdf}
+  \caption{\textbf{\texttt{EXP-P2} Complex Phasor Oscillon.} (a) Exact unit-norm phase tracking on $\Z_5$ extrapolating $16\times$ to $T=512$ while Transformer, DeltaNet, and GRU remain at $20\%$ chance. (b) Multi-hop $\pi$-negation extrapolating $10.7\times$ to $H=64$.}
+  \label{fig:p2}
+\end{figure}
+
+\subsection{\texttt{EXP-P3} \& \texttt{EXP-P4}: Tripartite Astrocyte (0-BP) and Epistemic Calibron (VOI)}
+In \texttt{EXP-P3}, a backbone pre-trained on 12 orthogonal domains faces 8 strictly orthogonal unseen continual rules ($K=48$ demos each in $\R^{20}$). Frozen MLP ($24.59\%$) and meta-trained In-Context Transformer ($24.11\%$) remain at 4-class chance; sequential Backprop Fine-Tuning adapts immediately ($56.06\%$) but suffers catastrophic forgetting across the 8 tasks, collapsing to $29.78\%$ ($\mathrm{BWT}=-26.28$\,pp). \textbf{Tripartite Astrocyte (0-BP)} keeps $W_{\mathrm{base}}$ SHA-256 immutable and retains \textbf{52.77\%} across all 8 domains with \textbf{0.00\,pp forgetting} ($\Delta=+28.66$\,pp over ICL-Transformer, $\mathrm{LCB}_{95}=+26.41$\,pp; $\Delta=+22.98$\,pp over BP-FT, $\mathrm{LCB}_{95}=+21.74$\,pp; $5/5$ wins; Figure~\ref{fig:p34}a).
+
+In \texttt{EXP-P4a} (zero OOD training exposure), deterministic MLPs hallucinate on far-OOD manifolds with \textbf{97.12\% mean max-confidence} and \textbf{0.348} far-OOD AUROC, while $4\times$-cost MC-Dropout reaches $0.432$. Our single-pass \textbf{Prior-Anchored Calibron} achieves $100.0\%$ ID accuracy ($0.000$ ECE), \textbf{1.0000 far-OOD AUROC} on $5/5$ seeds ($\Delta=+0.6523$, $\mathrm{LCB}_{95}=+0.6447$), and \textbf{0.9225 combined OOD AUROC} ($\Delta=+0.2486$ over MLP; Figure~\ref{fig:p34}b). In \texttt{EXP-P4b} (mixed 1-hop easy / 5-hop hard graph pointer chase), Uniform 1-step scores $66.83\%$ and Uniform 6-step scores $100.0\%$ at $6.00$ steps; \textbf{Calibron-VOI} with genuine active-subset early exit (\texttt{forward\_early\_exit}) attains \textbf{100.0\% accuracy on $5/5$ seeds} at \textbf{3.02 average steps} ($1.03$ easy, $5.00$ hard)---a \textbf{1.99$\times$ step reduction} and a measured \textbf{1.60$\times$ $\pm$ 0.23$\times$ real CPU wall-clock speedup} ($1.35\times$--$1.95\times$ across seeds, $+33.17$\,pp over Uniform-Shallow; Figure~\ref{fig:p34}c).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig4_astrocyte_calibron.pdf}
+  \caption{\textbf{\texttt{EXP-P3} Tripartite Astrocyte and \texttt{EXP-P4} Epistemic Calibron (5 seeds).} (a) 0-BP local adaptation retains $52.8\%$ with $0.0$\,pp forgetting vs.\ BP-FT's $-26.3$\,pp collapse. (b) Single-pass Prior-Anchored Calibron reaches $1.000$ far-OOD AUROC with zero OOD training leakage. (c) System-1/System-2 VOI achieves $100.0\%$ accuracy at $1.99\times$ fewer steps and $1.60\times$ real CPU wall-clock speedup.}
+  \label{fig:p34}
+\end{figure}
+
+\subsection{\texttt{EXP-P5}: QK-Norm Sparsemax Pointer ($64\times$ OOD) and Multilinear Neural ALU ($100\times$ OOD)}
+Under QK-Norm attention with near-miss distractors (trained at $T=32$, evaluated $64\times$ OOD to $T=2048$), Softmax leaks positive weight onto every distractor ($0.0\%$ zeros), collapsing payload cosine fidelity from $0.852$ to \textbf{0.030}. Identically parameterized \textbf{Sparsemax} ($1{,}537$ params) zeroes \textbf{99.86\%} of distractors and preserves \textbf{0.9854 cosine fidelity} at $T=2048$ ($\Delta=+0.9550$, $\mathrm{LCB}_{95}=+0.9531$, $5/5$ wins). On signed arithmetic trained strictly on $[-5,5]$ and evaluated $20\times$ ($[-100,100]$) and $100\times$ OOD ($[-500,500]$), a $9{,}841$-parameter ResNet-MLP collapses completely ($R^2 \approx 0$), whereas our multilinear \textbf{Neural ALU (NAU+NMU)} achieves exact \textbf{$\mathrm{relMAE}=0.00000$, $R^2=1.0000$} on $a\cdot b$ using \textbf{8 parameters} ($1{,}230\times$ compression) and $R^2=1.0000$ ($20\times$) / $0.9982$ ($100\times$) on $(a+b)\cdot c$ using \textbf{20 parameters} ($492\times$ compression) across $5/5$ seeds (Table~\ref{tab:p5}, Figure~\ref{fig:p5}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P5} (Cell 6 --- Sparsemax Pointer \& Multilinear NAU+NMU Neural ALU, 5 seeds).}}
+\label{tab:p5}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\multicolumn{8}{l}{\textbf{Part A: QK-Norm Near-Miss Context Dilution (Payload Cosine Fidelity $\uparrow$, 1,537 params each)}} \\
+\textbf{Simplex Map} & \textbf{$T=32$ (ID)} & \textbf{$T=128$} & \textbf{$T=512$} & \textbf{$T=1024$} & \textbf{$T=2048$ ($64\times$)} & \textbf{Exact 0s ($T=2048$)} & \textbf{$\Delta$ ($\mathrm{LCB}_{95}$)} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{Sparsemax} & $\mathbf{0.9996}$ & $\mathbf{0.9989}$ & $\mathbf{0.9958}$ & $\mathbf{0.9920}$ & $\mathbf{0.9854 \pm 0.0017}$ & \textbf{99.86\%} & \textbf{+0.9550} \\
+Softmax            & $0.8517$          & $0.4135$          & $0.1173$          & $0.0587$          & $0.0304 \pm 0.0014$          & 0.00\%           & (+0.9531, 5/5) \\
+\midrule
+\multicolumn{8}{l}{\textbf{Part B: $20\times$ and $100\times$ OOD Signed Arithmetic (Relative MAE $\downarrow$ / $R^2 \uparrow$)}} \\
+\textbf{Model / Task} & \textbf{Params} & \textbf{ID relMAE} & \textbf{$20\times$ relMAE} & \textbf{$20\times$ $R^2$} & \textbf{$100\times$ relMAE} & \textbf{$100\times$ $R^2$} & \textbf{Param Ratio} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{Neural ALU (\texttt{mul})}  & \textbf{8}  & $\mathbf{0.00000}$ & $\mathbf{0.00000}$ & $\mathbf{1.0000}$ & $\mathbf{0.00000}$ & $\mathbf{1.0000}$ & \textbf{$1{,}230\times$ smaller} \\
+ResNet-MLP (\texttt{mul})           & 9,841       & $0.00480$          & $0.99842$          & $0.0001$          & $0.99995$          & $-0.0019$         & $1\times$ \\
+\rowcolor{rowtint}
+\textbf{Neural ALU (\texttt{comp})} & \textbf{20} & $\mathbf{0.00002}$ & $\mathbf{0.00130}$ & $\mathbf{1.0000}$ & $\mathbf{0.03203}$ & $\mathbf{0.9982}$ & \textbf{$492\times$ smaller} \\
+ResNet-MLP (\texttt{comp})          & 9,841       & $0.00518$          & $0.99848$          & $-0.0006$         & $0.99995$          & $-0.0039$         & $1\times$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig5_sparsemax_alu.pdf}
+  \caption{\textbf{\texttt{EXP-P5} QK-Norm Sparsemax Pointer and Multilinear Neural ALU.} (a) Sparsemax eliminates $99.9\%$ of distractors and preserves $0.985$ fidelity at $T=2048$ while Softmax collapses to $0.030$. (b) Multilinear NAU+NMU achieves $R^2=1.000$ at $20\times$--$100\times$ OOD with $492\times$--$1{,}230\times$ fewer parameters than ResNet-MLP.}
+  \label{fig:p5}
+\end{figure}
+
+% =============================================================================
+% 6. Grand Unified Multi-Skill Benchmark & Causal Ablations (EXP-P6 v1.1)
+% =============================================================================
+\section{Grand Unified Multi-Skill Benchmark \& Ablations (\texttt{EXP-P6 v1.1})}
+\label{sec:p6}
+
+To test whether all six specialized cells cooperate inside \emph{one} general, strictly causal, single-embedding sequence model ($1{,}200$ steps, $B=32$, identical causal 2-tap convolution across all arms, zero task-specific pairing shortcuts), \texttt{EXP-P6 v1.1} evaluates five cognitive pillars across 5 seeds: \textbf{S1} ($L=240$ OOD filler recall beyond bounded window $W=32$), \textbf{S2} ($T=128$ OOD cyclic $\Z_5$ counting), \textbf{S3} (6-pair exact copy inside $W=32$), \textbf{S4} (radial $4\times$ OOD epistemic AUROC \citealp{hein2019relu} plus auxiliary absent-key AUROC \texttt{S4b}), and \textbf{S5} (4 sequential unseen symbol-remapping tasks routed \emph{per-query} inside shuffled mixed batches via \texttt{EpisodicDomainBank}).
+Table~\ref{tab:p6} and Figure~\ref{fig:p6} demonstrate that v1.1 completely resolves the v1.0 multi-task competition bottleneck:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Dominant Unified Performance ($+24.45$\,pp Over v1.0, 5/5 Wins).} \textbf{\cyto{} v1.1 Full} jumps from v1.0's $66.12\%$ to \textbf{90.57\% $\pm$ 7.30\%} macro score ($87.81\%$ even on the legacy batch S5 metric; top seeds reaching $96.4\%$ and $96.0\%$) with \textbf{0.00\,pp forgetting} and $100.0\%$ per-query routing, beating Standard Transformer ($46.53\%$, $\mathrm{BWT}=-77.0$\,pp) by \textbf{$+44.04$\,pp} ($\mathrm{LCB}_{95}=+35.79$\,pp, \textbf{5/5 wins}) and Homogeneous DeltaNet ($51.88\%$, $\mathrm{BWT}=-67.3$\,pp) by \textbf{$+38.69$\,pp} ($\mathrm{LCB}_{95}=+32.49$\,pp, \textbf{5/5 wins}).
+  \item \textbf{Per-Cell \textsf{DecoupledAdam} Contribution.} Over the identical architecture and shared embedding, \textsf{DecoupledAdam} adds \textbf{$+8.15$\,pp} macro over Joint AdamW ($90.57\%$ vs.\ $82.42\%$), driven by \textbf{$+39.70$\,pp} on \texttt{S2} ($\mathrm{LCB}_{95}=+0.20$\,pp, $4/5$ wins) and \textbf{$+7.50$\,pp} on \texttt{S3} ($\mathrm{LCB}_{95}=+1.40$\,pp, $5/5$ wins), while shielding Calibron's auxiliary prior-cancellation heads via \texttt{.detach()}.
+  \item \textbf{Strict 6/6 Diagonal Specialization.} \emph{No} ablation exceeds \textbf{\cyto{} v1.1 Full}: removing Pyramidal Dendron collapses S1 by \textbf{$-82.5$\,pp} ($88.5\% \to 6.0\%$, Macro $-25.1$\,pp); removing Shunt-Gate drops S1 by \textbf{$-41.9$\,pp}; removing Oscillon drops S2 to pure chance ($20.7\%$, \textbf{$-55.7$\,pp}); removing Astrocyte collapses S5 by \textbf{$-64.3$\,pp} ($\mathrm{BWT}=-82.0$\,pp); removing Calibron drops S4 by \textbf{$-6.2$\,pp}; and removing Sparsemax Pointer drops S3 by \textbf{$-18.4$\,pp}. On the embedded overlapping-key episodic probe, \texttt{cyto\_full} scores \textbf{91.48\% $\pm$ 3.76\%} vs.\ \textbf{25.70\% $\pm$ 2.09\%} on the zero-context sanity control.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P6 v1.1} Grand Unified 5-Skill Benchmark, \textsf{DecoupledAdam} Control, and 6 Leave-One-Cell-Out Causal Ablations (5 seeds, 1,200 steps, \%).} Bold italics mark each cell's targeted causal drop when ablated.}
+\label{tab:p6}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Model / Ablation} & \textbf{Params} & \textbf{S1 (Filler)} & \textbf{S2 ($\Z_5$)} & \textbf{S3 (Copy)} & \textbf{S4 (OOD)} & \textbf{S5 (Per-Q 0-BP)} & \textbf{Macro (\%)} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\cyto{} v1.1 Full (Decoupled)} & 117.4k & $88.5 \pm 10.7$ & $\mathbf{76.4 \pm 33.8}$ & $\mathbf{99.3 \pm 0.6}$ & $\mathbf{99.7 \pm 0.1}$ & $\mathbf{89.0 \pm 3.6}$ & $\mathbf{90.6 \pm 7.3}$ \\
+\cyto{} v1.1 (Joint AdamW)             & 117.4k & $96.3 \pm 5.9$  & $36.7 \pm 35.5$ & $91.8 \pm 12.6$ & $99.5 \pm 0.3$ & $87.8 \pm 7.2$ & $82.4 \pm 10.2$ \\
+\midrule
+Standard Transformer ($W=32$)          & 99.9k  & $6.4 \pm 1.6$   & $20.9 \pm 2.2$  & $83.8 \pm 33.2$ & $99.0 \pm 1.8$ & $22.6 \pm 4.6$ & $46.5 \pm 7.7$ \\
+Homogeneous DeltaNet                   & 107.4k & $60.5 \pm 24.2$ & $21.4 \pm 3.4$  & $66.1 \pm 27.5$ & $89.9 \pm 6.8$ & $21.6 \pm 4.8$ & $51.9 \pm 9.3$ \\
+\midrule
+w/o Pyramidal Dendron                  & 97.0k  & \textbf{\textit{6.0 $\pm$ 1.9}}   & $55.2 \pm 41.4$ & $91.9 \pm 10.0$ & $99.1 \pm 1.4$ & $75.0 \pm 11.4$ & $65.4 \pm 4.9$ \\
+w/o Metaplastic Shunt-Gate             & 117.4k & \textbf{\textit{46.6 $\pm$ 13.1}} & $70.8 \pm 40.0$ & $96.8 \pm 2.8$  & $99.6 \pm 0.4$ & $85.1 \pm 6.9$  & $79.8 \pm 9.4$ \\
+w/o Phasor Oscillon                    & 102.9k & $92.9 \pm 6.8$  & \textbf{\textit{20.7 $\pm$ 2.5}}  & $98.1 \pm 1.7$  & $99.2 \pm 0.5$ & $89.0 \pm 2.3$  & $80.0 \pm 1.2$ \\
+w/o Tripartite Astrocyte               & 75.5k  & $94.8 \pm 3.9$  & $58.3 \pm 37.1$ & $97.9 \pm 3.7$  & $99.5 \pm 0.2$ & \textbf{\textit{24.7 $\pm$ 2.2}}  & $75.0 \pm 7.0$ \\
+w/o Epistemic Calibron                 & 94.4k  & $89.1 \pm 15.9$ & $33.4 \pm 20.7$ & $95.7 \pm 8.5$  & \textbf{\textit{93.4 $\pm$ 3.0}} & $87.4 \pm 9.6$  & $79.8 \pm 9.0$ \\
+w/o Sparsemax Pointer                  & 104.8k & $90.3 \pm 19.7$ & $51.9 \pm 43.9$ & \textbf{\textit{80.9 $\pm$ 34.2}} & $99.5 \pm 0.4$ & $80.2 \pm 20.6$ & $80.5 \pm 11.5$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig6_unified_ablation_matrix.pdf}
+  \caption{\textbf{\texttt{EXP-P6 v1.1} Unified Microcircuit, \textsf{DecoupledAdam}, and Leave-One-Cell-Out Ablation Matrix (5 seeds).} (a) Unified macro score across baselines, Joint AdamW, and all six cell ablations. (b) $10 \times 5$ causal heatmap demonstrating strict dominance of the complete 6-cell microcircuit.}
+  \label{fig:p6}
+\end{figure}
+
+% =============================================================================
+% 7. Breaking Two Adversarial Stress Walls (EXP-P7)
+% =============================================================================
+\section{Breaking Two Adversarial Stress Walls (\texttt{EXP-P7})}
+\label{sec:p7}
+
+Adversarial stress testing exposed two genuine structural walls that break naive disjoint-filler shunting and key-only continual routing:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Wall 1 --- Same-Vocabulary OOD Adversarial Distractors:} When distractor tokens are drawn from the \emph{exact same} key--value vocabulary ($0..31$) as the opening premise---including adversarial repeats of active keys $K_1, K_2$ paired with counterfeit values---static token-ID vetoes collapse. Training on syntactically framed same-vocabulary streams ($L_{\mathrm{train}} \in [24, 44]$) and evaluating up to $L=512$ ($11.6\times$ OOD), \textbf{\cyto{} v1.1 Metaplastic Shunt-Gate} ($K_{\mathrm{occ}}$ + causal fast EMA) achieves \textbf{99.87\% $\pm$ 0.28\%} at $L=240$ and exact \textbf{100.00\% $\pm$ 0.00\%} at $L=512$ across \textbf{5/5 seeds} with \textbf{98.23\%} exact $m_t=0$ veto---crushing Static v1.0 Shunt-Gate ($37.13\%$, $+62.87$\,pp, $\mathrm{LCB}_{95}=+50.50$\,pp), Unshunted DeltaNet ($21.00\%$, $+79.00$\,pp), and Window Transformer ($5.87\%$, $+94.13$\,pp; Table~\ref{tab:p7}, Figure~\ref{fig:p7}a).
+  \item \textbf{Wall 2 --- Overlapping-Key Contradictory Continual Domains:} When 4 incompatible rules share the \emph{exact same} 4 query keys ($K_0..K_3$), key-only routing is information-theoretically bounded at $25\%$. Evaluated in shuffled mixed per-query batches with zero task IDs, \textbf{\texttt{EpisodicDomainBank} v1.1} leverages the causal glial episode trace over surrounding domain tokens to reach \textbf{93.59\% $\pm$ 4.74\%} with \textbf{100.0\%} per-query routing, \textbf{0.00\,pp} BWT, and immutable $W_{\mathrm{base}}$---surpassing Key-Only DomainBank ($25.62\%$, $+67.97$\,pp) and Backprop Fine-Tuning ($24.53\%$, $\mathrm{BWT}=-90.42$\,pp). On the impossible zero-context negative control, \texttt{EpisodicDomainBank} sits at \textbf{25.63\% $\pm$ 2.63\%}---matching the exact $25\%$ Bayes ceiling and proving zero leakage (Table~\ref{tab:p7}, Figure~\ref{fig:p7}b).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P7} Adversarial Stress-Wall Benchmarks (5 seeds, \%).} Part~A tests $11.6\times$ OOD distractors from the exact same key+value vocabulary ($0..31$); Part~B tests 4 contradictory continual domains sharing identical query keys $K_0..K_3$ in shuffled per-query mixed batches.}
+\label{tab:p7}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccl@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Part A (Wall 1): Same-Vocabulary Adversarial Distractors ($L_{\mathrm{train}} \in [24,44]$, chance $6.25\%$)}} \\
+\textbf{Model} & \textbf{Params} & \textbf{$L=32$ (ID)} & \textbf{$L=240$ ($5.5\times$)} & \textbf{$L=512$ ($11.6\times$)} & \textbf{Exact $m_t=0$} & \textbf{Paired $\Delta_{L512}$ ($\mathrm{LCB}_{95}$)} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\cyto{} v1.1 Metaplastic Shunt} & 48.4k & $\mathbf{100.0 \pm 0.0}$ & $\mathbf{99.87 \pm 0.28}$ & $\mathbf{100.0 \pm 0.0}$ & \textbf{98.23\%} & Reference ($5/5$ seeds $100\%$) \\
+Static Token-ID Shunt v1.0              & 44.2k & $43.1 \pm 15.8$          & $41.88 \pm 21.4$         & $37.13 \pm 20.6$         & 87.15\%          & $+62.87$\,pp ($+50.50$, 5/5) \\
+Unshunted Gated DeltaNet                & 48.4k & $41.5 \pm 20.9$          & $36.75 \pm 17.5$         & $21.00 \pm 12.3$         & 0.00\%           & $+79.00$\,pp ($+71.00$, 5/5) \\
+Standard Transformer ($W=32$)           & 104.0k & $44.8 \pm 4.6$          & $5.12 \pm 1.7$           & $5.87 \pm 2.5$           & 0.00\%           & $+94.13$\,pp ($+92.38$, 5/5) \\
+\midrule
+\multicolumn{7}{l}{\textbf{Part B (Wall 2): 4 Contradictory Domains on Identical Query Keys $K_0..K_3$ (Shuffled Per-Query Batch)}} \\
+\textbf{Consolidation Method} & \textbf{Base Immut.} & \textbf{Per-Q Acc (\%)} & \textbf{Route Acc} & \textbf{BWT (pp)} & \textbf{Bayes Floor} & \textbf{Paired $\Delta$ (Wins)} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\texttt{EpisodicDomainBank} v1.1 (Glial Trace)} & \textbf{True (5/5)} & $\mathbf{93.59 \pm 4.74}$ & $\mathbf{100.0\%}$ & $\mathbf{0.00}$ & $>25\%$ (ctx) & Reference \\
+Key-Only DomainBank (No Episode Trace)                  & True                & $25.62 \pm 1.57$          & ---                & $0.00$          & $25.0\%$      & $+67.97$\,pp ($5/5$) \\
+Sequential Backprop Fine-Tuning (SGD)                   & False               & $24.53 \pm 1.21$          & ---                & $-90.42$        & $25.0\%$      & $+69.06$\,pp ($5/5$) \\
+Zero-Context Sanity Control (No Cue)                    & True                & $25.63 \pm 2.63$          & ---                & $0.00$          & $\approx 25\%$ & Exact Bayes ceiling verified \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig7_v11_stress_walls.pdf}
+  \caption{\textbf{\texttt{EXP-P7} Breaking Both Adversarial Stress Walls (5 seeds).} (a) Wall~1: Metaplastic Key-Occupancy Shunt-Gate achieves $100.0\%$ recall at $L=512$ ($11.6\times$ OOD) under same-vocabulary distractors ($98.2\%$ exact zero veto) vs.\ $37.1\%$ for static v1.0. (b) Wall~2: Per-query \texttt{EpisodicDomainBank} reaches $93.6\%$ ($0.0$\,pp BWT) across 4 contradictory domains sharing identical keys while honoring the $25\%$ Bayes ceiling without context.}
+  \label{fig:p7}
+\end{figure}
+
+% =============================================================================
+% 8. Real Natural-Language Modeling & Continual Learning at 23M Scale (EXP-P8)
+% =============================================================================
+\section{Real Natural-Language Modeling \& 0-BP Continual Learning at 23M Scale (\texttt{EXP-P8})}
+\label{sec:gpu}
+
+To test whether \cyto{}~v1.1 transfers beyond controlled benchmarks to real autoregressive language modeling, we implemented fused \textbf{Triton~3.6.0} CUDA kernels (\texttt{gpu/triton\_kernels.py}: register-resident \texttt{triton\_oscillon\_scan}, \texttt{triton\_causal\_ema}, \texttt{triton\_dcaap}) paired with our exact \textbf{Parallel-Chunk WY} DeltaNet solver (one batched \texttt{solve\_triangular} per layer + FP16 Tensor Cores) and zero-loop metaplastic occupancy, and executed \texttt{EXP-P8} (\texttt{gpu/exp\_p8\_kaggle\_2xt4.py}) on Kaggle $2\times$ Tesla~T4 DDP.
+On startup, all three Triton kernels passed automated forward/backward GPU parity against exact PyTorch references on \texttt{sm\_75} (\texttt{dcaap}: $2{\times}10^{-7}/1{\times}10^{-6}$; \texttt{causal\_ema}: $2{\times}10^{-7}/1.2{\times}10^{-6}$; \texttt{oscillon\_scan}: $1.1{\times}10^{-6}/5.7{\times}10^{-6}$), accelerating \textsf{CytoCortex-25M v1.1} by \textbf{3.96$\times$} over eager PyTorch ($5{,}673 \to 22{,}463$\,tok/s) with \textbf{0 NaN/spike skips}.
+
+We trained three strictly parameter-matched ($\le 0.3\%$ spread) models from scratch for \textbf{50.0M tokens} ($T=512$, identical lossless BPE-2048 tokenizer trained strictly on train splits, $62.2$\,MB real Spanish Wikipedia + narrative + technical explanations corpus, zero validation leakage):
+(1)~\textbf{\textsf{CytoCortex-25M v1.1}} ($22{,}886{,}280$ params, $6{+}2$ cortical topology, \textbf{4.0$\times$ smaller KV-cache}: $112$\,MB vs.\ $448$\,MB at $L=2048, B=16$, \textsf{DecoupledAdam});
+(2)~\textbf{\textsf{Transformer-25M}} ($22{,}830{,}528$ params, 8-layer Pre-RMSNorm RoPE + Flash/SDPA + SwiGLU, \textsf{AdamW}); and
+(3)~\textbf{\textsf{DeltaNet-25M}} ($22{,}905{,}960$ params, 8-layer homogeneous unshunted Parallel-WY DeltaNet + SwiGLU, \textsf{AdamW}).
+Table~\ref{tab:p8}, Figure~\ref{fig:p8}, and Table~\ref{tab:raw_gen} summarize the complete results:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Real Spanish Language Modeling with 4.0$\times$ Smaller KV-Cache.} On held-out technical explanations (\texttt{explicaciones\_val}), \textsf{CytoCortex-25M v1.1} reaches \textbf{1.9237\,bpb} (best checkpoint $1.8913$\,bpb), decisively beating both \textsf{Transformer-25M} ($2.0630$\,bpb, \textbf{$-0.1393$\,bpb}) and \textsf{DeltaNet-25M} ($2.0837$\,bpb, \textbf{$-0.1600$\,bpb}), both of which overfit after $25\text{M}$ tokens. On narrative prose (\texttt{relatos\_val}), \cyto{} ($1.8109$\,bpb) beats homogeneous DeltaNet ($1.8559$\,bpb) while tracking full-attention Transformer ($1.7878$\,bpb) within $0.023$\,bpb ($1.5014$ vs.\ $1.4498$\,bpb on \texttt{wiki\_val}) at \textbf{4.0$\times$ lower KV-cache} and $15.1\%$ learned Shunt-Gate token sparsity ($\mathrm{wr}=0.849$).
+  \item \textbf{Eliminating Catastrophic Forgetting at 23M Scale (4 Unseen Spanish Domains).} After pre-training, all three models learned four strictly unseen technical Spanish domains sequentially (\texttt{D1\_aeroespacial} $\to$ \texttt{D2\_clinico} $\to$ \texttt{D3\_corporativo} $\to$ \texttt{D4\_energetico}) and were evaluated on held-out paraphrased domain queries plus general Spanish validation. Sequential Backprop fine-tuning catastrophically destroyed both baselines: \textsf{Transformer-25M} degraded \textbf{$+1.9797$\,bpb} on \texttt{wiki\_val} ($1.388 \to 3.368$) and \textbf{$+0.9064$\,bpb} on earlier domains \texttt{D1}--\texttt{D3}, overwriting general and \texttt{D1}--\texttt{D3} generations with \texttt{D4}'s \emph{``reactor toroidal Boreal-7''} (Table~\ref{tab:raw_gen}); \textsf{DeltaNet-25M} collapsed even harder (\textbf{$+2.2972$\,bpb} Wiki drift, $+1.3587$\,bpb earlier-domain forgetting). In contrast, \textbf{\textsf{CytoCortex-25M v1.1} + \texttt{PersistentPhase2Bank}} (strictly 0-BP, SHA-256 immutable $W_{\mathrm{base}}$, zero task IDs, Base Null Anchor) cut held-out domain bpb from \textbf{2.7405 $\to$ 0.7811\,bpb} (\textbf{$-0.583$\,bpb better than Backprop-FT Transformer} on the new domains), with \textbf{100.0\%} per-sequence automatic routing, \textbf{0.0000\,bpb} earlier-domain forgetting, \textbf{0.0000\,bpb} narrative drift, only \textbf{$+0.0041$\,bpb} live Wiki drift ($483\times$ less than Transformer), and exact \textbf{0.0} error upon reversible disable restoration.
+  \item \textbf{Single-Pass Radial OOD \& Trained-Weight Streaming Parity.} On trained $23\text{M}$ weights, \texttt{EpistemicCalibronHead} delivers \textbf{1.0000 AUROC} in one pass on $4\times$ radial off-manifold shifts ($U_{\mathrm{epi}}: 0.128 \to 2.544$, $20\times$ separation where RMSNorm-only networks fail), while predictive entropy achieves $0.9987/1.0000$ AUROC on random/control token noise. Trained-weight FP16-Tensor-Core WY vs.\ FP32 $O(1)$ streaming parity is $6.80{\times}10^{-3}$ max logit diff ($1.43{\times}10^{-6}$ in pure FP32 pre-flight via \texttt{gpu/test\_cytocortex\_25m\_local.py}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P8} Real Natural-Language Modeling \& 4-Domain Continual Learning at 23M Scale (50.0M Spanish tokens, Kaggle $2\times$ T4 DDP, strictly parameter-matched).} All validation and domain queries are strictly held out ($\downarrow$ lower is better).}
+\label{tab:p8}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Model ($\sim$22.9M params)} & \textbf{KV Cache} & \textbf{tok/s} & \textbf{Wiki} & \textbf{Narr.} & \textbf{Tech.\ Exp.} & \textbf{4-Dom.\ bpb} & \textbf{Wiki Drift} & \textbf{Earlier Forg.} & \textbf{Route / $W_{\mathrm{base}}$} \\
+& \textbf{($L{=}2048$)} & \textbf{($2\times$ T4)} & \textbf{bpb $\downarrow$} & \textbf{bpb $\downarrow$} & \textbf{bpb $\downarrow$} & \textbf{After $\downarrow$} & \textbf{($+\Delta$ bpb $\downarrow$)} & \textbf{($+\Delta$ bpb $\downarrow$)} & \textbf{Immutable} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\cyto{}-25M v1.1 (0-BP Bank)} & \textbf{112\,MB (4$\times\downarrow$)} & 22.5k & 1.5014 & 1.8109 & \textbf{1.9237} & \textbf{0.7811} & \textbf{+0.0041} & \textbf{0.0000} & \textbf{100\% / True} \\
+Transformer-25M (BP-FT AdamW)         & 448\,MB (1$\times$)            & 93.4k & \textbf{1.4498} & \textbf{1.7878} & 2.0630 & 1.3638 & +1.9797 & +0.9064 & --- / False \\
+DeltaNet-25M (BP-FT AdamW)            & 0\,MB (0/8)                    & 37.4k & 1.4590 & 1.8559 & 2.0837 & 1.7115 & +2.2972 & +1.3587 & --- / False \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig8_lm25m_real_continual.pdf}
+  \caption{\textbf{\texttt{EXP-P8} Real 23M Natural-Language Modeling, 4-Domain Continual Learning, and Triton~3.6.0 Acceleration on Kaggle $2\times$ T4.} (a) Held-out Spanish bpb at $50\text{M}$ tokens: \cyto{}-25M v1.1 wins technical explanations by $-0.14$\,bpb with $4.0\times$ less KV-cache. (b) Across $4$ sequential unseen domains, \cyto{}'s 0-BP bank holds $0.000$\,bpb earlier-domain forgetting and $+0.004$\,bpb Wiki drift vs.\ $+1.98$--$+2.30$\,bpb catastrophic collapse under Backprop FT. (c) Fused Triton~3.6.0 + Parallel-WY yields a $3.96\times$ real speedup ($5.7\text{k}\to 22.5\text{k}$\,tok/s).}
+  \label{fig:p8}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Unedited raw Spanish continuations after sequential learning of \texttt{D1}--\texttt{D4} (\texttt{results/exp\_p8\_lm25m\_real.json}).} Both successes and candid 50M-token greedy flaws are shown verbatim without cherry-picking.}
+\label{tab:raw_gen}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prompt (Spanish)} & \textbf{\cyto{}-25M v1.1 (0-BP Bank Live)} & \textbf{Transformer-25M (Backprop FT)} \\
+\midrule
+\emph{Narrative base:} ``Aquella noche de lluvia en el puerto, el viejo relojero'' & ``\texttt{ de la ciudad de La Plata, en la que se encuentra la ciudad de La Plata...}'' \emph{(Bit-identical to Phase-1; 0\% contamination)} & ``\texttt{ de sales fundidas FLiBe del reactor Boreal-7 opera a presion atmosferica y}'' \emph{(Catastrophically overwritten by D4)} \\
+\emph{D2 Clinical (earlier):} ``Protocolo clinico Valquiria-4: el biomarcador serico T-74 se'' & ``\texttt{ reduce a la biomarcada del biomarcador T-74.}'' \emph{(Retains D2 verbatim entity)} & ``\texttt{cundaria del reactor toroidal Boreal-7 con 640 megavatios termicos.}'' \emph{(Forgot D2 completely)} \\
+\emph{D3 Corporate (earlier):} ``Memoria operativa interna: el proyecto Orion pertenece a la division de'' & ``\texttt{ Fotonica Cuantica Cuantica Cuantica...}'' \emph{(Retains D3; greedy loop at 50M)} & ``\texttt{ FLiBe del reactor Boreal-7 opera a presion atmosferica y 680 grados C}'' \emph{(Forgot D3 completely)} \\
+\emph{D4 Energy (latest):} ``Informe de red energetica: el reactor toroidal Boreal-7 utiliza refrigerante de'' & ``\texttt{ sales fundidas FLiBe-770.}'' \emph{(Acquired via 0-BP)} & ``\texttt{ sales fundidas FLiBe generando 640 megavatios termicos en Patagonia.}'' \emph{(Only latest task survives)} \\
+\emph{Short Wiki (candid leak):} ``La termodinamica es la rama de la fisica que'' & ``\texttt{ se encuentra en la fisiolog\'ia del proyecto Orion.}'' \emph{(10-tok prompt hit D3 slot)} & ``\texttt{ toroidal Boreal-7 con 640 megavatios termicos.}'' \emph{(Base completely destroyed)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+% 9. Candid Limitations, Scope Boundaries & Conclusion
+% =============================================================================
+\section{Candid Limitations, Scope Boundaries \& Conclusion}
+\label{sec:limits}
+
+A core scientific commitment of the Glypton program is reporting negative findings and remaining open frontiers transparently:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Engineering Discoveries Resolved in v1.0--v1.1.} Prior-anchored Calibron cured far-OOD collapse ($0.659 \to 1.000$); multilinear NAU+NMU cured log-ALU saddles ($1/5 \to 5/5$ seeds at $R^2=1.000$); $T_0=0.55$ cured Sparsemax dead-support init; parallel cortical columns cured serial interference; non-starving independent thalamic gains $[0.20, 1.0]$ cured \texttt{softmax} ``musical chairs'' collapse; \texttt{.detach()} isolated Calibron prior-cancellation gradients; late narrow rational locking ($0.06$--$0.14$\,rad from $68\%$) prevented false harmonic traps; and fused Triton~3.6.0 + Parallel-WY kernels cured eager-PyTorch T4 slowness ($5.7\text{k} \to 22.5\text{k}$\,tok/s, $3.96\times$).
+  \item \textbf{Remaining Open Frontiers.} First, in \texttt{EXP-P6 v1.1}, one of five seeds on S2 still converges slowly inside the tight 400-step S2 budget ($3/5$ at $100.0\%$, $1$ at $55.0\%$, $1$ at $27.0\%$). Second, zero-shot same-vocabulary transfer (\texttt{S1\_SameVocab\_ZeroShot\_L240} $= 10.1\%$) remains hard without exposure, though \texttt{EXP-P7} achieves $100.0\%$ at $L=512$ once same-vocabulary streams appear during training. Third, at $23\text{M}/50\text{M}$ scale (\texttt{EXP-P8}), \cyto{} still trails full-attention Transformer by $0.052$\,bpb on \texttt{wiki\_val} and $4.1\times$ in T4 training speed (because cuBLAS \texttt{solve\_triangular} and \texttt{sparsemax} are not yet fused into one SRAM Flash-DeltaNet kernel), \texttt{U\_epi} separates radial $4\times$ OOD at $1.0000$ AUROC while token-level uniform noise stays inside the embedding norm ball ($0.227$ AUROC vs.\ $0.999$ via predictive entropy), and very short 10-token base prompts can occasionally mis-route to a Phase-2 slot despite $+0.0041$\,bpb full-window stability (Table~\ref{tab:raw_gen}). Scaling beyond $100\text{M}+$ parameters/tokens with fused Flash-DeltaNet + Flash-Sparsemax kernels on native-BF16 GPUs is the primary next step.
+\end{enumerate}
+
+\paragraph{Conclusion \& Reproducibility.}
+\textbf{\cyto{} v1.1} proves that replacing homogeneous point neurons with six specialized biophysical cell classes inside a single general, strictly causal, shared-embedding parallel cortical microcircuit under \textsf{DecoupledAdam} achieves \textbf{90.57\%} unified multi-skill accuracy ($+44.04$\,pp over Transformer, $+38.69$\,pp over DeltaNet, strictly beating every single-cell ablation), shatters both same-vocabulary distractors (\textbf{100.0\%} at $L=512$) and overlapping-key contradictory domains (\textbf{93.59\%}, $0.00$\,pp forgetting), delivers real \textbf{1.60$\times$} CPU wall-clock halting speedup, scales cleanly to \textbf{22.89M parameters / 50M real Spanish tokens} on Kaggle $2\times$ T4 with fused Triton~3.6.0 kernels ($3.96\times$ speedup, $4.0\times$ smaller KV-cache, $-0.14$\,bpb over Transformer on technical explanations, and \textbf{0.000}\,bpb earlier-domain / $+0.004$\,bpb Wiki forgetting across 4 unseen domains vs.\ $+1.98$\,bpb collapse in Backprop-FT Transformer), and rests on \textbf{63} bare Lean~4.36.0 theorems ($6/6$ negative controls) and pure-Rust numerical parity ($<6.1{\times}10^{-8}$). Every claim is independently auditable via one command: \texttt{python scripts/verify\_all.py}.
+
+% =============================================================================
+% References
+% =============================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

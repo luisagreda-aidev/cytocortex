@@ -1,0 +1,135 @@
+{
+  "experiment": "EXP-P3: Tripartite Astrocyte 0-BP Unseen-Rule ICL + 8-Domain Zero-Forgetting Consolidation (5 seeds)",
+  "elapsed_sec": 372.8,
+  "summary": {
+    "frozen_mlp": [
+      0.2459,
+      0.0138
+    ],
+    "icl_transformer": [
+      0.2411,
+      0.0163
+    ],
+    "bp_finetune_immediate": [
+      0.5606,
+      0.0133
+    ],
+    "bp_finetune_final": [
+      0.2978,
+      0.0036
+    ],
+    "bp_finetune_bwt": [
+      -0.2628,
+      0.0128
+    ],
+    "astrocyte_0bp_immediate": [
+      0.5277,
+      0.0204
+    ],
+    "astrocyte_0bp_final": [
+      0.5277,
+      0.0204
+    ],
+    "astrocyte_0bp_bwt": [
+      0.0,
+      0.0
+    ],
+    "all_base_immutable": true
+  },
+  "paired_astro_vs_icl_trf": {
+    "mean_a": 0.52766,
+    "std_a": 0.020397,
+    "mean_b": 0.24108,
+    "std_b": 0.016317,
+    "delta": 0.28658,
+    "ci95_lo": 0.26,
+    "ci95_hi": 0.30924,
+    "lcb95": 0.26406,
+    "wins": 5,
+    "n_seeds": 5
+  },
+  "paired_astro_vs_bp_finetune_final": {
+    "mean_a": 0.52766,
+    "std_a": 0.020397,
+    "mean_b": 0.29782,
+    "std_b": 0.003554,
+    "delta": 0.22984,
+    "ci95_lo": 0.21344,
+    "ci95_hi": 0.2434,
+    "lcb95": 0.21736,
+    "wins": 5,
+    "n_seeds": 5
+  },
+  "runs": [
+    {
+      "seed": 101,
+      "params_base": 3648,
+      "params_icl_trf": 68868,
+      "base_immutable": true,
+      "frozen_mlp_acc": 0.2273,
+      "icl_transformer_acc": 0.2547,
+      "astrocyte_0bp_immediate": 0.4953,
+      "astrocyte_0bp_final_after_8": 0.4953,
+      "astrocyte_bwt": 0.0,
+      "bp_finetune_immediate": 0.5664,
+      "bp_finetune_final_after_8": 0.2953,
+      "bp_finetune_bwt": -0.2711
+    },
+    {
+      "seed": 202,
+      "params_base": 3648,
+      "params_icl_trf": 68868,
+      "base_immutable": true,
+      "frozen_mlp_acc": 0.2477,
+      "icl_transformer_acc": 0.2289,
+      "astrocyte_0bp_immediate": 0.5219,
+      "astrocyte_0bp_final_after_8": 0.5219,
+      "astrocyte_bwt": 0.0,
+      "bp_finetune_immediate": 0.5398,
+      "bp_finetune_final_after_8": 0.2953,
+      "bp_finetune_bwt": -0.2445
+    },
+    {
+      "seed": 303,
+      "params_base": 3648,
+      "params_icl_trf": 68868,
+      "base_immutable": true,
+      "frozen_mlp_acc": 0.2383,
+      "icl_transformer_acc": 0.2273,
+      "astrocyte_0bp_immediate": 0.5484,
+      "astrocyte_0bp_final_after_8": 0.5484,
+      "astrocyte_bwt": 0.0,
+      "bp_finetune_immediate": 0.5758,
+      "bp_finetune_final_after_8": 0.2977,
+      "bp_finetune_bwt": -0.2781
+    },
+    {
+      "seed": 404,
+      "params_base": 3648,
+      "params_icl_trf": 68868,
+      "base_immutable": true,
+      "frozen_mlp_acc": 0.2531,
+      "icl_transformer_acc": 0.2625,
+      "astrocyte_0bp_immediate": 0.5352,
+      "astrocyte_0bp_final_after_8": 0.5352,
+      "astrocyte_bwt": 0.0,
+      "bp_finetune_immediate": 0.5578,
+      "bp_finetune_final_after_8": 0.2969,
+      "bp_finetune_bwt": -0.2609
+    },
+    {
+      "seed": 505,
+      "params_base": 3648,
+      "params_icl_trf": 68868,
+      "base_immutable": true,
+      "frozen_mlp_acc": 0.2633,
+      "icl_transformer_acc": 0.232,
+      "astrocyte_0bp_immediate": 0.5375,
+      "astrocyte_0bp_final_after_8": 0.5375,
+      "astrocyte_bwt": 0.0,
+      "bp_finetune_immediate": 0.5633,
+      "bp_finetune_final_after_8": 0.3039,
+      "bp_finetune_bwt": -0.2594
+    }
+  ]
+}

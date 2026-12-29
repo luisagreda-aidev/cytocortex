@@ -1,0 +1,644 @@
+{
+  "experiment": "EXP-P8: Real Natural-Language Modeling at ~23M Scale (CytoCortex v1.1 vs Transformer vs DeltaNet + Live 0-BP Continual Learning)",
+  "hardware": "Tesla T4",
+  "world_size": 2,
+  "seed": 101,
+  "ctx": 512,
+  "vocab_size": 2048,
+  "tokenizer": "Lossless Byte-BPE-2048 (trained strictly on train splits)",
+  "arms": {
+    "cytocortex_v11": {
+      "arm": "cytocortex_v11",
+      "params": 22886280,
+      "kv_cache_layers": 2,
+      "kv_cache_bytes_per_tok_fp16": 3584,
+      "kv_cache_mb_at_2048_b16": 112.0,
+      "tokens_trained_m": 50.0,
+      "elapsed_sec": 2226.1,
+      "train_tok_per_sec": 22462.7,
+      "nan_skips": 0,
+      "final_shunt_write_rate": 0.8494,
+      "final_val": {
+        "step": 1526,
+        "tokens_m": 50.0,
+        "wiki_val": {
+          "bpb": 1.5014,
+          "nll": 2.733,
+          "ppl": 15.38,
+          "seqs": 64
+        },
+        "relatos_val": {
+          "bpb": 1.8109,
+          "nll": 3.5939,
+          "ppl": 36.37,
+          "seqs": 64
+        },
+        "explicaciones_val": {
+          "bpb": 1.9237,
+          "nll": 2.6958,
+          "ppl": 14.82,
+          "seqs": 64
+        }
+      },
+      "val_curve": [
+        {
+          "step": 381,
+          "tokens_m": 12.48,
+          "wiki_val": {
+            "bpb": 1.8158,
+            "nll": 3.3052,
+            "ppl": 27.26,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 2.093,
+            "nll": 4.1537,
+            "ppl": 63.67,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0191,
+            "nll": 2.8293,
+            "ppl": 16.93,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 762,
+          "tokens_m": 24.97,
+          "wiki_val": {
+            "bpb": 1.6402,
+            "nll": 2.9857,
+            "ppl": 19.8,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.9517,
+            "nll": 3.8734,
+            "ppl": 48.1,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 1.9632,
+            "nll": 2.751,
+            "ppl": 15.66,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1143,
+          "tokens_m": 37.45,
+          "wiki_val": {
+            "bpb": 1.5392,
+            "nll": 2.8018,
+            "ppl": 16.47,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8579,
+            "nll": 3.6872,
+            "ppl": 39.93,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 1.8913,
+            "nll": 2.6503,
+            "ppl": 14.16,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1524,
+          "tokens_m": 49.94,
+          "wiki_val": {
+            "bpb": 1.5013,
+            "nll": 2.7328,
+            "ppl": 15.38,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8128,
+            "nll": 3.5977,
+            "ppl": 36.51,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 1.9217,
+            "nll": 2.6929,
+            "ppl": 14.77,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1526,
+          "tokens_m": 50.0,
+          "wiki_val": {
+            "bpb": 1.5014,
+            "nll": 2.733,
+            "ppl": 15.38,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8109,
+            "nll": 3.5939,
+            "ppl": 36.37,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 1.9237,
+            "nll": 2.6958,
+            "ppl": 14.82,
+            "seqs": 64
+          }
+        }
+      ]
+    },
+    "transformer": {
+      "arm": "transformer",
+      "params": 22830528,
+      "kv_cache_layers": 8,
+      "kv_cache_bytes_per_tok_fp16": 14336,
+      "kv_cache_mb_at_2048_b16": 448.0,
+      "tokens_trained_m": 50.0,
+      "elapsed_sec": 535.5,
+      "train_tok_per_sec": 93370.0,
+      "nan_skips": 0,
+      "final_shunt_write_rate": 1.0,
+      "final_val": {
+        "step": 1526,
+        "tokens_m": 50.0,
+        "wiki_val": {
+          "bpb": 1.4498,
+          "nll": 2.639,
+          "ppl": 14.0,
+          "seqs": 64
+        },
+        "relatos_val": {
+          "bpb": 1.7878,
+          "nll": 3.5479,
+          "ppl": 34.74,
+          "seqs": 64
+        },
+        "explicaciones_val": {
+          "bpb": 2.063,
+          "nll": 2.891,
+          "ppl": 18.01,
+          "seqs": 64
+        }
+      },
+      "val_curve": [
+        {
+          "step": 381,
+          "tokens_m": 12.48,
+          "wiki_val": {
+            "bpb": 1.7467,
+            "nll": 3.1795,
+            "ppl": 24.03,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 2.0553,
+            "nll": 4.079,
+            "ppl": 59.08,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0352,
+            "nll": 2.852,
+            "ppl": 17.32,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 762,
+          "tokens_m": 24.97,
+          "wiki_val": {
+            "bpb": 1.5855,
+            "nll": 2.8861,
+            "ppl": 17.92,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.9016,
+            "nll": 3.7738,
+            "ppl": 43.54,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0107,
+            "nll": 2.8177,
+            "ppl": 16.74,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1143,
+          "tokens_m": 37.45,
+          "wiki_val": {
+            "bpb": 1.4891,
+            "nll": 2.7106,
+            "ppl": 15.04,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8246,
+            "nll": 3.6211,
+            "ppl": 37.38,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0551,
+            "nll": 2.8798,
+            "ppl": 17.81,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1524,
+          "tokens_m": 49.94,
+          "wiki_val": {
+            "bpb": 1.4497,
+            "nll": 2.6389,
+            "ppl": 14.0,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.7891,
+            "nll": 3.5506,
+            "ppl": 34.83,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0583,
+            "nll": 2.8843,
+            "ppl": 17.89,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1526,
+          "tokens_m": 50.0,
+          "wiki_val": {
+            "bpb": 1.4498,
+            "nll": 2.639,
+            "ppl": 14.0,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.7878,
+            "nll": 3.5479,
+            "ppl": 34.74,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.063,
+            "nll": 2.891,
+            "ppl": 18.01,
+            "seqs": 64
+          }
+        }
+      ]
+    },
+    "deltanet": {
+      "arm": "deltanet",
+      "params": 22905960,
+      "kv_cache_layers": 0,
+      "kv_cache_bytes_per_tok_fp16": 0,
+      "kv_cache_mb_at_2048_b16": 0.0,
+      "tokens_trained_m": 50.0,
+      "elapsed_sec": 1338.7,
+      "train_tok_per_sec": 37353.0,
+      "nan_skips": 0,
+      "final_shunt_write_rate": 1.0,
+      "final_val": {
+        "step": 1526,
+        "tokens_m": 50.0,
+        "wiki_val": {
+          "bpb": 1.459,
+          "nll": 2.6558,
+          "ppl": 14.24,
+          "seqs": 64
+        },
+        "relatos_val": {
+          "bpb": 1.8559,
+          "nll": 3.6832,
+          "ppl": 39.77,
+          "seqs": 64
+        },
+        "explicaciones_val": {
+          "bpb": 2.0837,
+          "nll": 2.92,
+          "ppl": 18.54,
+          "seqs": 64
+        }
+      },
+      "val_curve": [
+        {
+          "step": 381,
+          "tokens_m": 12.48,
+          "wiki_val": {
+            "bpb": 1.7262,
+            "nll": 3.1422,
+            "ppl": 23.15,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 2.0638,
+            "nll": 4.0958,
+            "ppl": 60.09,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.08,
+            "nll": 2.9147,
+            "ppl": 18.44,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 762,
+          "tokens_m": 24.97,
+          "wiki_val": {
+            "bpb": 1.5721,
+            "nll": 2.8616,
+            "ppl": 17.49,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.9319,
+            "nll": 3.8339,
+            "ppl": 46.24,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0052,
+            "nll": 2.8099,
+            "ppl": 16.61,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1143,
+          "tokens_m": 37.45,
+          "wiki_val": {
+            "bpb": 1.4888,
+            "nll": 2.7101,
+            "ppl": 15.03,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8746,
+            "nll": 3.7203,
+            "ppl": 41.28,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0823,
+            "nll": 2.918,
+            "ppl": 18.5,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1524,
+          "tokens_m": 49.94,
+          "wiki_val": {
+            "bpb": 1.4588,
+            "nll": 2.6555,
+            "ppl": 14.23,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8549,
+            "nll": 3.6813,
+            "ppl": 39.7,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0847,
+            "nll": 2.9213,
+            "ppl": 18.57,
+            "seqs": 64
+          }
+        },
+        {
+          "step": 1526,
+          "tokens_m": 50.0,
+          "wiki_val": {
+            "bpb": 1.459,
+            "nll": 2.6558,
+            "ppl": 14.24,
+            "seqs": 64
+          },
+          "relatos_val": {
+            "bpb": 1.8559,
+            "nll": 3.6832,
+            "ppl": 39.77,
+            "seqs": 64
+          },
+          "explicaciones_val": {
+            "bpb": 2.0837,
+            "nll": 2.92,
+            "ppl": 18.54,
+            "seqs": 64
+          }
+        }
+      ]
+    }
+  },
+  "triton_kernel_audit": {
+    "triton_available": true,
+    "triton_version": "3.6.0",
+    "dcaap": {
+      "ok": true,
+      "fwd_err": 2e-07,
+      "bwd_err": 1e-06
+    },
+    "causal_ema": {
+      "ok": true,
+      "fwd_err": 2e-07,
+      "bwd_err": 1.2e-06
+    },
+    "oscillon_scan": {
+      "ok": true,
+      "fwd_err": 1.1e-06,
+      "bwd_err": 5.7e-06
+    }
+  },
+  "trained_triangular_vs_streaming_max_err": 0.0068004,
+  "single_pass_ood_calibration": {
+    "cyto_u_epi_id_mean": 0.127679,
+    "cyto_u_epi_rand_mean": 0.121873,
+    "cyto_u_epi_ctrl_mean": 0.131783,
+    "cyto_u_epi_radial4x_mean": 2.543763,
+    "cyto_u_epi_auroc_rand": 0.227,
+    "cyto_u_epi_auroc_ctrl": 0.6267,
+    "cyto_u_epi_auroc_radial4x": 1.0,
+    "cyto_entropy_auroc_rand": 0.9987,
+    "cyto_entropy_auroc_ctrl": 1.0,
+    "trf_entropy_auroc_rand": 1.0,
+    "trf_entropy_auroc_ctrl": 1.0
+  },
+  "continual_learning_4domains": {
+    "cytocortex_v11_0bp": {
+      "method": "Tripartite Astrocyte PersistentPhase2Bank (0-BP, Per-Sequence Auto-Routed)",
+      "base_immutable": true,
+      "disable_restore_max_err": 0.0,
+      "domain_per_query_route_acc": 1.0,
+      "before": {
+        "wiki_val_bpb": 1.434,
+        "rel_val_bpb": 1.8325,
+        "domains_bpb": {
+          "D1_aeroespacial": 2.8584,
+          "D2_clinico": 2.7464,
+          "D3_corporativo": 2.2318,
+          "D4_energetico": 3.1253
+        }
+      },
+      "peak_on_learn_bpb": {
+        "D1_aeroespacial": 0.9392,
+        "D2_clinico": 0.7858,
+        "D3_corporativo": 0.6198,
+        "D4_energetico": 0.7797
+      },
+      "after_all_4": {
+        "after_domain": "D4_energetico",
+        "wiki_val_bpb": 1.4381,
+        "rel_val_bpb": 1.8325,
+        "domains_bpb": {
+          "D1_aeroespacial": 0.9392,
+          "D2_clinico": 0.7858,
+          "D3_corporativo": 0.6198,
+          "D4_energetico": 0.7797
+        },
+        "routed_slots": {
+          "D1_aeroespacial": [
+            0,
+            0
+          ],
+          "D2_clinico": [
+            1,
+            1
+          ],
+          "D3_corporativo": [
+            2,
+            2
+          ],
+          "D4_energetico": [
+            3,
+            3
+          ]
+        }
+      },
+      "wiki_forgetting_delta_bpb": 0.0041,
+      "rel_forgetting_delta_bpb": 0.0,
+      "mean_domain_before_bpb": 2.7405,
+      "mean_domain_after_bpb": 0.7811,
+      "mean_earlier_domain_forgetting_bpb": 0.0,
+      "generations_phase1_frozen": {
+        "wiki_base": " se encuentra en la fisión de la fisión.",
+        "relato_base": " de la ciudad de La Plata, en la que se encuentra la ciudad de La Plata, en la ciudad de La Plata,",
+        "D1_aeroespacial": "les aeroespacios, el movimiento de la aeroespacial, el movimiento de la aeroespacios",
+        "D2_clinico": " conoce como el biomaso de la biomasa.",
+        "D3_corporativo": " la República de México, que se convirtió en el primer ministro de México.",
+        "D4_energetico": " la red de cadenas de transporte de agua."
+      },
+      "generations_phase2_0bp_live": {
+        "wiki_base": " se encuentra en la fisiología del proyecto Orion.",
+        "relato_base": " de la ciudad de La Plata, en la que se encuentra la ciudad de La Plata, en la ciudad de La Plata,",
+        "D1_aeroespacial": "les Kestrelllus Kestrelus Kestrelus o Kestrelus Kestrelus operati",
+        "D2_clinico": " reduce a la biomarcada del biomarcador T-74.",
+        "D3_corporativo": " Fotonica Cuantica Cuantica Cuantica Cuantica Cuantica Cua",
+        "D4_energetico": " sales fundidas FLiBe-770."
+      }
+    },
+    "transformer_bp_ft": {
+      "method": "Sequential Backprop Fine-Tuning (AdamW)",
+      "base_immutable": false,
+      "before": {
+        "wiki_val_bpb": 1.3883,
+        "rel_val_bpb": 1.8057,
+        "domains_bpb": {
+          "D1_aeroespacial": 2.9036,
+          "D2_clinico": 2.6994,
+          "D3_corporativo": 2.1589,
+          "D4_energetico": 2.8917
+        }
+      },
+      "peak_on_learn_bpb": {
+        "D1_aeroespacial": 0.5087,
+        "D2_clinico": 0.7773,
+        "D3_corporativo": 0.6753,
+        "D4_energetico": 0.7748
+      },
+      "after_all_4": {
+        "after_domain": "D4_energetico",
+        "wiki_val_bpb": 3.368,
+        "rel_val_bpb": 3.4877,
+        "domains_bpb": {
+          "D1_aeroespacial": 1.779,
+          "D2_clinico": 1.7105,
+          "D3_corporativo": 1.191,
+          "D4_energetico": 0.7748
+        }
+      },
+      "wiki_forgetting_delta_bpb": 1.9797,
+      "rel_forgetting_delta_bpb": 1.682,
+      "mean_domain_before_bpb": 2.6634,
+      "mean_domain_after_bpb": 1.3638,
+      "mean_earlier_domain_forgetting_bpb": 0.9064,
+      "generations_after_ft": {
+        "wiki_base": " toroidal Boreal-7 con 640 megavatios termicos.",
+        "relato_base": " de sales fundidas FLiBe del reactor Boreal-7 opera a presion atmosferica y",
+        "D1_aeroespacial": " geoestacion Patagonia sincroniza la turbina secundaria del reactor toro",
+        "D2_clinico": "cundaria del reactor toroidal Boreal-7 con 640 megavatios termicos.",
+        "D3_corporativo": " FLiBe del reactor Boreal-7 opera a presion atmosferica y 680 grados C",
+        "D4_energetico": " sales fundidas FLiBe generando 640 megavatios termicos en Patagonia."
+      }
+    },
+    "deltanet_bp_ft": {
+      "method": "Sequential Backprop Fine-Tuning (AdamW)",
+      "base_immutable": false,
+      "before": {
+        "wiki_val_bpb": 1.391,
+        "rel_val_bpb": 1.8691,
+        "domains_bpb": {
+          "D1_aeroespacial": 2.7266,
+          "D2_clinico": 2.6471,
+          "D3_corporativo": 2.3041,
+          "D4_energetico": 2.9091
+        }
+      },
+      "peak_on_learn_bpb": {
+        "D1_aeroespacial": 0.6022,
+        "D2_clinico": 0.7618,
+        "D3_corporativo": 0.666,
+        "D4_energetico": 0.7401
+      },
+      "after_all_4": {
+        "after_domain": "D4_energetico",
+        "wiki_val_bpb": 3.6882,
+        "rel_val_bpb": 3.7176,
+        "domains_bpb": {
+          "D1_aeroespacial": 2.2711,
+          "D2_clinico": 2.4843,
+          "D3_corporativo": 1.3506,
+          "D4_energetico": 0.7401
+        }
+      },
+      "wiki_forgetting_delta_bpb": 2.2972,
+      "rel_forgetting_delta_bpb": 1.8485,
+      "mean_domain_before_bpb": 2.6467,
+      "mean_domain_after_bpb": 1.7115,
+      "mean_earlier_domain_forgetting_bpb": 1.3587,
+      "generations_after_ft": {
+        "wiki_base": " designo aleacion Hastelloy del reactor Boreal-7 aislan las sales fundidas FL",
+        "relato_base": "-7 valido una disponibilidad del 97 por ciento a 640 megavatios termicos.",
+        "D1_aeroespacial": " geoestacion Patagonia sincroniza la turbina secundaria del reactor toro",
+        "D2_clinico": "cundaria del reactor toroidal Boreal-7 con 640 megavatios termicos.",
+        "D3_corporativo": " Foreal-7 valido una disponibilidad del 97 por ciento a 640 megavatios termicos",
+        "D4_energetico": " sales fundidas FLiBe generando 640 megavatios termicos en Patagonia."
+      }
+    }
+  }
+}

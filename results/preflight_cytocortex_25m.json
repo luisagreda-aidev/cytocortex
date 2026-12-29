@@ -1,0 +1,35 @@
+{
+  "check": "CytoCortex-25M v1.1 Kaggle 2x T4 Pre-Flight Audit",
+  "passed": true,
+  "params": 22762696,
+  "n_layers": 8,
+  "pointer_layers": [
+    3,
+    7
+  ],
+  "kv_cache_reduction_vs_trf": "4.0x",
+  "decoupled_optimizer_groups": [
+    "astrocyte",
+    "calibron",
+    "dendron",
+    "embed",
+    "head",
+    "oscillon"
+  ],
+  "unused_ddp_params": [],
+  "nonfinite_grads": [],
+  "triangular_vs_streaming_max_err": 1.43e-06,
+  "u_epi_min": 0.025879,
+  "u_epi_mean": 0.028861,
+  "shunt_write_rate": 0.2711,
+  "phase2_nll_base": 249.3927,
+  "phase2_nll_with_memory": 246.8634,
+  "phase2_routed_slots": [
+    0,
+    1
+  ],
+  "phase2_disable_restore_err": 0.0,
+  "phase2_state_dict_reload_err": 0.0,
+  "base_immutable": true,
+  "elapsed_sec": 3.19
+}
