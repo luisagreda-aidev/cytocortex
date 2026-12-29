@@ -17,9 +17,9 @@
 
 ## Visual Overview: Why CytoCortex Differs from a Transformer
 
-![CytoCortex v1.1 vs. Homogeneous Transformer — Architectural Comparison & Scaling](assets/cytocortex_vs_transformer.jpg)
+![CytoCortex v1.1 vs. Homogeneous Transformer — Hand-Drawn Architectural & Scaling Sketch](assets/cytocortex_vs_transformer_sketch_en.jpg)
 
-![Six Biophysical Cell Classes of the CytoCortex v1.1 Cortical Microcircuit](assets/cytocortex_six_neurons.jpg)
+![Six Biophysical Cell Classes of the CytoCortex v1.1 Cortical Microcircuit — Hand-Drawn Field Guide](assets/cytocortex_six_neurons_sketch_en.jpg)
 
 ---
 
