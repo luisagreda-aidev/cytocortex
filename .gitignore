@@ -28,3 +28,9 @@ paper/*.zip
 Thumbs.db
 *.tmp
 *.bak
+
+# Large training checkpoints & tokenized shards (hosted on Hugging Face Hub, not Git)
+checkpoints/
+shards_*/
+*.pt
+*.bin

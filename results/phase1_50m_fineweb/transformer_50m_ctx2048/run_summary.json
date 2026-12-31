@@ -1,0 +1,24 @@
+{
+  "run_name": "transformer_50m_ctx2048",
+  "arch": "transformer",
+  "preset": "50m",
+  "params": 54600192,
+  "kv_bytes_per_token": 16384,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "vram_gb": 25.25,
+  "micro_batch": 8,
+  "grad_accum": 16,
+  "global_batch_tokens": 262144,
+  "final_step": 954,
+  "tokens_seen": 250085376,
+  "best_val_ce": 4.73129,
+  "stop_reason": "completed",
+  "elapsed_sec": 1723.68,
+  "auto_stop": {
+    "auto_stop_enabled": false,
+    "dry_run": false,
+    "reason": "completed",
+    "pod_id_present": true,
+    "cmd": "runpodctl stop pod biswv3nvo8kqzx"
+  }
+}
