@@ -130,8 +130,8 @@ def auto_plan_microbatch(
         mb = min(override_micro, seqs_per_step)
     else:
         # Conservative empirical memory budget (GB per sequence @ seq_len=1024 in BF16)
-        gb_per_seq_1k = {"micro": 0.08, "50m": 0.45, "150m": 0.95, "350m": 2.10, "700m": 4.20}.get(preset, 1.0)
-        static_gb = {"micro": 0.2, "50m": 1.2, "150m": 3.0, "350m": 6.5, "700m": 13.0}.get(preset, 3.0)
+        gb_per_seq_1k = {"micro": 0.08, "50m": 0.45, "150m": 0.95, "350m": 2.10, "700m": 4.20, "1.3b": 6.50}.get(preset, 1.0)
+        static_gb = {"micro": 0.2, "50m": 1.2, "150m": 3.0, "350m": 6.5, "700m": 13.0, "1.3b": 22.0}.get(preset, 3.0)
         if grad_ckpt:
             gb_per_seq_1k *= 0.42
         gb_per_seq = gb_per_seq_1k * (seq_len / 1024.0)
@@ -352,7 +352,7 @@ def run_phase0_gate_benchmark(preset: str, seq_len: int, device: torch.device, g
     amp_dt = preferred_mm_dtype(device)
     use_amp = device.type == "cuda" and amp_dt != torch.float32
     if device.type == "cuda":
-        if seq_len >= 8192 or preset in ("350m", "700m"):
+        if seq_len >= 8192 or preset in ("350m", "700m", "1.3b"):
             B = 1
         elif seq_len >= 4096 or preset == "150m":
             B = 2
@@ -423,7 +423,7 @@ def run_phase0_gate_benchmark(preset: str, seq_len: int, device: torch.device, g
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arch", choices=["cytocortex", "transformer", "deltanet"], default="cytocortex")
-    ap.add_argument("--preset", choices=["micro", "50m", "150m", "350m", "700m"], default="50m")
+    ap.add_argument("--preset", choices=["micro", "50m", "150m", "350m", "700m", "1.3b"], default="50m")
     ap.add_argument("--shards-dir", type=str, default="")
     ap.add_argument("--out-dir", type=str, default="./runs/cyto_run")
     ap.add_argument("--run-name", type=str, default="")

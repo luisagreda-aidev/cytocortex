@@ -558,6 +558,7 @@ def make_scaling_config(preset: str, arch: str = "cytocortex", vocab_size: int =
         "150m":  dict(vocab_size=vocab_size, d_model=768, n_layers=12, n_heads=6, d_complex=96, ptr=(3, 7, 11), ffn_cyto=2048, ffn_trf=2688, ffn_delta=2432, astro_r=24, bank_r=32),
         "350m":  dict(vocab_size=vocab_size, d_model=1024, n_layers=20, n_heads=8, d_complex=128, ptr=(4, 9, 14, 19), ffn_cyto=2688, ffn_trf=3584, ffn_delta=3200, astro_r=32, bank_r=32),
         "700m":  dict(vocab_size=vocab_size, d_model=1536, n_layers=24, n_heads=12, d_complex=128, ptr=(5, 11, 17, 23), ffn_cyto=2432, ffn_trf=3648, ffn_delta=3136, astro_r=32, bank_r=32),
+        "1.3b":  dict(vocab_size=vocab_size, d_model=2048, n_layers=24, n_heads=16, d_complex=128, ptr=(5, 11, 17, 23), ffn_cyto=3840, ffn_trf=5376, ffn_delta=4672, astro_r=32, bank_r=32),
     }
     if preset not in table:
         raise ValueError(f"Unknown preset '{preset}'. Choose from {list(table.keys())}")
