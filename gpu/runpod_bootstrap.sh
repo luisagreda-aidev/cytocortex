@@ -5,6 +5,9 @@
 # A100/H100 (80G), and RTX PRO 6000 (96G) with auto-resume & auto-stop!
 # ==============================================================================
 set -euo pipefail
+set -a
+[ -f /etc/environment ] && . /etc/environment || true
+set +a
 
 WORKDIR="${WORKDIR:-/workspace}"
 REPO_DIR="${WORKDIR}/cytocortex"
@@ -30,6 +33,17 @@ fi
 pip install -q --upgrade tiktoken datasets huggingface_hub
 cd "${REPO_DIR}"
 export PYTHONPATH="${REPO_DIR}"
+
+if [ "${ENABLE_DASHBOARD:-1}" = "1" ]; then
+  DASH_PORT="${DASH_PORT:-8080}"
+  COST_PER_HR="${COST_PER_HR:-0.69}"
+  pkill -f "[l]ive_dashboard.py" || true
+  setsid python3 -u gpu/live_dashboard.py --watch-dir "${WORKDIR}" --port "${DASH_PORT}" --cost-per-hr "${COST_PER_HR}" > "${WORKDIR}/dashboard.log" 2>&1 < /dev/null &
+  sleep 1
+  if [ -n "${RUNPOD_POD_ID:-}" ]; then
+    echo "=== LIVE PROXY DASHBOARD: https://${RUNPOD_POD_ID}-${DASH_PORT}.proxy.runpod.net ==="
+  fi
+fi
 
 echo "=== [3/4] Fast GPU Triton BF16 Audit + Phase-0 Gate-1 Speed Benchmark (~45s) ==="
 python3 -u gpu/test_level0_scaling_local.py

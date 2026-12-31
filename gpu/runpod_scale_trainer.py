@@ -293,9 +293,9 @@ def save_stateless_checkpoint(
 ) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".pt.tmp")
-    # Store compact BF16 weights on CUDA (2x faster upload!) or FP32 on CPU
-    use_bf16_save = next(model.parameters()).is_cuda and torch.cuda.is_bf16_supported()
-    sd = {k: (v.detach().to(torch.bfloat16).cpu() if (use_bf16_save and v.is_floating_point() and v.ndim >= 2) else v.detach().cpu()) for k, v in model.state_dict().items()}
+    # Preserve exact FP32 master weights so cross-GPU resume never loses mantissa precision
+    # during late-stage low-LR cosine decay (forward/backward still run in native BF16 Tensor Cores).
+    sd = {k: v.detach().cpu() for k, v in model.state_dict().items()}
     payload = {
         "cfg": asdict(model.cfg),
         "model_state_dict": sd,
@@ -339,25 +339,33 @@ def load_stateless_checkpoint(
     }
 
 
-def run_phase0_gate_benchmark(preset: str, seq_len: int, device: torch.device) -> Dict:
+def run_phase0_gate_benchmark(preset: str, seq_len: int, device: torch.device, grad_ckpt: bool = False) -> Dict:
     """
     Fast 60-second Phase-0 Gate-1 Audit on GPU (or smoke check on CPU):
       1. Audits Flash-Metaplastic-DeltaNet Triton BF16 forward/backward exactness.
       2. Measures real tok/s & peak VRAM for CytoCortex v1.2 vs Transformer (SDPA) vs DeltaNet!
     """
-    print(f"=== PHASE-0 GATE-1 BENCHMARK (preset={preset}, seq_len={seq_len}, device={device}) ===", flush=True)
+    print(f"=== PHASE-0 GATE-1 BENCHMARK (preset={preset}, seq_len={seq_len}, grad_ckpt={grad_ckpt}, device={device}) ===", flush=True)
     kernel_audit = audit_flash_metaplastic_deltanet(device=device, benchmark=(device.type == "cuda"))
     print(f"  [KERNEL AUDIT] all_passed={kernel_audit['all_passed']} | fwd_fp32={kernel_audit['fwd_err_fp32']:.2e} | causality={kernel_audit['causality_err']}", flush=True)
 
     amp_dt = preferred_mm_dtype(device)
     use_amp = device.type == "cuda" and amp_dt != torch.float32
-    B = 4 if device.type == "cuda" else 2
+    if device.type == "cuda":
+        if seq_len >= 8192 or preset in ("350m", "700m"):
+            B = 1
+        elif seq_len >= 4096 or preset == "150m":
+            B = 2
+        else:
+            B = 4
+    else:
+        B = 2
     iters = 8 if device.type == "cuda" else 2
     warmup = 3 if device.type == "cuda" else 1
-    results = {"kernel_audit": kernel_audit, "models": {}}
+    results = {"preset": preset, "seq_len": seq_len, "batch": B, "grad_ckpt": grad_ckpt, "kernel_audit": kernel_audit, "models": {}}
 
     for arch in ["cytocortex", "transformer", "deltanet"]:
-        cfg = make_scaling_config(preset, arch, max_seq_len=max(seq_len, 2048))
+        cfg = make_scaling_config(preset, arch, max_seq_len=max(seq_len, 2048), grad_ckpt=grad_ckpt)
         model = CytoCortexScalingLM(cfg).to(device)
         opt = DecoupledMuonAdamW(model, base_lr=5e-4, use_muon=True)
         xb = torch.randint(0, cfg.vocab_size, (B, seq_len), device=device)
@@ -453,7 +461,7 @@ def main():
         torch.backends.cudnn.allow_tf32 = True
 
     if args.bench_phase0:
-        out = run_phase0_gate_benchmark(args.preset, args.seq_len, device)
+        out = run_phase0_gate_benchmark(args.preset, args.seq_len, device, grad_ckpt=args.grad_ckpt)
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "phase0_bench.json").write_text(json.dumps(out, indent=2), encoding="utf-8")

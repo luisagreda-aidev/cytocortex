@@ -1,0 +1,53 @@
+{
+  "preset": "50m",
+  "seq_len": 8192,
+  "batch": 1,
+  "grad_ckpt": true,
+  "kernel_audit": {
+    "device": "cuda",
+    "triton_active": true,
+    "bf16_supported": true,
+    "fwd_err_fp32": 3.5762786865234375e-07,
+    "bwd_errs_fp32": {
+      "dq": 2.86102294921875e-06,
+      "dk": 5.245208740234375e-06,
+      "dv": 1.1920928955078125e-06,
+      "dlam": 6.198883056640625e-06,
+      "dbeta": 2.1457672119140625e-06
+    },
+    "occ_k_err_fp32": 4.76837158203125e-07,
+    "occ_t_err_fp32": 0.0,
+    "causality_err": 0.0,
+    "time_freeze_80tok_err": 1.1920928955078125e-07,
+    "all_passed": true,
+    "fwd_err_bf16": 0.005254089832305908,
+    "bwd_max_err_bf16": 0.08402872085571289,
+    "bench_T2048_dh128_ms": {
+      "flash_metaplastic_deltanet_fwd_bwd": 7.21,
+      "pytorch_flash_sdpa_fwd_bwd": 1.12,
+      "ratio_vs_sdpa": 6.46
+    }
+  },
+  "models": {
+    "cytocortex": {
+      "params": 54614988,
+      "kv_bytes_per_tok": 4096,
+      "tok_per_sec": 39136.9,
+      "peak_vram_gb": 5.75
+    },
+    "transformer": {
+      "params": 54600192,
+      "kv_bytes_per_tok": 16384,
+      "tok_per_sec": 86409.6,
+      "peak_vram_gb": 5.75
+    },
+    "deltanet": {
+      "params": 54452992,
+      "kv_bytes_per_tok": 0,
+      "tok_per_sec": 61579.1,
+      "peak_vram_gb": 5.73
+    }
+  },
+  "cyto_vs_trf_speed_ratio": 0.453,
+  "gate1_speed_ok": false
+}

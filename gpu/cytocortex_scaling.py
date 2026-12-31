@@ -229,16 +229,18 @@ class FusedCorticalRecurrentLayer(nn.Module):
 
                 c_fast = fast_causal_ema(xn.float(), self.fast_ema_decay, chunk_size=max(64, self.chunk_size))
                 c_prev = F.pad(c_fast[:, :-1], (0, 0, 1, 0)) if T > 1 else torch.zeros_like(c_fast)
-                v_pred = torch.tanh(F.linear(c_prev, self.w_vpred.weight.float())).view(B, T, H, dh)
+                use_shunt_amp = x.is_cuda and x.dtype in (torch.bfloat16, torch.float16)
+                with torch.amp.autocast(device_type=x.device.type, dtype=x.dtype if use_shunt_amp else torch.bfloat16, enabled=use_shunt_amp):
+                    c_prev_dt = c_prev.to(x.dtype)
+                    v_pred = torch.tanh(self.w_vpred(c_prev_dt)).float().view(B, T, H, dh)
+                    sal = self.w_salience(torch.cat([xn, c_prev_dt], dim=-1)).float()
                 eps = (v - v_pred).pow(2).mean(-1).add(1e-6).sqrt()
-                sal = F.linear(
-                    torch.cat([xn.float(), c_prev], dim=-1),
-                    self.w_salience.weight.float(),
-                    self.w_salience.bias.float(),
-                )
                 m_pre = _ste_gate((ge * eps + sal - ts) * 2.0, self.training)
                 k_h = k.transpose(1, 2)
-                occ_k_h, occ_t_h = flash_metaplastic_occ(k_h, m_pre.transpose(1, 2), chunk_size=self.chunk_size)
+                # Homeostatic occupancy meter K_occ / occ_tot is a detached causal state measurement
+                # (gamma_occ, gamma_tot, tau_shunt, w_salience, w_vpred still receive full direct gradients via m_t)
+                with torch.no_grad():
+                    occ_k_h, occ_t_h = flash_metaplastic_occ(k_h.detach(), m_pre.detach().transpose(1, 2), chunk_size=self.chunk_size)
                 m_t = _ste_gate(
                     (
                         ge * eps
@@ -329,7 +331,9 @@ class FastScalingPointerLayer(nn.Module):
         self.norm = RMSNorm(d_model)
         self.w_qkv = nn.Linear(d_model, 3 * d_model, bias=False)
         self.w_o = nn.Linear(d_model, d_model, bias=False)
-        if mode != "sdpa":
+        if mode == "qk_sdpa":
+            self.temp = nn.Parameter(torch.full((1, n_heads, 1, 1), 4.0))
+        elif mode != "sdpa":
             self.temp = nn.Parameter(torch.ones(1, n_heads, 1, 1))
         cos, sin = _build_rope(max_seq_len, self.dh)
         self.register_buffer("rope_cos", cos, persistent=False)
@@ -350,7 +354,12 @@ class FastScalingPointerLayer(nn.Module):
         k = _apply_rope(qkv[:, :, 1].transpose(1, 2), self.rope_cos, self.rope_sin)
         v = qkv[:, :, 2].transpose(1, 2)
 
-        if self.mode == "sdpa" or (self.mode == "topk_sparsemax" and T > 4096):
+        if self.mode == "qk_sdpa":
+            # Fused FlashAttention-2 SDPA with QK-Norm & learnable per-head temperature (sharp focusing, O(1) memory)
+            q_n = F.normalize(q.float(), dim=-1, eps=1e-5) * self.temp.float().clamp(0.5, 24.0)
+            k_n = F.normalize(k.float(), dim=-1, eps=1e-5)
+            ctx = F.scaled_dot_product_attention(q_n.to(v.dtype), k_n.to(v.dtype), v, is_causal=True, scale=1.0)
+        elif self.mode == "sdpa" or (self.mode == "topk_sparsemax" and T > 4096):
             # FlashAttention / SDPA fast path (also protects VRAM at ultra-long T > 4096 until Flash-Sparsemax CUDA)
             ctx = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         else:
@@ -564,7 +573,7 @@ def make_scaling_config(preset: str, arch: str = "cytocortex", vocab_size: int =
     elif arch == "cytocortex":
         ptr = t["ptr"]
         ffn = t["ffn_cyto"]
-        pmode = "topk_sparsemax"
+        pmode = "qk_sdpa"
     else:
         raise ValueError(f"Unknown arch '{arch}'")
 

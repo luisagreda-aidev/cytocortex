@@ -157,11 +157,45 @@ class _TritonCausalEMAFn(torch.autograd.Function):
         return dx, None
 
 
-def fast_causal_ema(x: torch.Tensor, decay: float, chunk_size: int = 128, use_triton: bool = True) -> torch.Tensor:
-    if use_triton and HAS_TRITON and x.is_cuda:
-        return _TritonCausalEMAFn.apply(x, decay)
+_EMA_CACHE = {}
+
+
+def _get_ema_mats(device: torch.device, decay: float, C: int, NC: int):
+    key = (str(device), round(decay, 8), C, NC)
+    hit = _EMA_CACHE.get(key)
+    if hit is not None:
+        return hit
+    idx = torch.arange(C, device=device, dtype=torch.float32)
+    diff = idx.unsqueeze(1) - idx.unsqueeze(0)
+    W = torch.where(diff >= 0, (1.0 - decay) * (decay ** diff.clamp(min=0.0)), torch.zeros_like(diff))
+    pows = (decay ** (idx + 1.0)).view(1, 1, C, 1)
+    aC = decay ** C
+    idx2 = torch.arange(NC, device=device, dtype=torch.float32)
+    diff2 = idx2.unsqueeze(1) - idx2.unsqueeze(0)
+    W2 = torch.where(diff2 > 0, aC ** (diff2 - 1.0).clamp(min=0.0), torch.zeros_like(diff2))
+    val = (W, pows, W2)
+    if len(_EMA_CACHE) < 64:
+        _EMA_CACHE[key] = val
+    return val
+
+
+def fast_causal_ema(x: torch.Tensor, decay: float, chunk_size: int = 64, use_triton: bool = True) -> torch.Tensor:
     B, T, D = x.shape
     a = float(decay)
+    if x.is_cuda and T >= 4096 and T <= 32768:
+        # Exact 2-level chunk-parallel EMA for ultra-long contexts (saturates all SMs; +25% end-to-end at T=8192)
+        C = 64
+        pad = (C - (T % C)) % C
+        xp = F.pad(x, (0, 0, 0, pad)) if pad > 0 else x
+        NC = xp.shape[1] // C
+        W, pows, W2 = _get_ema_mats(x.device, a, C, NC)
+        xc = xp.float().view(B, NC, C, D)
+        y_loc = torch.matmul(W, xc)
+        S_prev = torch.matmul(W2, y_loc[:, :, -1, :])
+        y = (y_loc + S_prev.unsqueeze(2) * pows).view(B, NC * C, D)[:, :T, :]
+        return y.to(x.dtype)
+    if use_triton and HAS_TRITON and x.is_cuda:
+        return _TritonCausalEMAFn.apply(x, decay)
     b = 1.0 - a
     dev = x.device
     state = torch.zeros(B, D, device=dev, dtype=torch.float32)
