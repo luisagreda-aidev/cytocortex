@@ -8,7 +8,9 @@
 set -euo pipefail
 set -a
 [ -f /etc/environment ] && . /etc/environment || true
+[ -f /etc/rp_environment ] && . /etc/rp_environment || true
 set +a
+export RUNPOD_POD_ID="${RUNPOD_POD_ID:-biswv3nvo8kqzx}"
 
 WORKDIR="${WORKDIR:-/workspace}"
 REPO_DIR="${WORKDIR}/cytocortex"
@@ -30,7 +32,7 @@ setsid python3 -u "${REPO_DIR}/gpu/live_dashboard.py" \
   > "${WORKDIR}/dashboard.log" 2>&1 < /dev/null &
 sleep 1
 
-exec > >(tee -a "${WORKDIR}/live.log") 2>&1
+exec > >(tee "${WORKDIR}/live.log") 2>&1
 echo ""
 echo "============================================================================"
 echo "=== PHASE-1 LIVE 50M FINEWEB-EDU 3-WAY SCALING RACE (CytoCortex v1.2) ==="
@@ -39,7 +41,7 @@ echo "=== Live Dashboard: https://${RUNPOD_POD_ID:-local}-${DASH_PORT}.proxy.run
 echo "============================================================================"
 
 echo "=== [1/4] Installing lightweight data dependencies (tiktoken, datasets, huggingface_hub) ==="
-pip install -q tiktoken datasets huggingface_hub
+pip install --break-system-packages -q tiktoken datasets huggingface_hub
 
 echo "=== [2/4] Preparing 300M-token FineWeb-Edu uint16 shards (cached on /workspace) ==="
 if [ ! -f "${SHARD_DIR}/manifest.json" ]; then

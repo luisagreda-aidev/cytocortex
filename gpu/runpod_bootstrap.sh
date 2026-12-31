@@ -7,6 +7,7 @@
 set -euo pipefail
 set -a
 [ -f /etc/environment ] && . /etc/environment || true
+[ -f /etc/rp_environment ] && . /etc/rp_environment || true
 set +a
 
 WORKDIR="${WORKDIR:-/workspace}"
@@ -30,7 +31,7 @@ if [ ! -d "${REPO_DIR}" ]; then
 else
   git -C "${REPO_DIR}" pull --ff-only || true
 fi
-pip install -q --upgrade tiktoken datasets huggingface_hub
+pip install --break-system-packages -q --upgrade tiktoken datasets huggingface_hub
 cd "${REPO_DIR}"
 export PYTHONPATH="${REPO_DIR}"
 
