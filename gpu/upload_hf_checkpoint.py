@@ -19,6 +19,8 @@ def main():
     ap.add_argument("--runs-dir", type=str, default="/workspace/runs")
     ap.add_argument("--arms", nargs="+", required=True)
     ap.add_argument("--include-phase0", action="store_true")
+    ap.add_argument("--bf16-only", action="store_true", help="Upload compact model_bf16.pt without optimizer ckpt_best.pt")
+    ap.add_argument("--readme", type=str, default="", help="Optional local README.md Model Card path")
     ap.add_argument("--private", action="store_true")
     ap.add_argument("--stdin-token", action="store_true")
     args = ap.parse_args()
@@ -56,7 +58,10 @@ def main():
             )
             print(f"[EXPORT] {arm}/model_bf16.pt ({bf16_p.stat().st_size / 1e6:.1f} MB)", flush=True)
 
-        for fname in ["run_summary.json", "metrics.jsonl", "model_bf16.pt", "ckpt_best.pt"]:
+        fnames = ["run_summary.json", "metrics.jsonl", "deep_eval_1.3b.json", "model_bf16.pt"]
+        if not args.bf16_only:
+            fnames.append("ckpt_best.pt")
+        for fname in fnames:
             fp = d / fname
             if fp.exists():
                 api.upload_file(
@@ -66,6 +71,15 @@ def main():
                     repo_type="model",
                 )
                 print(f"[HF OK] {arm}/{fname} ({fp.stat().st_size / 1e6:.2f} MB)", flush=True)
+
+    if args.readme and Path(args.readme).exists():
+        api.upload_file(
+            path_or_fileobj=args.readme,
+            path_in_repo="README.md",
+            repo_id=args.repo_id,
+            repo_type="model",
+        )
+        print(f"[HF OK] README.md ({Path(args.readme).stat().st_size / 1e3:.1f} KB)", flush=True)
 
     if args.include_phase0:
         for bname in ["bench_50m_2k", "bench_150m_2k", "bench_50m_8k"]:

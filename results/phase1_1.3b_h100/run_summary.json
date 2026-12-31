@@ -1,0 +1,24 @@
+{
+  "run_name": "cytocortex_1.3b_ctx2048",
+  "arch": "cytocortex",
+  "preset": "1.3b",
+  "params": 1299429544,
+  "kv_bytes_per_token": 32768,
+  "gpu": "NVIDIA H100 NVL",
+  "vram_gb": 99.96,
+  "micro_batch": 8,
+  "grad_accum": 16,
+  "global_batch_tokens": 262144,
+  "final_step": 123,
+  "tokens_seen": 32243712,
+  "best_val_ce": 6.57191,
+  "stop_reason": "max_hours_budget_reached",
+  "elapsed_sec": 4543.66,
+  "auto_stop": {
+    "auto_stop_enabled": false,
+    "dry_run": false,
+    "reason": "max_hours_budget_reached",
+    "pod_id_present": true,
+    "cmd": "runpodctl stop pod wfer3k4lawikah"
+  }
+}

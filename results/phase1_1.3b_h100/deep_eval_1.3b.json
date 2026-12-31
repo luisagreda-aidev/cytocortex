@@ -1,0 +1,114 @@
+{
+  "device": "NVIDIA H100 NVL",
+  "params": 1299429544,
+  "kv_bytes_per_token": 32768,
+  "kv_reduction_vs_transformer": 6.0,
+  "context_extrapolation": {
+    "ctx_2048": {
+      "val_ce": 6.50162,
+      "ppl": 666.22,
+      "n_seqs": 16
+    },
+    "ctx_4096": {
+      "val_ce": 6.50214,
+      "ppl": 666.56,
+      "n_seqs": 8
+    },
+    "ctx_8192": {
+      "val_ce": 6.50242,
+      "ppl": 666.75,
+      "n_seqs": 4
+    }
+  },
+  "needle_retrieval": {
+    "dist_128": {
+      "nll_with_needle": 8.2271,
+      "nll_without_needle": 8.2397,
+      "retrieval_gain_nats": 0.0127,
+      "first_tok_acc": 0.0
+    },
+    "dist_512": {
+      "nll_with_needle": 8.0553,
+      "nll_without_needle": 8.0566,
+      "retrieval_gain_nats": 0.0014,
+      "first_tok_acc": 0.0
+    },
+    "dist_1536": {
+      "nll_with_needle": 8.0906,
+      "nll_without_needle": 8.0834,
+      "retrieval_gain_nats": -0.0072,
+      "first_tok_acc": 0.0
+    }
+  },
+  "generations_before_0bp": [
+    {
+      "prompt": "The laws of thermodynamics govern how energy is",
+      "continuation": " the most of the same time.\nThe following is a few problem that there was the \"I's not be going. The \u201cThere is the most common, and then they are in the same time.\nAs the main most"
+    },
+    {
+      "prompt": "In cellular neuroscience, active dendritic compartments allow neurons to",
+      "continuation": " the right of a number of the war and to make them a person. This will be a place on the new study of the right-up from the data.\nThe body were to the last level of the country. The new\n"
+    },
+    {
+      "prompt": "During the twentieth century, advances in computing transformed",
+      "continuation": " of the \"I\" to the United States, and the more-based of the same system.\nThe study for the last world has been used in the most\n-related by the right to the study is that a more part of"
+    }
+  ],
+  "phase2_0bp_continual": {
+    "w_base_all_immutable": true,
+    "fineweb_val_before": 6.74068,
+    "fineweb_val_after_3domains": 6.74068,
+    "fineweb_forgetting_delta": 0.0,
+    "reversible_disable_delta": 0.0,
+    "domains_before_ce": {
+      "D1_aerospace": 9.1729,
+      "D2_clinical": 8.9281,
+      "D3_corporate": 9.672
+    },
+    "domains_after_0bp_ce": {
+      "D1_aerospace": 7.0918,
+      "D2_clinical": 6.6167,
+      "D3_corporate": 7.4701
+    },
+    "domains_ce_drop": {
+      "D1_aerospace": 2.0811,
+      "D2_clinical": 2.3114,
+      "D3_corporate": 2.2019
+    },
+    "consolidation_logs": [
+      {
+        "domain": "D1_aerospace",
+        "slot_id": 0,
+        "rank": 32,
+        "tokens_seen": 130,
+        "slot_mb": 6.7,
+        "base_immutable": true
+      },
+      {
+        "domain": "D2_clinical",
+        "slot_id": 1,
+        "rank": 32,
+        "tokens_seen": 114,
+        "slot_mb": 6.7,
+        "base_immutable": true
+      },
+      {
+        "domain": "D3_corporate",
+        "slot_id": 2,
+        "rank": 32,
+        "tokens_seen": 111,
+        "slot_mb": 6.7,
+        "base_immutable": true
+      }
+    ]
+  },
+  "epistemic_calibron": {
+    "id_epistemic_mean": 0.0086,
+    "ood_random_epistemic_mean": 0.01065,
+    "ood_rare_loop_epistemic_mean": 0.01627,
+    "auroc_calibron_random_ood": 0.967,
+    "auroc_calibron_rare_loop_ood": 1.0,
+    "auroc_softmax_ent_random_ood": 1.0
+  },
+  "elapsed_sec": 49.3
+}
