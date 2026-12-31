@@ -98,7 +98,7 @@ python3 -u gpu/eval_1.3b_poc.py \
   --out-json "${RUN_DIR}/deep_eval_1.3b.json"
 
 echo "=== CYTOCORTEX-1.3B PROOF-OF-TRAINABILITY COMPLETE ==="
-echo "=== [SAFETY GUARD] Holding 10 min for HF upload before automatic `runpodctl stop pod` ==="
+echo "=== [SAFETY GUARD] Holding 10 min for HF upload before automatic runpodctl stop pod ==="
 sleep 600
 if [ -n "${RUNPOD_POD_ID:-}" ]; then
   runpodctl stop pod "${RUNPOD_POD_ID}" || true
