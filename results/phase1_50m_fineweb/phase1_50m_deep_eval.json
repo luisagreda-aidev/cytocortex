@@ -1,0 +1,185 @@
+{
+  "device": "NVIDIA GeForce RTX 4090",
+  "arms": {
+    "cytocortex": {
+      "params": 54614988,
+      "kv_bytes_per_token": 4096,
+      "context_extrapolation": {
+        "ctx_2048": {
+          "val_ce": 4.49162,
+          "ppl": 89.27,
+          "n_seqs": 16
+        },
+        "ctx_4096": {
+          "val_ce": 4.4903,
+          "ppl": 89.15,
+          "n_seqs": 8
+        },
+        "ctx_8192": {
+          "val_ce": 4.49173,
+          "ppl": 89.28,
+          "n_seqs": 4
+        }
+      },
+      "needle_retrieval": {
+        "dist_128": {
+          "nll_with_needle": 6.3854,
+          "nll_without_needle": 6.7509,
+          "retrieval_gain_nats": 0.3655,
+          "first_tok_acc": 0.0
+        },
+        "dist_512": {
+          "nll_with_needle": 6.6547,
+          "nll_without_needle": 6.6849,
+          "retrieval_gain_nats": 0.0303,
+          "first_tok_acc": 0.0
+        },
+        "dist_1536": {
+          "nll_with_needle": 6.8767,
+          "nll_without_needle": 6.8782,
+          "retrieval_gain_nats": 0.0015,
+          "first_tok_acc": 0.0
+        }
+      },
+      "phase2_0bp_continual": {
+        "w_base_all_immutable": true,
+        "fineweb_val_before": 4.60158,
+        "fineweb_val_after_3domains": 4.60158,
+        "fineweb_forgetting_delta": 0.0,
+        "reversible_disable_delta": 0.0,
+        "domains_before_ce": {
+          "D1_aerospace": 7.219,
+          "D2_clinical": 6.2099,
+          "D3_corporate": 7.9325
+        },
+        "domains_after_0bp_ce": {
+          "D1_aerospace": 5.1941,
+          "D2_clinical": 4.1917,
+          "D3_corporate": 5.8226
+        },
+        "domains_ce_drop": {
+          "D1_aerospace": 2.0249,
+          "D2_clinical": 2.0182,
+          "D3_corporate": 2.1099
+        },
+        "consolidation_logs": [
+          {
+            "domain": "D1_aerospace",
+            "slot_id": 0,
+            "rank": 24,
+            "tokens_seen": 130,
+            "slot_mb": 4.88,
+            "base_immutable": true
+          },
+          {
+            "domain": "D2_clinical",
+            "slot_id": 1,
+            "rank": 24,
+            "tokens_seen": 114,
+            "slot_mb": 4.88,
+            "base_immutable": true
+          },
+          {
+            "domain": "D3_corporate",
+            "slot_id": 2,
+            "rank": 24,
+            "tokens_seen": 111,
+            "slot_mb": 4.88,
+            "base_immutable": true
+          }
+        ]
+      },
+      "epistemic_calibron": {
+        "id_epistemic_mean": 9e-05,
+        "ood_random_epistemic_mean": 0.00014,
+        "ood_rare_loop_epistemic_mean": 0.00014,
+        "auroc_calibron_random_ood": 1.0,
+        "auroc_calibron_rare_loop_ood": 0.9549,
+        "auroc_softmax_ent_random_ood": 1.0
+      }
+    },
+    "deltanet": {
+      "params": 54452992,
+      "kv_bytes_per_token": 0,
+      "context_extrapolation": {
+        "ctx_2048": {
+          "val_ce": 4.42084,
+          "ppl": 83.17,
+          "n_seqs": 16
+        },
+        "ctx_4096": {
+          "val_ce": 4.41695,
+          "ppl": 82.84,
+          "n_seqs": 8
+        },
+        "ctx_8192": {
+          "val_ce": 4.41391,
+          "ppl": 82.59,
+          "n_seqs": 4
+        }
+      },
+      "needle_retrieval": {
+        "dist_128": {
+          "nll_with_needle": 6.6087,
+          "nll_without_needle": 6.9782,
+          "retrieval_gain_nats": 0.3695,
+          "first_tok_acc": 0.0
+        },
+        "dist_512": {
+          "nll_with_needle": 6.9484,
+          "nll_without_needle": 6.9753,
+          "retrieval_gain_nats": 0.0269,
+          "first_tok_acc": 0.0
+        },
+        "dist_1536": {
+          "nll_with_needle": 7.1714,
+          "nll_without_needle": 7.1787,
+          "retrieval_gain_nats": 0.0072,
+          "first_tok_acc": 0.0
+        }
+      }
+    },
+    "transformer": {
+      "params": 54600192,
+      "kv_bytes_per_token": 16384,
+      "context_extrapolation": {
+        "ctx_2048": {
+          "val_ce": 4.70413,
+          "ppl": 110.4,
+          "n_seqs": 16
+        },
+        "ctx_4096": {
+          "val_ce": 4.73222,
+          "ppl": 113.55,
+          "n_seqs": 8
+        },
+        "ctx_8192": {
+          "val_ce": 4.82376,
+          "ppl": 124.43,
+          "n_seqs": 4
+        }
+      },
+      "needle_retrieval": {
+        "dist_128": {
+          "nll_with_needle": 7.0834,
+          "nll_without_needle": 7.1694,
+          "retrieval_gain_nats": 0.086,
+          "first_tok_acc": 0.0
+        },
+        "dist_512": {
+          "nll_with_needle": 7.1013,
+          "nll_without_needle": 7.1312,
+          "retrieval_gain_nats": 0.0298,
+          "first_tok_acc": 0.0
+        },
+        "dist_1536": {
+          "nll_with_needle": 7.1605,
+          "nll_without_needle": 7.1803,
+          "retrieval_gain_nats": 0.0199,
+          "first_tok_acc": 0.0
+        }
+      }
+    }
+  },
+  "elapsed_sec": 14.19
+}
