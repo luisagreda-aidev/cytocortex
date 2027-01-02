@@ -1,0 +1,59 @@
+\documentclass[10pt]{article}
+\PassOptionsToPackage{table}{xcolor}
+\usepackage[preprint]{tmlr}
+\newif\ifanonymous
+\anonymousfalse
+
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{url}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{../figs/}{figs/}}
+
+\definecolor{accent}{HTML}{0D5C5C}
+\definecolor{rowtint}{HTML}{F2F7F7}
+\newcommand{\cyto}{\textsc{CytoCortex}}
+\newcommand{\gd}{\textsc{Glypton-Dendron}}
+\newcommand{\gdh}{\textsc{Glypton-Dendron-H2}}
+\newcommand{\dcaap}{\operatorname{dCaAP}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
+\emergencystretch=1.8em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{CytoCortex: Polyneuronal Cortical Microcircuits with Formally Verified Memory Protection, Causal Metabolic Skipping, and Zero-Backprop Continual Learning}
+
+\author{\name Luis Eduardo Agreda Gonzalez \email luisagreda.ai@gmail.com \\
+      \addr Independent Researcher, Caracas, Venezuela \;\;|\;\; ORCID: \href{https://orcid.org/0009-0005-0761-9337}{0009-0005-0761-9337} \\
+      Code: \href{https://github.com/luisagreda-aidev/cytocortex}{github.com/luisagreda-aidev/cytocortex} \;\;|\;\;
+      HF: \href{https://huggingface.co/collections/luisagreda-aidev/cytocortex-and-glypton-cortical-model-family-6b36b1dfb7650decf6caf836}{CytoCortex \& Glypton Family} \\
+      Concept DOI: \href{https://doi.org/10.5281/zenodo.25764813}{10.5281/zenodo.25764813} \;\;|\;\; \texttt{v2.0.0} (TMLR Preprint, January 2027)}
+
+\def\month{01}
+\def\year{2027}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+\maketitle
+\input{cytocortex_tmlr_body.tex}
+\end{document}

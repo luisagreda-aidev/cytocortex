@@ -157,9 +157,9 @@ def make_fig1():
                           facecolor="#F1F5F9", edgecolor="#CBD5E1", linewidth=1.0)
     ax.add_patch(foot)
     ax.text(6.60, 0.26,
-            "Formal Verification: Bare Lean 4.36.0 (63 theorems, 6/6 negative controls rejected, 0 Mathlib, 0 sorry)   |   "
-            "Pure-Rust: cytocortex_rs (8/8 tests, parity < 6.1e-8)   |   DecoupledAdam + TRN",
-            fontsize=6.7, fontweight="bold", ha="center", va="center", color="#334155")
+            "Formal Verification: Bare Lean 4.36.0 (71 theorems, 7/7 negative controls rejected, 0 Mathlib, 0 sorry)   |   "
+            "Pure-Rust: cytocortex_rs (8/8 tests, parity < 6.1e-8)   |   DecoupledMuonAdamW + v2 Causal Shunt-FFN",
+            fontsize=6.5, fontweight="bold", ha="center", va="center", color="#334155")
 
     save_fig(fig, "fig1_architecture")
 

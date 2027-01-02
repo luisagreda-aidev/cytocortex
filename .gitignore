@@ -22,6 +22,11 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.xdv
 paper/*.zip
+paper/tmlr/*.aux
+paper/tmlr/*.bbl
+paper/tmlr/*.blg
+paper/tmlr/*.log
+paper/tmlr/*.out
 
 # OS / editor noise
 .DS_Store

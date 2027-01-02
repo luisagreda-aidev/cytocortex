@@ -1,12 +1,12 @@
 {
-  "title": "CytoCortex: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes",
-  "doi": "10.5281/zenodo.25889127",
+  "title": "CytoCortex: Polyneuronal Cortical Microcircuits with Formally Verified Memory Protection, Causal Metabolic Skipping, and Zero-Backprop Continual Learning",
+  "doi": "10.5281/zenodo.25764813",
   "concept_doi": "10.5281/zenodo.25764813",
-  "zenodo_record_id": 25889127,
-  "zenodo_url": "https://doi.org/10.5281/zenodo.25889127",
+  "previous_version_doi": "10.5281/zenodo.25889127",
+  "zenodo_url": "https://doi.org/10.5281/zenodo.25764813",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2027-01-01",
+  "publication_date": "2027-01-02",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",
@@ -14,10 +14,10 @@
       "orcid": "0009-0005-0761-9337"
     }
   ],
-  "description": "CytoCortex v1.2.0 (Glypton Research Program — Paper III / Glypton-v7 Lineage) replaces homogeneous additive point-neuron networks with a general, strictly causal, single-embedding parallel polyneuronal cortical microcircuit uniting six mathematically distinct biophysical cell classes under non-starving thalamic routing and DecoupledAdam / DecoupledMuonAdamW optimization: (1) Pyramidal Dendrons (non-monotonic dCaAP + SRAM-tiled Flash-Metaplastic-DeltaNet O(1)), (2) Metaplastic Key-Occupancy Surprise-Shunting Interneurons defeating both disjoint and same-vocabulary adversarial distractor streams (100.0% recall at L=512, 98.23% exact zero veto), (3) Non-Commutative Complex Phasor Oscillons in C^d with exact unit-norm isometry and 2-level chunk-parallel Triton scan, (4) Tripartite Astrocytes with persistent per-query 0-BP EpisodicDomainBank and scalable low-rank LoRAEpisodicBank disambiguating overlapping-key contradictory domains (93.59%, 0.00 pp BWT), (5) Prior-Anchored Epistemic Calibrons with single-pass dispersion U_epi (1.0000 far-OOD AUROC) and real active-subset 1.60x CPU wall-clock System-1/System-2 VOI halting, and (6) QK-Norm Sparsemax / Flash-SDPA Pointers paired with Multilinear Neural ALUs (NAU+NMU). All structural invariants are machine-checked in bare Lean 4.36.0 (63 theorems, 0 Mathlib, 0 sorryAx, 6/6 falsified negative controls rejected) and mirrored in a zero-dependency pure-Rust crate (8/8 tests, <6.1e-8 PyTorch parity). New in v1.2.0 (EXP-P9..EXP-P12): (a) 50M 3-way English FineWeb-Edu race (250.1M tokens, RTX 4090) where CytoCortex-50M (4x smaller KV-cache) beats FlashAttention-2 Transformer by -0.207 nats at 2K and -28.2% PPL under zero-shot 4x extrapolation to 8K (89.27 -> 89.28 vs 110.40 -> 124.43) with 0.00000 base forgetting across 3 unseen 0-BP domains and 1.0000/0.9549 OOD AUROC; (b) first billion-scale polyneuronal Proof-of-Trainability with CytoCortex-1.3B (1,299,429,544 params, 6.0x smaller KV-cache) on 1x NVIDIA H100 NVL (0 NaN, 0 OOM, 52.5/93.6 GB VRAM, 11.23 -> 6.57 val_ce, flat 8K extrapolation Δ=+0.0008 nats, 0.00% 0-BP forgetting across 3 domains, 1.0000 loop OOD AUROC); and (c) fused Triton v1.3 GPU kernels (0.06 ms single-kernel 16->32->64 Schur inversion 11x faster than cuSOLVER, 2.07x faster Flash-Metaplastic-DeltaNet, 0.94 ms 8K 2-level Oscillon, 2D-tiled ColPrep/Apical/Shunt) reaching 101,874 tok/s at 50M@2K (+44.4%, -3.58 GB VRAM), 61,544 tok/s at 8K (+57.3%), and 0.952x FlashAttention-2 Transformer at 32K (while pure DeltaNet reaches 1.46x faster). Includes bilingual EN/ES monographs, 9 vector figures, PyTorch/Triton/Rust/Lean source, open Hugging Face weights, and audited JSON ledgers.",
+  "description": "CytoCortex v2.0.0 (TMLR Journal Edition — Glypton Research Program Paper III) replaces homogeneous additive point-neuron networks with a general, strictly causal, single-embedding parallel polyneuronal cortical microcircuit uniting six mathematically distinct biophysical cell classes plus v2 Strictly Causal Metabolic Shunt-FFN Compaction under DecoupledAdam / DecoupledMuonAdamW optimization. All structural invariants are machine-checked in bare Lean 4.36.0 (71 theorems, 0 Mathlib, 0 sorryAx, 7/7 falsified negative controls rejected including non-causal Top-K Mixture-of-Depths) and mirrored in pure Rust (8/8 tests, <6.1e-8 PyTorch parity). Across thirteen audited benchmarks (EXP-P1..EXP-P13): 90.57% unified 5-skill accuracy (+44.04 pp over Transformer, strict 6/6 ablation dominance), 100.0% L=512 same-vocabulary distractor recall, 93.59% overlapping-key 0-BP continual learning (0.00 pp BWT), 23M Spanish LM + 4-domain 0-BP continual learning (EXP-P8), 50M 3-way FineWeb-Edu race beating FlashAttention-2 Transformer by -28.2% PPL at 8K with 0.00000 0-BP forgetting (EXP-P10), 1.30B-parameter H100 NVL Proof-of-Trainability with 6x smaller KV-cache and 0.00% 0-BP forgetting (EXP-P11), fused Triton v1.3 GPU kernels (0.06 ms Schur inversion 11x faster than cuSOLVER, EXP-P12), and NEW in v2.0.0 (EXP-P13): strictly causal Metabolic Shunt-FFN Compaction achieving (a) historic 32K wall-clock crossover beating FlashAttention-2 on RTX 4090 (72,977 vs 69,528 tok/s = 1.050x, 4.24x fewer FFN FLOPs, 4x less KV-cache), (b) controlled 4-way 54.6M FineWeb-Edu race (100M tokens) establishing v1.3 Dense (139.7 PPL; 8K: 134.9) < v2 Shunt-FFN (151.0 PPL with 56.7% FFN skipped; 8K: 145.7) < v2 Random-Skip control (159.5 PPL; 8K: 154.0) < Transformer (183.5 PPL; 8K: 199.6), and (c) mechanistic token-routing audit uncovering the forward-branching launchpad law (skipping 67.6% of long content words while firing SwiGLU on high-future-entropy boundaries, r_cur = -0.3039 vs r_next = +0.0568). Includes official TMLR journal manuscript (OpenReview anonymous + preprint PDFs), bilingual EN/ES monographs, 10 vector figures, PyTorch/Triton/Rust/Lean source, open Hugging Face weights, and audited JSON ledgers.",
   "access_right": "open",
   "license": "mit",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "language": "eng",
   "languages": ["eng", "spa"],
   "keywords": [

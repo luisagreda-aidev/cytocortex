@@ -1,14 +1,14 @@
 """
-Master End-to-End Verification Script for CytoCortex v1.2.0 (Paper III — Glypton v7).
+Master End-to-End Verification Script for CytoCortex v2.0.0 (TMLR Edition — Paper III).
 
 Audits EVERY claim and artifact in a single deterministic run:
-  1. Bare Lean 4.36.0 formal proofs (63 theorems, 6 falsified negative controls, 0 sorry, 0 warnings)
+  1. Bare Lean 4.36.0 formal proofs (71 theorems, 7/7 falsified negative controls, 0 sorry, 0 warnings)
   2. Zero-dependency Pure-Rust crate (`cargo test --release`: 8/8 tests, 0 warnings)
   3. Rust <-> PyTorch numerical parity (`scripts/verify_parity.py`, max err < 1e-5)
   4. CytoCortex v1.1 unit tests (triangular-streaming parity, causality, EpisodicDomainBank, DecoupledAdam)
   5. CytoCortex-25M v1.1 Kaggle 2x T4 pre-flight audit (`results/preflight_cytocortex_25m.json`)
-  6. All 12 empirical benchmark JSONs (`EXP-P1..P12`, incl. 23M Spanish LM, 50M FineWeb-Edu, 1.3B H100 POC & v1.3 Triton suite)
-  7. Publication-grade figures (`paper/figs/fig1..fig9.{pdf,png}`) & bilingual PDFs
+  6. All 13 empirical benchmark JSONs (`EXP-P1..P13`, incl. 23M Spanish LM, 50M FineWeb-Edu, 1.3B H100 POC, v1.3 Triton & v2 Metabolic Shunt-FFN)
+  7. Publication-grade figures (`paper/figs/fig1..fig10.{pdf,png}`), official TMLR PDFs & bilingual Zenodo monographs
 """
 import json
 import subprocess
@@ -35,13 +35,13 @@ def run_step(name: str, cmd: list, cwd: Path = ROOT) -> bool:
 
 def main():
     ok = True
-    ok &= run_step("1. Lean 4.36.0 Formal Proofs + 6 Negative Controls", [PYTHON, "scripts/verify_lean.py"])
+    ok &= run_step("1. Lean 4.36.0 Formal Proofs + 7 Negative Controls", [PYTHON, "scripts/verify_lean.py"])
     ok &= run_step("2. Pure-Rust Reference Crate (cargo test --release)", ["cargo", "test", "--release"], cwd=ROOT / "crates" / "cytocortex_rs")
     ok &= run_step("3. Rust <-> PyTorch Numerical Parity (v1.1 Kernels)", [PYTHON, "scripts/verify_parity.py"])
     ok &= run_step("4. CytoCortex v1.1 Equivalence, Causality & Episodic Bank Tests", [PYTHON, "tests/test_cytocortex_v11.py"])
     ok &= run_step("5. CytoCortex-25M v1.1 Kaggle 2x T4 Pre-Flight Audit", [PYTHON, "gpu/test_cytocortex_25m_local.py"])
 
-    print("\n[VERIFY] === 6. Empirical Benchmark JSONs (P1-P12) ===")
+    print("\n[VERIFY] === 6. Empirical Benchmark JSONs (P1-P13) ===")
     expected_jsons = [
         "results/exp_p1_shunt_filler.json",
         "results/exp_p2_oscillon_bind.json",
@@ -57,6 +57,9 @@ def main():
         "results/phase1_50m_fineweb/phase1_50m_deep_eval.json",
         "results/phase1_1.3b_h100/deep_eval_1.3b.json",
         "results/v13_turbo_rtx4090.json",
+        "results/exp_p13_v2_metabolic/v2_parity_audit.json",
+        "results/exp_p13_v2_metabolic/v2_speed_bench.json",
+        "results/exp_p13_v2_metabolic/exp_p13_v2_race_summary.json",
     ]
     for rel in expected_jsons:
         p = ROOT / rel
@@ -88,6 +91,10 @@ def main():
         "paper/figs/fig8_lm25m_real_continual.png",
         "paper/figs/fig9_scaling_50m_1.3b.pdf",
         "paper/figs/fig9_scaling_50m_1.3b.png",
+        "paper/figs/fig10_v2_metabolic_shunt.pdf",
+        "paper/figs/fig10_v2_metabolic_shunt.png",
+        "paper/tmlr/cytocortex_tmlr_submission.pdf",
+        "paper/tmlr/cytocortex_tmlr_preprint.pdf",
         "paper/cytocortex_paper_en.pdf",
         "paper/cytocortex_paper_es.pdf",
     ]

@@ -51,7 +51,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\cyto{} (v1.2): Polyneuronal Cortical Microcircuits (50M--1.3B) \& 63 Lean~4 Proofs}}
+\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\cyto{} (v2.0): Polyneuronal Microcircuits, Causal Shunt-FFN \& 71 Lean~4 Proofs}}
 \fancyhead[R]{\footnotesize\textcolor{gray!75!black}{L.\ E.\ Agreda Gonzalez}}
 \fancyfoot[C]{\footnotesize\thepage}
 
@@ -64,8 +64,8 @@
   Replacing Homogeneous Point Neurons with Six\\[0.16em]
   Formally Verified Biophysical Cell Classes\par}
   \vspace{0.3em}
-  {\large\itshape Metaplastic Shunt-Gate DeltaNet, Non-Commutative Complex Oscillons, Per-Query 0-BP\\
-  Episodic Astrocytes, Triton~BF16 50M--1.3B Scaling, Pure-Rust Parity, and 63 Lean~4 Proofs\par}
+  {\large\itshape Metaplastic Shunt-Gate DeltaNet, Causal Metabolic Shunt-FFN Compaction, Complex Oscillons,\\
+  0-BP Episodic Astrocytes, Triton~BF16 50M--1.3B Scaling, Pure-Rust Parity, and 71 Lean~4 Proofs\par}
   \vspace{0.55em}
   {\large\bfseries Luis Eduardo Agreda Gonzalez\par}
   \vspace{0.15em}
@@ -77,7 +77,7 @@
   \vspace{0.10em}
   {\small\texttt{Paper~I: \href{https://doi.org/10.5281/zenodo.25709170}{doi:10.5281/zenodo.25709170}} \;\;|\;\; \texttt{Paper~II: \href{https://doi.org/10.5281/zenodo.25738856}{doi:10.5281/zenodo.25738856}} \;\;|\;\; \texttt{PWTP: \href{https://doi.org/10.5281/zenodo.25706322}{doi:10.5281/zenodo.25706322}}\par}
   \vspace{0.15em}
-  {\small\texttt{Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25889127}{10.5281/zenodo.25889127}} \;\;|\;\; \texttt{Paper~III (v1.2.0)} \;\;|\;\; January 1, 2027\par}
+  {\small\texttt{Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.25764813}{10.5281/zenodo.25764813}} \;\;|\;\; \texttt{Paper~III (v2.0.0)} \;\;|\;\; January 2, 2027\par}
 \end{center}
 \vspace{-0.45em}
 
@@ -85,7 +85,7 @@
 \noindent
 Modern deep learning compresses the biological neocortex into a single homogeneous abstraction: the additive point neuron $y = \sigma(w^\top x + b)$ paired with uniform global Softmax attention.
 Forcing one scalar unit to serve mutually antagonistic computational objectives---fast reaction vs.\ iterative reflection, online plasticity vs.\ immutable retention, smooth generalization vs.\ exact discrete copying, and bounded $O(1)$ memory vs.\ infinite-horizon fidelity---induces six structural walls: filler memory pollution (including same-vocabulary distractors), modular state drift, catastrophic forgetting (including overlapping-key contradictory domains), far-OOD overconfident hallucination, Softmax context dilution, and arithmetic extrapolation collapse.
-Continuing our companion monographs (\gd{}, \texttt{doi:10.5281/zenodo.25709170}; \gdh{}, \texttt{doi:10.5281/zenodo.25738856}), we present \textbf{\cyto{} (\texttt{v1.2.0})}---a general, strictly causal, single-embedding \emph{parallel polyneuronal cortical microcircuit} uniting six mathematically distinct biophysical cell classes under non-starving thalamic routing and per-cell-class \textbf{\textsf{DecoupledAdam}} / \textbf{\textsf{DecoupledMuonAdamW}}:
+Continuing our companion monographs (\gd{}, \texttt{doi:10.5281/zenodo.25709170}; \gdh{}, \texttt{doi:10.5281/zenodo.25738856}), we present \textbf{\cyto{} (\texttt{v2.0.0})}---a general, strictly causal, single-embedding \emph{parallel polyneuronal cortical microcircuit} uniting six mathematically distinct biophysical cell classes under non-starving thalamic routing and per-cell-class \textbf{\textsf{DecoupledAdam}} / \textbf{\textsf{DecoupledMuonAdamW}}:
 (1)~\textbf{Pyramidal Dendrons} ($\dcaap$ basal subunits with exact Parallel-Chunk WY \texttt{solve\_triangular} $O(1)$ Gated DeltaNet);
 (2)~\textbf{Metaplastic Surprise-Shunting Interneurons} combining causal fast-EMA prediction surprise with exact $O(1)$ key-occupancy covariance $K_{\mathrm{occ},t} = \sum_{j<t} m_j^{\mathrm{pre}} k_j k_j^\top$ to freeze $S_t = S_{t-1}$ bit-for-bit even on \emph{same-vocabulary} adversarial distractors;
 (3)~\textbf{Non-Commutative Complex Phasor Oscillons} in $\C^d$ (exact unit-norm rotations $|e^{i\omega_t}|=1$, entorhinal multi-scale initialization, late narrow rational-phase locking, involutive $\pi$-negation, and $O(d)$ phase bind/unbind);
@@ -93,12 +93,13 @@ Continuing our companion monographs (\gd{}, \texttt{doi:10.5281/zenodo.25709170}
 (5)~\textbf{Prior-Anchored Epistemic Calibrons} (single-pass dispersion $U_{\mathrm{epi}} \ge 0$ driving OOD abstention and active-subset System-1/System-2 wall-clock halting); and
 (6)~\textbf{QK-Norm Sparsemax Pointers} paired with \textbf{Multilinear Neural ALUs} (NAU+NMU).
 We establish six independently audited formal, controlled, adversarial, and billion-scale real-language results:
-\textbf{(1)~Formal Verification \& Pure-Rust Parity (\S\ref{sec:formal}):} All structural invariants are machine-checked in bare Lean~4.36.0 (\textbf{63 theorems/lemmas}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 0~warnings, \textbf{6/6} falsified negative controls rejected) and mirrored in a zero-dependency pure-Rust crate (\texttt{cytocortex\_rs}, \textbf{8/8} release tests, max PyTorch parity error \textbf{$6.10{\times}10^{-8}$}).
+\textbf{(1)~Formal Verification \& Pure-Rust Parity (\S\ref{sec:formal}):} All structural invariants are machine-checked in bare Lean~4.36.0 (\textbf{71 theorems/lemmas}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 0~warnings, \textbf{7/7} falsified negative controls rejected including non-causal Top-$K$ MoD) and mirrored in a zero-dependency pure-Rust crate (\texttt{cytocortex\_rs}, \textbf{8/8} release tests, max PyTorch parity error \textbf{$6.10{\times}10^{-8}$}).
 \textbf{(2)~Isolated 5-Seed Pillar Benchmarks (\texttt{EXP-P1}--\texttt{EXP-P5}, \S\ref{sec:isolated}):} Shunt-Gate delivers \textbf{$+51.41$\,pp} over unshunted DeltaNet at $32\times$ OOD filler ($L{=}1024$, $91.64\%$ exact veto, $5/5$ seeds); Oscillon reaches \textbf{$84.45\%$} on $16\times$ OOD $\Z_5$ ($4/5$ seeds $100\%$, $+65.39$\,pp vs.\ Transformer) and \textbf{$80.16\%$} on $10.7\times$ OOD $\pi$-negation; Astrocyte 0-BP retains $+22.98$\,pp over BP-FT with $0.00$\,pp forgetting; Calibron reaches \textbf{$1.0000$} far-OOD AUROC ($1\times$ pass) and real \textbf{$1.60\times$ CPU wall-clock speedup} ($1.99\times$ fewer steps) at $100.0\%$ accuracy; Sparsemax eliminates $99.86\%$ of distractors at $64\times$ OOD ($0.9854$ vs.\ $0.0304$ cosine) and NAU+NMU reaches $R^2{=}1.0000$ at $100\times$ OOD using $8$--$20$ params ($492\times$--$1{,}230\times$ compression).
 \textbf{(3)~Grand Unified Multi-Skill Benchmark \& 6 Causal Ablations (\texttt{EXP-P6 v1.1}, \S\ref{sec:p6}):} Inside one single-embedding general model ($117.4\text{k}$ params), \cyto{} v1.1 jumps $+24.45$\,pp over v1.0 to \textbf{$90.57\% \pm 7.30\%$} unified macro score (\textbf{$+44.04$\,pp} over Transformer, \textbf{$+38.69$\,pp} over DeltaNet, \textbf{$+8.15$\,pp} from \textsf{DecoupledAdam} over Joint AdamW, \textbf{5/5 wins}), strictly dominating every single Leave-One-Cell-Out ablation ($-10.0$ to $-25.1$\,pp drops).
 \textbf{(4)~Breaking Two Adversarial Stress Walls (\texttt{EXP-P7}, \S\ref{sec:p7}):} Under $11.6\times$ OOD \emph{same-vocabulary} adversarial distractors ($L{=}512$), Metaplastic Shunt-Gate achieves \textbf{$100.00\% \pm 0.00\%$} ($5/5$ seeds, $98.23\%$ exact veto, $+62.87$\,pp over static v1.0); across $4$ contradictory domains sharing identical query keys $K_0..K_3$, per-query \texttt{EpisodicDomainBank} reaches \textbf{$93.59\% \pm 4.74\%$} ($100.0\%$ routing, $0.00$\,pp BWT) while honoring the exact $25.63\%$ zero-context Bayes ceiling.
 \textbf{(5)~Real 23M Natural-Language Modeling, Triton~3.6.0 Kernels \& 4-Domain 0-BP Continual Learning (\texttt{EXP-P8}, \S\ref{sec:gpu}):} Trained from scratch on $50.0\text{M}$ real Spanish tokens on Kaggle $2\times$ Tesla~T4 DDP using fused \textbf{Triton~3.6.0} register kernels ($3/3$ fwd/bwd parity $\le 5.7{\times}10^{-6}$, \textbf{$3.96\times$ speedup} to $22.5\text{k}$\,tok/s, $0$ NaN skips), \textsf{CytoCortex-25M v1.1} ($22.89\text{M}$ params, \textbf{$4.0\times$ smaller KV-cache}: $112$ vs.\ $448$\,MB) outperforms parameter-matched \textsf{Transformer-25M} ($-0.139$\,bpb) and \textsf{DeltaNet-25M} ($-0.160$\,bpb) on held-out technical explanations, achieves \textbf{$1.0000$} single-pass radial Far-OOD AUROC, and masters $4$ sequential unseen Spanish domains via 0-BP \texttt{PersistentPhase2Bank} ($2.741 \to \mathbf{0.781}$\,bpb, \textbf{$100.0\%$} routing, \textbf{$0.000$}\,bpb earlier-domain forgetting, $+0.004$/$0.000$\,bpb base drift) while Backprop fine-tuning catastrophically destroys \textsf{Transformer-25M} ($+1.980$\,bpb Wiki forgetting) and \textsf{DeltaNet-25M} ($+2.297$\,bpb).
 \textbf{(6)~Native-BF16 Scaling to 50M (\texttt{FineWeb-Edu}), 1.30B on H100 \& Fused Triton v1.3 Kernels (\texttt{EXP-P9}--\texttt{EXP-P12}, \S\ref{sec:scaling1b}):} Upgrading to SRAM-tiled \texttt{Flash-Metaplastic-DeltaNet} Triton BF16 kernels ($\text{fwd}=4.47{\times}10^{-7}$, $\text{max\_bwd}=6.68{\times}10^{-6}$, $\text{causality}=0.0$), \texttt{QK-Norm Flash-SDPA} sparse pointers ($8.2\times$ faster), low-rank 0-BP \texttt{LoRAEpisodicBank}, and \textsf{DecoupledMuonAdamW}, we benchmark three parameter-matched ($\le 0.30\%$) $54.6\text{M}$ models across $250.1\text{M}$ English \texttt{FineWeb-Edu} tokens ($T{=}2048$, \texttt{RTX~4090}): \textbf{\cyto{}-50M v1.2} ($4\times$ smaller KV) beats \textsf{Transformer-50M} by \textbf{$-0.207$\,nats} at $2\text{K}$ ($89.27$ vs.\ $110.40$\,PPL) and \textbf{$-28.2\%$ PPL} under zero-shot $4\times$ extrapolation to $8\text{K}$ ($89.28$ vs.\ $124.43$), while trailing pure \textsf{DeltaNet-50M} ($83.17$\,PPL) by $+0.07$\,nats on plain prose in exchange for \textbf{$0.00000$} base forgetting across 3 unseen 0-BP domains ($-2.02$ to $-2.11$\,nats) and \textbf{$1.0000$/$0.9549$} Calibron OOD AUROC. We prove end-to-end billion-scale trainability with \textbf{\cyto{}-1.3B} (\textbf{1,299,429,544} params, \textbf{$6.0\times$ smaller KV}) on $1\times$\,\texttt{NVIDIA H100 NVL} ($0$~NaNs, $0$~OOMs, $52.5/93.6$\,GB VRAM, $11.23 \to 6.57$\,val\_ce over $32.24\text{M}$ tokens $\approx 0.12\%$ Chinchilla, flat $8\text{K}$ extrapolation $\Delta{=}+0.0008$\,nats, \textbf{$0.00\%$} 0-BP forgetting across 3 domains, and \textbf{$1.0000$} rare-loop OOD AUROC). Finally, our v1.3 fused Triton kernel suite (\texttt{EXP-P12}: single-kernel $16\to 32\to 64$ Schur inversion in \textbf{0.06\,ms} --- $11\times$ faster than cuSOLVER --- FLA 2-pass DeltaNet $2.07\times$ faster at $3.49$\,ms, 2-level parallel Oscillon $0.94$\,ms at $8\text{K}$, 2D-tiled ColPrep/Apical/Shunt, and zero-copy exclusive EMA) pushes \cyto{}-50M past \textbf{101,874\,tok/s} at $2\text{K}$ ($+44.4\%$, $-3.58$\,GB VRAM), \textbf{61,544\,tok/s} at $8\text{K}$ ($+57.3\%$), and \textbf{0.952$\times$} of FlashAttention-2 Transformer at $32\text{K}$ ($64.3\text{k}$ vs.\ $67.6\text{k}$\,tok/s, while pure \textsf{DeltaNet} reaches \textbf{1.46$\times$} faster than FlashAttention-2), with all 50M and 1.3B checkpoints released openly on Hugging Face.
+\textbf{(7)~Strictly Causal Metabolic Shunt-FFN Compaction (\texttt{EXP-P13}, \cyto{}~v2, \S\ref{sec:v2}):} Coupling Cell~2's causal surprise directly to physical SwiGLU compaction ($g(s){=}\mathbf{1}_{s>0}\tanh(s)$ + post-step homeostatic dual ascent, exact $0.000000$ causality) achieves a \textbf{32K wall-clock crossover beating FlashAttention-2} on \texttt{RTX~4090} (\textbf{72,977} vs.\ \textbf{69,528}\,tok/s = \textbf{$1.050\times$}, $4.24\times$ fewer FFN FLOPs). In a controlled 4-way $54.6\text{M}$ \texttt{FineWeb-Edu} race ($100\text{M}$ tok), dense \cyto{}~v1.3 wins iso-parameter perplexity (\textbf{139.7} vs.\ Transformer \textbf{183.5}; \textbf{134.9} vs.\ \textbf{199.6} at $8\text{K}$, $-32.4\%$), while \cyto{}~v2 Shunt-FFN skips \textbf{56.7\%} of SwiGLU FFN, still crushes Transformer (\textbf{151.0} at $2\text{K}$, \textbf{145.7} at $8\text{K}$), beats matched Random-Skip ($159.5$) by $-8.5$\,PPL, and reveals an emergent \emph{forward-branching launchpad law} skipping $67.6\%$ of long content words ($r_{\mathrm{cur}}{=}-0.304$ vs.\ $r_{\mathrm{next}}{=}+0.057$).
 \end{abstract}
 
 % =============================================================================
@@ -261,7 +262,7 @@ In bare Lean~4.36.0 (\texttt{cytocortex\_v11\_unified\_soundness}), the six-cell
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Formal Verification (Bare Lean~4.36.0) and Pure-Rust Numerical Parity Audit.} All \textbf{63} theorems compile with exit code 0, 0~warnings, and 0~\texttt{sorryAx}; all 6 falsified negative controls fail compilation as required.}
+\caption{\textbf{Formal Verification (Bare Lean~4.36.0) and Pure-Rust Numerical Parity Audit.} All \textbf{71} theorems compile with exit code 0, 0~warnings, and 0~\texttt{sorryAx}; all 7 falsified negative controls fail compilation as required.}
 \label{tab:formal}
 \scriptsize
 \resizebox{\textwidth}{!}{\begin{tabular}{@{}llcc@{}}
@@ -275,8 +276,9 @@ In bare Lean~4.36.0 (\texttt{cytocortex\_v11\_unified\_soundness}), the six-cell
 5. Epistemic Calibron & \texttt{calibron\_uncertainty\_nonneg\_4}, \texttt{system1\_easy\_halts\_in\_one}, \texttt{system2\_hard\_bounded} & \#5 Rejected & $2.776 \times 10^{-17}$ \\
 6. Sparsemax \& Neural ALU & \texttt{sparsemax\_exact\_zero\_distractor}, \texttt{alu\_log\_mul\_identity}, \texttt{nmu\_exact\_mul\_two} & \#6 Rejected & $0.000 \times 10^{0}$ \\
 7. v1.1 Triangular / Meta / Ep. & \texttt{delta\_triangular\_two\_step\_equiv}, \texttt{metaplastic\_occupied\_key\_exact\_veto}, \texttt{episodic\_bank\_disabled\_restores\_base} & Verified & $0.000 \times 10^{0}$ \\
+8. v2 Causal Metabolic FFN & \texttt{metabolic\_shunt\_strict\_causality}, \texttt{metabolic\_compaction\_exact\_equiv}, \texttt{metabolic\_strict\_flop\_speedup} & \#7 Rejected (MoD) & CUDA $2.4{\times}10^{-7}$ \\
 \rowcolor{rowtint}
-\textbf{8. Unified Compositional} & \texttt{cytocortex\_unified\_soundness}, \texttt{cytocortex\_v11\_unified\_soundness} (\textbf{63 total}) & \textbf{6/6 Rejected} & \textbf{Max: $6.10\times 10^{-8}$} \\
+\textbf{9. Unified Compositional} & \texttt{cytocortex\_v11\_unified\_soundness}, \texttt{cytocortex\_v2\_metabolic\_soundness} (\textbf{71 total}) & \textbf{7/7 Rejected} & \textbf{Max: $6.10\times 10^{-8}$} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -645,7 +647,53 @@ $50\text{M}@16\text{K}$ ($B{=}1$, ckpt, compile)  & ---    & \textbf{77,215}  & 
 \end{table}
 
 % =============================================================================
-% 10. Candid Limitations, Scope Boundaries & Conclusion
+% 10. CytoCortex v2: Strictly Causal Metabolic Shunt-FFN Compaction (EXP-P13)
+% =============================================================================
+\section{\cyto{} v2: Strictly Causal Metabolic Shunt-FFN Compaction (\texttt{EXP-P13})}
+\label{sec:v2}
+
+To eliminate uniform dense SwiGLU expenditure without incurring the future-token leakage of sequence-wide Top-$K$ Mixture-of-Depths \citep{raposo2024mod}, \textbf{\cyto{}~v2} couples Cell~2's causal shunting summary $f_{\ell,t} = (\bar{\varepsilon}_{\ell,t}^{\mathrm{loc}}, \bar{m}_{\ell,t})$ directly to physical FFN compaction:
+\begin{equation}
+  s_{\ell,t} = w_{\ell,x}^\top \tilde{x}_{\ell,t} + b_\ell + w_{\ell,\mathrm{shunt}}^\top f_{\ell,t} - \tau_{\ell,\mathrm{homeo}}, \qquad
+  g(s_{\ell,t}) = \mathbf{1}_{s_{\ell,t} > 0}\,\tanh(s_{\ell,t}),
+  \label{eq:v2_en}
+\end{equation}
+gathering only active tokens $\mathcal{A}_\ell = \{i : s_{\ell,i} > 0\}$ through dynamic-compiled SwiGLU and scattering into the lightweight System-1 Astrocyte residual via zero-buffer \texttt{index\_add} while regulating target rate $\rho$ via smooth $\mathcal{L}_{\mathrm{ATP}}$ (passed through \texttt{grad\_ckpt} boundaries) and post-step dual ascent on $\tau_{\ell,\mathrm{homeo}}$. Bare Lean~4.36.0 (\textbf{Pillar~9}: 8 new theorems reaching \textbf{71 total}, plus \texttt{NegControl\_CytoCortex\_7.lean} proving Top-$K$ MoD violates prefix causality) and RTX~4090 CUDA verification (\texttt{results/exp\_p13\_v2\_metabolic/v2\_parity\_audit.json}: FFN fwd $2.38{\times}10^{-7}$, bwd $7.63{\times}10^{-6}$, causality $0.000000$, grad-ckpt $0.000000$, $0$ unused params) certify exactness.
+
+Across multi-scale RTX~4090 workloads (\texttt{EXP-P13a}, Figure~\ref{fig:p10}b), \textbf{\cyto{}~v2 ($\rho{=}0.35$)} achieves a historic \textbf{$32\text{K}$ wall-clock crossover beating FlashAttention-2 Transformer} (\textbf{72,977} vs.\ \textbf{69,528}\,tok/s = \textbf{$1.050\times$}, \textbf{$4.24\times$ fewer FFN FLOPs}: $9.65$ vs.\ $40.89$\,MFLOP/tok, $4\times$ less KV; \texttt{wide1.5x} reaches $72{,}318$\,tok/s at $12.60 < 12.80$\,GB VRAM) and outperforms dense v1.3 at $50\text{M}@2\text{K}$ ($106{,}362$ vs.\ $105{,}347$\,tok/s; $15.89$ vs.\ $16.19$\,GB) while saving $-1.00$\,GB VRAM at $350\text{M}@2\text{K}$.
+In our controlled 4-way $54.6\text{M}$ \texttt{FineWeb-Edu} race ($100.0\text{M}$ tokens @ $2\text{K}$, \texttt{seed=42}; Table~\ref{tab:p13}, Figure~\ref{fig:p10}a):
+(1)~\textbf{\cyto{}~v1.3 Dense} wins iso-parameter accuracy (\textbf{4.9396 / 139.7\,PPL} vs.\ Transformer \textbf{5.2124 / 183.5\,PPL}, widening to \textbf{134.9 vs.\ 199.6\,PPL} at $8\text{K}$, $-32.4\%$);
+(2)~\textbf{\cyto{}~v2 Shunt-FFN} physically skips \textbf{56.7\%} of SwiGLU ($3.16\times$ fewer FFN FLOPs than Transformer), trains faster than dense v1.3 ($117.7\text{k}$ vs.\ $116.8\text{k}$\,tok/s), still crushes Transformer by \textbf{$-32.5$\,PPL} at $2\text{K}$ (\textbf{151.0}) and \textbf{$-53.9$\,PPL} at $8\text{K}$ (\textbf{145.7}), and decisively beats matched \textbf{Random-Skip} ($159.5$\,PPL at $2\text{K}$, $154.0$ at $8\text{K}$) by \textbf{$-8.5$\,PPL}; and
+(3)~token-level interpretability over $32{,}768$ held-out tokens (Figure~\ref{fig:p10}c--d) uncovers the \textbf{forward-branching launchpad law}: SwiGLU fires most heavily on high-future-entropy launchpads (\texttt{punctuation} $52.2\%$, \texttt{numbers} $51.1\%$, \texttt{stopwords} $49.4\%$, \texttt{capitalized} $47.6\%$) while skipping \textbf{67.6\% of long content words} ($32.4\%$), yielding $r(\mathrm{NLL}_{x_t},\mathrm{FFN})=-0.3039$ vs.\ $r(\mathrm{NLL}_{x_{t+1}},\mathrm{FFN})=+0.0568$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P13b} Controlled 4-Way \texttt{FineWeb-Edu} Race ($54.6\text{M}$ params, $100.0\text{M}$ tokens @ $2\text{K}$, \texttt{RTX~4090}).}}
+\label{tab:p13}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Arm ($54.6\text{M}$ params)} & \textbf{FFN Act.} & \textbf{FFN MF/tok} & \textbf{KV} & \textbf{Val CE (2K)} & \textbf{PPL 2K $\downarrow$} & \textbf{Extrap 4K} & \textbf{Extrap 8K $\downarrow$} & \textbf{Train tok/s} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\cyto{} v1.3 Dense}      & 100.0\% & 29.88 & 4$\times\downarrow$ & \textbf{4.9396} & \textbf{139.7} & \textbf{136.5} & \textbf{134.9} & 116,755 \\
+\rowcolor{rowtint}
+\textbf{\cyto{} v2 Shunt-FFN}    & \textbf{43.3\%} & \textbf{12.94 ($3.16\times\downarrow$)} & 4$\times\downarrow$ & \textbf{5.0172} & \textbf{151.0} & \textbf{147.4} & \textbf{145.7} & \textbf{117,735} \\
+\cyto{} v2 Random-Skip (Control) & 39.8\% & 11.89 & 4$\times\downarrow$ & 5.0719 & 159.5 & 155.6 & 154.0 & 121,033 \\
+Transformer (Flash-SDPA)         & 100.0\% & 40.89 & 1.0$\times$ & 5.2124 & 183.5 & 186.8 & 199.6 & 195,784 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig10_v2_metabolic_shunt.pdf}
+  \caption{\textbf{\texttt{EXP-P13} (\cyto{} v2): Strictly Causal Metabolic Shunt-FFN Compaction on \texttt{RTX~4090} \& \texttt{FineWeb-Edu}.} (a) Controlled 4-way validation curves and $8\text{K}$ extrapolation. (b) $32\text{K}$ throughput crossover over FlashAttention-2 ($72.98\text{k}$ vs.\ $69.53\text{k}$\,tok/s, $4.24\times$ fewer FFN FLOPs). (c)--(d) Token-class routing rates and live \texttt{FineWeb-Edu} excerpt illustrating the emergent forward-branching launchpad law.}
+  \label{fig:p10}
+\end{figure}
+
+% =============================================================================
+% 11. Candid Limitations, Scope Boundaries & Conclusion
 % =============================================================================
 \section{Candid Limitations, Scope Boundaries \& Conclusion}
 \label{sec:limits}
@@ -657,7 +705,7 @@ A core scientific commitment of the Glypton program is reporting negative findin
 \end{enumerate}
 
 \paragraph{Conclusion \& Reproducibility.}
-\textbf{\cyto{} v1.2} establishes end-to-end formal, controlled, adversarial, and billion-scale empirical evidence for polyneuronal cortical microcircuits: \textbf{90.57\%} unified multi-skill accuracy ($+44.04$\,pp over Transformer, $+38.69$\,pp over DeltaNet, strict 6/6 ablation dominance), \textbf{100.0\%} same-vocabulary $L{=}512$ distractor survival, \textbf{93.59\%} overlapping-key continual accuracy ($0.00$\,pp forgetting), \textbf{1.60$\times$} real CPU wall-clock halting speedup, $23\text{M}$ Spanish LM + 4-domain 0-BP continual learning (\texttt{EXP-P8}), a \textbf{50M \texttt{FineWeb-Edu}} 3-way victory over \textsf{Transformer Flash-SDPA} (\textbf{$-28.2\%$ PPL at $8\text{K}$}, $4\times$ smaller KV, $0.00\%$ 0-BP forgetting; \texttt{EXP-P10}), the first \textbf{1.30-billion-parameter} polyneuronal cortical training proof on \texttt{NVIDIA H100 NVL} ($6\times$ smaller KV, $0$~NaN, flat $8\text{K}$ extrapolation, $0.00\%$ 0-BP forgetting across 3 domains, $1.0000$ loop OOD AUROC; \texttt{EXP-P11}), and a fused Triton v1.3 kernel suite reaching \textbf{101,874\,tok/s} at $2\text{K}$ ($+44.4\%$) and \textbf{0.952$\times$} of FlashAttention-2 at $32\text{K}$ (\texttt{EXP-P12})---backed by \textbf{63} bare Lean~4.36.0 theorems ($6/6$ negative controls), pure-Rust parity ($<6.1{\times}10^{-8}$), open checkpoints on Hugging Face, and single-command verification via \texttt{python scripts/verify\_all.py}.
+\textbf{\cyto{} v2.0} establishes end-to-end formal, controlled, adversarial, and billion-scale empirical evidence for polyneuronal cortical microcircuits with strictly causal metabolic skipping: \textbf{90.57\%} unified multi-skill accuracy ($+44.04$\,pp over Transformer, strict 6/6 ablation dominance), \textbf{100.0\%} same-vocabulary $L{=}512$ distractor survival, \textbf{93.59\%} overlapping-key continual accuracy ($0.00$\,pp forgetting), $23\text{M}$ Spanish LM + 4-domain 0-BP continual learning (\texttt{EXP-P8}), a \textbf{50M \texttt{FineWeb-Edu}} victory over \textsf{Transformer Flash-SDPA} (\textbf{$-28.2\%$ to $-32.4\%$ PPL at $8\text{K}$}, $4\times$ smaller KV, $0.00\%$ 0-BP forgetting; \texttt{EXP-P10}, \texttt{EXP-P13b}), the first \textbf{1.30B-parameter} polyneuronal cortical proof-of-trainability on \texttt{H100 NVL} (\texttt{EXP-P11}), and \textbf{\cyto{}~v2 causal Shunt-FFN compaction} achieving a \textbf{32K wall-clock crossover beating FlashAttention-2} (\textbf{72,977} vs.\ \textbf{69,528}\,tok/s = $1.050\times$, $4.24\times$ fewer FFN FLOPs) while beating Transformer ($-32.5$/$-53.9$\,PPL) and Random-Skip ($-8.5$\,PPL) with $56.7\%$ of SwiGLU skipped (\texttt{EXP-P13})---backed by \textbf{71} bare Lean~4.36.0 theorems (\textbf{7/7} negative controls), pure-Rust parity ($<6.1{\times}10^{-8}$), open checkpoints on Hugging Face, and single-command verification via \texttt{python scripts/verify\_all.py}.
 
 % =============================================================================
 % References

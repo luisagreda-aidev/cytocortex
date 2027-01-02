@@ -61,7 +61,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\cyto{} (v1.2): Microcircuitos Corticales (50M--1.3B) y 63 Pruebas Lean~4}}
+\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\cyto{} (v2.0): Microcircuitos Corticales, Shunt-FFN Causal y 71 Pruebas Lean~4}}
 \fancyhead[R]{\footnotesize\textcolor{gray!75!black}{L.\ E.\ Agreda Gonzalez}}
 \fancyfoot[C]{\footnotesize\thepage}
 
@@ -74,8 +74,8 @@
   en Sustituci\'on de las Neuronas Puntuales Homog\'eneas\\[0.16em]
   mediante Seis Clases Celulares Biof\'isicas Verificadas\par}
   \vspace{0.3em}
-  {\large\itshape DeltaNet Metapl\'astico con Shunt-Gate, Oscilones Complejos No Conmutativos, Astrocitos\\
-  Epis\'odicos 0-BP, Escalado Triton~BF16 50M--1.3B, Rust Puro y 63 Pruebas Lean~4\par}
+  {\large\itshape DeltaNet Metapl\'astico, Compactaci\'on Metab\'olica Shunt-FFN Causal, Oscilones Complejos,\\
+  Astrocitos 0-BP, Escalado Triton~BF16 50M--1.3B, Rust Puro y 71 Pruebas Lean~4\par}
   \vspace{0.55em}
   {\large\bfseries Luis Eduardo Agreda Gonzalez\par}
   \vspace{0.15em}
@@ -87,7 +87,7 @@
   \vspace{0.10em}
   {\small\texttt{Art\'iculo~I: \href{https://doi.org/10.5281/zenodo.25709170}{doi:10.5281/zenodo.25709170}} \;\;|\;\; \texttt{Art\'iculo~II: \href{https://doi.org/10.5281/zenodo.25738856}{doi:10.5281/zenodo.25738856}} \;\;|\;\; \texttt{PWTP: \href{https://doi.org/10.5281/zenodo.25706322}{doi:10.5281/zenodo.25706322}}\par}
   \vspace{0.15em}
-  {\small\texttt{DOI Zenodo: \href{https://doi.org/10.5281/zenodo.25889127}{10.5281/zenodo.25889127}} \;\;|\;\; \texttt{Art\'iculo~III (v1.2.0)} \;\;|\;\; 1 de enero de 2027\par}
+  {\small\texttt{DOI Concepto Zenodo: \href{https://doi.org/10.5281/zenodo.25764813}{10.5281/zenodo.25764813}} \;\;|\;\; \texttt{Art\'iculo~III (v2.0.0)} \;\;|\;\; 2 de enero de 2027\par}
 \end{center}
 \vspace{-0.45em}
 
@@ -95,7 +95,7 @@
 \noindent
 El aprendizaje profundo moderno comprime el neoc\'ortex biol\'ogico en una sola abstracci\'on homog\'enea: la neurona puntual aditiva $y = \sigma(w^\top x + b)$ combinada con atenci\'on global Softmax uniforme.
 Exigir que una \'unica unidad escalar satisfaga objetivos computacionales antag\'onicos---reacci\'on r\'apida frente a reflexi\'on iterativa, plasticidad en l\'inea frente a retenci\'on inmutable, generalizaci\'on suave frente a copia discreta exacta y memoria acotada $O(1)$ frente a fidelidad a horizonte infinito---induce seis muros estructurales: contaminaci\'on por relleno (incluso del mismo vocabulario), deriva de estado modular, olvido catastr\'ofico (incluso con claves solapadas entre dominios contradictorios), sobreconfianza far-OOD, diluci\'on de Softmax y colapso en extrapolaci\'on aritm\'etica.
-Continuando nuestras monograf\'ias compa\~neras (\gd{}, \texttt{doi:10.5281/zenodo.25709170}; \gdh{}, \texttt{doi:10.5281/zenodo.25738856}), presentamos \textbf{\cyto{} (\texttt{v1.2.0})}---un \emph{microcircuito cortical polineuronal en paralelo} general, estrictamente causal y con un \'unico embedding compartido que integra seis clases celulares biof\'isicas bajo compuerta tal\'amica no hambreadora y \textbf{\textsf{DecoupledAdam}} / \textbf{\textsf{DecoupledMuonAdamW}}:
+Continuando nuestras monograf\'ias compa\~neras (\gd{}, \texttt{doi:10.5281/zenodo.25709170}; \gdh{}, \texttt{doi:10.5281/zenodo.25738856}), presentamos \textbf{\cyto{} (\texttt{v2.0.0})}---un \emph{microcircuito cortical polineuronal en paralelo} general, estrictamente causal y con un \'unico embedding compartido que integra seis clases celulares biof\'isicas bajo compuerta tal\'amica no hambreadora y \textbf{\textsf{DecoupledAdam}} / \textbf{\textsf{DecoupledMuonAdamW}}:
 (1)~\textbf{Dendrones Piramidales} ($\dcaap$ + Gated DeltaNet $O(1)$ con resoluci\'on exacta Parallel-Chunk WY \texttt{solve\_triangular});
 (2)~\textbf{Interneuronas Inhibidoras Metapl\'asticas (\texttt{ShuntGate} v1.1)} que combinan sorpresa predictiva local por EMA causal con covarianza de ocupaci\'on metapl\'astica exacta $K_{\mathrm{occ},t} = \sum_{j<t} m_j^{\mathrm{pre}} k_j k_j^\top$ para congelar $S_t = S_{t-1}$ bit a bit incluso ante distractores adversariales del \emph{mismo vocabulario};
 (3)~\textbf{Oscilones Fasoriales Complejos No Conmutativos} en $\C^d$ (rotaciones unitarias exactas $|e^{i\omega_t}|=1$, gradiente entorrinal multiescala, anclaje racional tard\'io estrecho y negaci\'on involutiva $\pi$);
@@ -103,12 +103,13 @@ Continuando nuestras monograf\'ias compa\~neras (\gd{}, \texttt{doi:10.5281/zeno
 (5)~\textbf{Calibrones Epist\'emicos Anclados a Priors} ($U_{\mathrm{epi}} \ge 0$ en un solo pase y parada anticipada real por subconjunto activo Sistema-1/Sistema-2); y
 (6)~\textbf{Punteros Sparsemax bajo QK-Norm} junto a \textbf{ALUs Neuronales Multilineales} (NAU+NMU).
 Establecemos seis resultados auditados de forma independiente, desde verificaci\'on formal hasta escala de mil millones de par\'ametros:
-\textbf{(1)~Verificaci\'on Formal y Paridad en Rust (\S\ref{sec:formal}):} Todos los invariantes est\'an verificados en Lean~4.36.0 puro (\textbf{63 teoremas/lemas}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 0~advertencias, \textbf{6/6} controles negativos falsificados rechazados) con \emph{crate} puro en Rust sin dependencias (\texttt{cytocortex\_rs}, \textbf{8/8} pruebas, error m\'aximo frente a PyTorch \textbf{$6.10{\times}10^{-8}$}).
+\textbf{(1)~Verificaci\'on Formal y Paridad en Rust (\S\ref{sec:formal}):} Todos los invariantes est\'an verificados en Lean~4.36.0 puro (\textbf{71 teoremas/lemas}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 0~advertencias, \textbf{7/7} controles negativos falsificados rechazados incluyendo MoD Top-$K$ no causal) con \emph{crate} puro en Rust sin dependencias (\texttt{cytocortex\_rs}, \textbf{8/8} pruebas, error m\'aximo frente a PyTorch \textbf{$6.10{\times}10^{-8}$}).
 \textbf{(2)~Benchmarks Aislados de 5 Semillas (\texttt{EXP-P1}--\texttt{EXP-P5}, \S\ref{sec:isolated}):} Shunt-Gate logra \textbf{$+51.41$\,pp} frente a DeltaNet sin inhibici\'on a $32\times$ relleno OOD ($L{=}1024$, $91.64\%$ veto exacto, $5/5$ semillas); Oscillon alcanza \textbf{$84.45\%$} en $\Z_5$ a $16\times$ OOD ($4/5$ semillas en $100\%$, $+65.39$\,pp vs.\ Transformer) y \textbf{$80.16\%$} en negaci\'on $\pi$; Astrocito 0-BP retiene $+22.98$\,pp sobre BP-FT con $0.00$\,pp de olvido; Calibr\'on obtiene \textbf{$1.0000$} far-OOD AUROC ($1\times$ pase) y \textbf{$1.60\times$ aceleraci\'on real de reloj en CPU} ($1.99\times$ menos pasos) al $100.0\%$ de acierto; Sparsemax anula el $99.86\%$ de distractores a $64\times$ OOD ($0.9854$ vs.\ $0.0304$) y NAU+NMU alcanza $R^2{=}1.0000$ a $100\times$ OOD con $8$--$20$ par\'ametros ($492\times$--$1{,}230\times$ compresi\'on).
 \textbf{(3)~Benchmark Unificado y 6 Ablaciones Causales (\texttt{EXP-P6 v1.1}, \S\ref{sec:p6}):} En un \'unico modelo general ($117.4\text{k}$ par\'am.), \cyto{} v1.1 salta $+24.45$\,pp sobre v1.0 hasta \textbf{$90.57\% \pm 7.30\%$} (\textbf{$+44.04$\,pp} sobre Transformer, \textbf{$+38.69$\,pp} sobre DeltaNet, \textbf{$+8.15$\,pp} aportados por \textsf{DecoupledAdam} sobre AdamW conjunto, \textbf{5/5 victorias}), superando estrictamente las 6 ablaciones Leave-One-Cell-Out.
 \textbf{(4)~Demolici\'on de Dos Muros Adversariales (\texttt{EXP-P7}, \S\ref{sec:p7}):} Ante distractores del \emph{mismo vocabulario} a $L{=}512$ ($11.6\times$ OOD), Shunt-Gate Metapl\'astico alcanza \textbf{$100.00\% \pm 0.00\%$} ($5/5$ semillas, $98.23\%$ veto exacto, $+62.87$\,pp sobre v1.0 est\'atico); en $4$ dominios contradictorios con claves id\'enticas $K_0..K_3$, \texttt{EpisodicDomainBank} logra \textbf{$93.59\% \pm 4.74\%$} ($100.0\%$ enrutamiento, $0.00$\,pp BWT) respetando el techo exacto de Bayes ($25.63\%$) sin contexto.
 \textbf{(5)~Lenguaje Natural Real a 23M, N\'ucleos Triton~3.6.0 y Aprendizaje Continuo 0-BP (\texttt{EXP-P8}, \S\ref{sec:gpu}):} Entrenado desde cero sobre $50.0\text{M}$ tokens reales en espa\~nol en Kaggle $2\times$ T4 DDP con n\'ucleos fusionados \textbf{Triton~3.6.0} ($3/3$ paridad $\le 5.7{\times}10^{-6}$, \textbf{$3.96\times$ aceleraci\'on} hasta $22.5\text{k}$\,tok/s, $0$ NaNs), \textsf{CytoCortex-25M v1.1} ($22.89\text{M}$ par\'am., \textbf{cach\'e KV $4.0\times$ menor}: $112$ vs.\ $448$\,MB) supera a \textsf{Transformer-25M} ($-0.139$\,bpb) y \textsf{DeltaNet-25M} ($-0.160$\,bpb) en prosa explicativa t\'ecnica, logra \textbf{$1.0000$} AUROC radial Far-OOD en un pase, y domina $4$ dominios in\'editos secuenciales v\'ia 0-BP ($2.741 \to \mathbf{0.781}$\,bpb, \textbf{$100.0\%$} enrutamiento, \textbf{$0.000$}\,bpb de olvido en dominios previos y $+0.004$/$0.000$\,bpb de deriva base) frente al colapso catastr\'ofico por retropropagaci\'on de \textsf{Transformer-25M} ($+1.980$\,bpb en Wiki) y \textsf{DeltaNet-25M} ($+2.297$\,bpb).
 \textbf{(6)~Escalado BF16 Nativo a 50M (\texttt{FineWeb-Edu}), 1.30B en H100 y N\'ucleos Triton v1.3 (\texttt{EXP-P9}--\texttt{EXP-P12}, \S\ref{sec:scaling1b}):} Con n\'ucleos Triton BF16 en SRAM (\texttt{Flash-Metaplastic-DeltaNet}: $\text{fwd}=4.47{\times}10^{-7}$, $\text{max\_bwd}=6.68{\times}10^{-6}$, $\text{causalidad}=0.0$), punteros dispersos \texttt{QK-Norm Flash-SDPA} ($8.2\times$ m\'as r\'apidos), banco 0-BP de bajo rango \texttt{LoRAEpisodicBank} y \textsf{DecoupledMuonAdamW}, comparamos tres modelos emparejados ($\le 0.30\%$) de $54.6\text{M}$ sobre $250.1\text{M}$ tokens de \texttt{FineWeb-Edu} ($T{=}2048$, \texttt{RTX~4090}): \textbf{\cyto{}-50M v1.2} ($4\times$ menos KV) vence a \textsf{Transformer-50M} por \textbf{$-0.207$\,nats} en $2\text{K}$ ($89.27$ vs.\ $110.40$\,PPL) y por \textbf{$-28.2\%$ PPL} al extrapolar $4\times$ a $8\text{K}$ ($89.28$ vs.\ $124.43$), quedando $0.07$\,nats por detr\'as de \textsf{DeltaNet-50M} puro ($83.17$) en prosa plana a cambio de \textbf{$0.00000$} olvido base tras 3 dominios 0-BP ($-2.02$ a $-2.11$\,nats) y \textbf{$1.0000$/$0.9549$} AUROC OOD. Demostramos entrenabilidad de extremo a extremo a escala de mil millones con \textbf{\cyto{}-1.3B} (\textbf{1,299,429,544} par\'am., \textbf{cach\'e KV $6.0\times$ menor}) en $1\times$\,\texttt{NVIDIA H100 NVL} ($0$~NaN, $0$~OOM, $52.5/93.6$\,GB VRAM, $11.23 \to 6.57$\,val\_ce en $32.24\text{M}$ tokens $\approx 0.12\%$ Chinchilla, extrapolaci\'on plana a $8\text{K}$ $\Delta{=}+0.0008$\,nats, \textbf{$0.00\%$} de olvido 0-BP en 3 dominios y \textbf{$1.0000$} AUROC en bucles degenerados). Por \'ultimo, nuestra suite fusionada Triton v1.3 (\texttt{EXP-P12}: inversi\'on Schur $16\to 32\to 64$ en un solo kernel en \textbf{0.06\,ms} --- $11\times$ m\'as r\'apido que cuSOLVER --- FLA 2-Pass DeltaNet $2.07\times$ m\'as r\'apido en $3.49$\,ms, Oscillon paralelo en 2 niveles $0.94$\,ms en $8\text{K}$, ColPrep/Apical/Shunt 2D-tiled y EMA exclusivo \emph{zero-copy}) impulsa \cyto{}-50M por encima de \textbf{101,874\,tok/s} en $2\text{K}$ ($+44.4\%$, $-3.58$\,GB VRAM), \textbf{61,544\,tok/s} en $8\text{K}$ ($+57.3\%$) y \textbf{0.952$\times$} de FlashAttention-2 Transformer en $32\text{K}$ ($64.3\text{k}$ vs.\ $67.6\text{k}$\,tok/s, mientras \textsf{DeltaNet} puro alcanza \textbf{1.46$\times$} m\'as velocidad que FlashAttention-2), con todos los pesos 50M y 1.3B abiertos en Hugging Face.
+\textbf{(7)~Compactaci\'on Metab\'olica Shunt-FFN Estrictamente Causal (\texttt{EXP-P13}, \cyto{}~v2, \S\ref{sec:v2}):} Acoplando la sorpresa causal de la C\'elula~2 al salto f\'isico de la FFN SwiGLU ($g(s){=}\mathbf{1}_{s>0}\tanh(s)$ + doble ascenso homeost\'atico post-paso, causalidad exacta $0.000000$), \cyto{}~v2 logra el \textbf{cruce de velocidad real sobre FlashAttention-2 en $32\text{K}$} en \texttt{RTX~4090} (\textbf{72,977} vs.\ \textbf{69,528}\,tok/s = \textbf{$1.050\times$}, $4.24\times$ menos FLOPs de FFN). En la carrera controlada de 4 brazos ($54.6\text{M}$, $100\text{M}$ tok \texttt{FineWeb-Edu}), \cyto{}~v1.3 denso gana en perplejidad isoparam\'etrica (\textbf{139.7} vs.\ Transformer \textbf{183.5}; \textbf{134.9} vs.\ \textbf{199.6} en $8\text{K}$, $-32.4\%$), mientras \cyto{}~v2 Shunt-FFN apaga el \textbf{56.7\%} de la FFN, sigue aplastando al Transformer (\textbf{151.0} en $2\text{K}$, \textbf{145.7} en $8\text{K}$), vence al control aleatorio ($159.5$) por $-8.5$\,PPL y revela una \emph{ley emergente de trampolines de ramificaci\'on futura} que salta el $67.6\%$ de las palabras largas de contenido ($r_{\mathrm{cur}}{=}-0.304$ vs.\ $r_{\mathrm{next}}{=}+0.057$).
 \end{abstract}
 
 % =============================================================================
@@ -260,7 +261,7 @@ En Lean~4.36.0 puro (\texttt{cytocortex\_v11\_unified\_soundness}), el microcirc
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Auditor\'ia de Verificaci\'on Formal (Lean~4.36.0 Puro) y Paridad Num\'erica Rust $\leftrightarrow$ PyTorch.} Los \textbf{63} teoremas compilan con c\'odigo 0 y 0 advertencias; los 6 controles negativos son rechazados.}
+\caption{\textbf{Auditor\'ia de Verificaci\'on Formal (Lean~4.36.0 Puro) y Paridad Num\'erica Rust $\leftrightarrow$ PyTorch.} Los \textbf{71} teoremas compilan con c\'odigo 0 y 0 advertencias; los 7 controles negativos son rechazados.}
 \label{tab:formal}
 \scriptsize
 \resizebox{\textwidth}{!}{\begin{tabular}{@{}llcc@{}}
@@ -274,8 +275,9 @@ En Lean~4.36.0 puro (\texttt{cytocortex\_v11\_unified\_soundness}), el microcirc
 5. Calibr\'on Epist\'emico & \texttt{calibron\_uncertainty\_nonneg\_4}, \texttt{system1\_easy\_halts\_in\_one}, \texttt{system2\_hard\_bounded} & \#5 Rechazado & $2.776 \times 10^{-17}$ \\
 6. Sparsemax y ALU & \texttt{sparsemax\_exact\_zero\_distractor}, \texttt{alu\_log\_mul\_identity}, \texttt{nmu\_exact\_mul\_two} & \#6 Rechazado & $0.000 \times 10^{0}$ \\
 7. v1.1 Triangular / Meta / Ep. & \texttt{delta\_triangular\_two\_step\_equiv}, \texttt{metaplastic\_occupied\_key\_exact\_veto}, \texttt{episodic\_bank\_disabled\_restores\_base} & Verificado & $0.000 \times 10^{0}$ \\
+8. v2 Metab\'olico Shunt-FFN & \texttt{metabolic\_shunt\_strict\_causality}, \texttt{metabolic\_compaction\_exact\_equiv}, \texttt{metabolic\_strict\_flop\_speedup} & \#7 Rechaz. (MoD) & CUDA $2.4{\times}10^{-7}$ \\
 \rowcolor{rowtint}
-\textbf{8. Solidez Unificada} & \texttt{cytocortex\_unified\_soundness}, \texttt{cytocortex\_v11\_unified\_soundness} (\textbf{63 total}) & \textbf{6/6 Rechaz.} & \textbf{M\'ax: $6.10\times 10^{-8}$} \\
+\textbf{9. Solidez Unificada} & \texttt{cytocortex\_v11\_unified\_soundness}, \texttt{cytocortex\_v2\_metabolic\_soundness} (\textbf{71 total}) & \textbf{7/7 Rechaz.} & \textbf{M\'ax: $6.10\times 10^{-8}$} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -641,7 +643,53 @@ $50\text{M}@16\text{K}$ ($B{=}1$, ckpt, compile)  & ---    & \textbf{77,215}  & 
 \end{table}
 
 % =============================================================================
-% 10. Limitaciones Honestas, Fronteras Abiertas y Conclusion
+% 10. CytoCortex v2: Compactacion Metabolica Shunt-FFN Causal (EXP-P13)
+% =============================================================================
+\section{\cyto{} v2: Compactaci\'on Metab\'olica Shunt-FFN Causal (\texttt{EXP-P13})}
+\label{sec:v2}
+
+Para eliminar el gasto uniforme de la FFN SwiGLU sin violar la causalidad como hace el enrutamiento Top-$K$ por secuencia de \emph{Mixture-of-Depths} \citep{raposo2024mod}, \textbf{\cyto{}~v2} acopla el resumen causal de sorpresa de la C\'elula~2 $f_{\ell,t} = (\bar{\varepsilon}_{\ell,t}^{\mathrm{loc}}, \bar{m}_{\ell,t})$ a la ejecuci\'on f\'isica compactada de la FFN:
+\begin{equation}
+  s_{\ell,t} = w_{\ell,x}^\top \tilde{x}_{\ell,t} + b_\ell + w_{\ell,\mathrm{shunt}}^\top f_{\ell,t} - \tau_{\ell,\mathrm{homeo}}, \qquad
+  g(s_{\ell,t}) = \mathbf{1}_{s_{\ell,t} > 0}\,\tanh(s_{\ell,t}),
+  \label{eq:v2_es}
+\end{equation}
+reuniendo \'unicamente los tokens activos $\mathcal{A}_\ell = \{i : s_{\ell,i} > 0\}$ hacia SwiGLU compilado con forma din\'amica e integrando la salida mediante \texttt{index\_add} sin buffer cero sobre la ruta residual ligera del Astrocito (Sistema~1), con regulaci\'on homeost\'atica post-paso sobre $\tau_{\ell,\mathrm{homeo}}$ y p\'erdida $\mathcal{L}_{\mathrm{ATP}}$ devuelta a trav\'es de la frontera de \texttt{grad\_ckpt}. Tanto Lean~4.36.0 puro (\textbf{Pilar~9}: 8 nuevos teoremas hasta \textbf{71 en total}, m\'as \texttt{NegControl\_CytoCortex\_7.lean} que refuta la causalidad de MoD Top-$K$) como la auditor\'ia CUDA en RTX~4090 (FFN fwd $2.38{\times}10^{-7}$, bwd $7.63{\times}10^{-6}$, causalidad $0.000000$, grad-ckpt $0.000000$, $0$ par\'ametros sin usar) certifican exactitud bit a bit.
+
+En la bater\'ia de velocidad en RTX~4090 (\texttt{EXP-P13a}, Figura~\ref{fig:p10}b), \textbf{\cyto{}~v2 ($\rho{=}0.35$)} alcanza el \textbf{cruce hist\'orico en $32\text{K}$ superando a FlashAttention-2} (\textbf{72,977} vs.\ \textbf{69,528}\,tok/s = \textbf{$1.050\times$}, \textbf{$4.24\times$ menos FLOPs de FFN}: $9.65$ vs.\ $40.89$\,MFLOP/tok, $4\times$ menos KV; la variante ancha \texttt{wide1.5x} alcanza $72{,}318$\,tok/s con $12.60 < 12.80$\,GB de VRAM), supera a v1.3 denso en $50\text{M}@2\text{K}$ ($106{,}362$ vs.\ $105{,}347$\,tok/s; $15.89$ vs.\ $16.19$\,GB) y ahorra $-1.00$\,GB de VRAM en $350\text{M}@2\text{K}$.
+En la carrera controlada de 4 brazos en \texttt{FineWeb-Edu} ($54.6\text{M}$ par\'ametros, $100.0\text{M}$ tokens @ $2\text{K}$, \texttt{seed=42}; Tabla~\ref{tab:p13}, Figura~\ref{fig:p10}a):
+(1)~\textbf{\cyto{}~v1.3 Denso} gana en capacidad isoparam\'etrica (\textbf{4.9396 / 139.7\,PPL} vs.\ Transformer \textbf{5.2124 / 183.5\,PPL}, ampliando a \textbf{134.9 vs.\ 199.6\,PPL} en $8\text{K}$, $-32.4\%$);
+(2)~\textbf{\cyto{}~v2 Shunt-FFN} apaga f\'isicamente el \textbf{56.7\%} de SwiGLU ($3.16\times$ menos FLOPs de FFN que Transformer), entrena m\'as r\'apido que v1.3 denso ($117.7\text{k}$ vs.\ $116.8\text{k}$\,tok/s), sigue superando al Transformer por \textbf{$-32.5$\,PPL} en $2\text{K}$ (\textbf{151.0}) y \textbf{$-53.9$\,PPL} en $8\text{K}$ (\textbf{145.7}), y vence claramente al control \textbf{Random-Skip} ($159.5$\,PPL en $2\text{K}$, $154.0$ en $8\text{K}$) por \textbf{$-8.5$\,PPL}; y
+(3)~la auditor\'ia de interpretabilidad sobre $32{,}768$ tokens (Figura~\ref{fig:p10}c--d) descubre la \textbf{ley de trampolines de ramificaci\'on futura}: la FFN se enciende en puntos de m\'axima entrop\'ia hacia adelante (\texttt{punctuation} $52.2\%$, \texttt{numbers} $51.1\%$, \texttt{stopwords} $49.4\%$, \texttt{capitalized} $47.6\%$) mientras apaga el \textbf{67.6\% de las palabras largas de contenido} ($32.4\%$), arrojando $r(\mathrm{NLL}_{x_t},\mathrm{FFN})=-0.3039$ frente a $r(\mathrm{NLL}_{x_{t+1}},\mathrm{FFN})=+0.0568$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{EXP-P13b} Carrera Controlada de 4 Brazos en \texttt{FineWeb-Edu} ($54.6\text{M}$ par\'am., $100.0\text{M}$ tok @ $2\text{K}$, \texttt{RTX~4090}).}}
+\label{tab:p13}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Brazo ($54.6\text{M}$ par\'am.)} & \textbf{FFN Act.} & \textbf{FFN MF/tok} & \textbf{KV} & \textbf{Val CE (2K)} & \textbf{PPL 2K $\downarrow$} & \textbf{Extrap 4K} & \textbf{Extrap 8K $\downarrow$} & \textbf{Entreno tok/s} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\cyto{} v1.3 Denso}      & 100.0\% & 29.88 & 4$\times\downarrow$ & \textbf{4.9396} & \textbf{139.7} & \textbf{136.5} & \textbf{134.9} & 116,755 \\
+\rowcolor{rowtint}
+\textbf{\cyto{} v2 Shunt-FFN}    & \textbf{43.3\%} & \textbf{12.94 ($3.16\times\downarrow$)} & 4$\times\downarrow$ & \textbf{5.0172} & \textbf{151.0} & \textbf{147.4} & \textbf{145.7} & \textbf{117,735} \\
+\cyto{} v2 Random-Skip (Control) & 39.8\% & 11.89 & 4$\times\downarrow$ & 5.0719 & 159.5 & 155.6 & 154.0 & 121,033 \\
+Transformer (Flash-SDPA)         & 100.0\% & 40.89 & 1.0$\times$ & 5.2124 & 183.5 & 186.8 & 199.6 & 195,784 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig10_v2_metabolic_shunt.pdf}
+  \caption{\textbf{\texttt{EXP-P13} (\cyto{} v2): Compactaci\'on Metab\'olica Shunt-FFN Estrictamente Causal en \texttt{RTX~4090} y \texttt{FineWeb-Edu}.} (a) Curvas controladas de 4 brazos y extrapolaci\'on a $8\text{K}$. (b) Cruce de velocidad real en $32\text{K}$ sobre FlashAttention-2 ($72.98\text{k}$ vs.\ $69.53\text{k}$\,tok/s, $4.24\times$ menos FLOPs de FFN). (c)--(d) Tasas de enrutamiento por clase l\'exica y p\'arrafo real coloreado mostrando la ley emergente de trampolines futuros.}
+  \label{fig:p10}
+\end{figure}
+
+% =============================================================================
+% 11. Limitaciones Honestas, Fronteras Abiertas y Conclusion
 % =============================================================================
 \section{Limitaciones Honestas, Fronteras Abiertas y Conclusi\'on}
 \label{sec:limits}
@@ -653,7 +701,7 @@ Documentamos con transparencia tanto los fallos resueltos como las fronteras abi
 \end{enumerate}
 
 \paragraph{Conclusi\'on y Reproducibilidad.}
-\textbf{\cyto{} v1.2} consolida evidencia formal, controlada, adversarial y de escala de mil millones para los microcircuitos corticales polineuronales: \textbf{90.57\%} en el benchmark unificado ($+44.04$\,pp sobre Transformer, $+38.69$\,pp sobre DeltaNet, dominio estricto sobre las 6 ablaciones), \textbf{100.0\%} ante distractores del mismo vocabulario ($L{=}512$), \textbf{93.59\%} con claves solapadas ($0.00$\,pp olvido), \textbf{1.60$\times$} aceleraci\'on real de reloj en CPU, lenguaje real $23\text{M}$ en espa\~nol + 4 dominios 0-BP (\texttt{EXP-P8}), victoria en \textbf{50M \texttt{FineWeb-Edu}} frente a \textsf{Transformer Flash-SDPA} (\textbf{$-28.2\%$ PPL en $8\text{K}$}, $4\times$ menos KV, $0.00\%$ olvido 0-BP; \texttt{EXP-P10}), la primera prueba de entrenamiento de extremo a extremo de un modelo cortical polineuronal de \textbf{1.30B par\'ametros} en \texttt{NVIDIA H100 NVL} ($6\times$ menos KV, $0$~NaN, extrapolaci\'on plana a $8\text{K}$, $0.00\%$ olvido 0-BP en 3 dominios y $1.0000$ AUROC OOD en bucles raros; \texttt{EXP-P11}) y una suite de n\'ucleos fusionados Triton v1.3 que alcanza \textbf{101,874\,tok/s} en $2\text{K}$ ($+44.4\%$) y \textbf{0.952$\times$} de FlashAttention-2 en $32\text{K}$ (\texttt{EXP-P12})---todo respaldado por \textbf{63} teoremas en Lean~4.36.0 ($6/6$ controles negativos), paridad Rust $<6.1{\times}10^{-8}$, pesos abiertos en Hugging Face y verificaci\'on en un solo comando: \texttt{python scripts/verify\_all.py}.
+\textbf{\cyto{} v2.0} consolida evidencia formal, controlada, adversarial y de escala de mil millones para los microcircuitos corticales polineuronales con salto metab\'olico causal: \textbf{90.57\%} en el benchmark unificado ($+44.04$\,pp sobre Transformer, dominio estricto sobre las 6 ablaciones), \textbf{100.0\%} ante distractores del mismo vocabulario ($L{=}512$), \textbf{93.59\%} con claves solapadas ($0.00$\,pp olvido), lenguaje real $23\text{M}$ en espa\~nol + 4 dominios 0-BP (\texttt{EXP-P8}), victoria en \textbf{50M \texttt{FineWeb-Edu}} frente a \textsf{Transformer Flash-SDPA} (\textbf{$-28.2\%$ a $-32.4\%$ PPL en $8\text{K}$}, $4\times$ menos KV, $0.00\%$ olvido 0-BP; \texttt{EXP-P10}, \texttt{EXP-P13b}), la primera prueba de entrenabilidad polineuronal de \textbf{1.30B par\'ametros} en \texttt{H100 NVL} (\texttt{EXP-P11}), y \textbf{compactaci\'on metab\'olica Shunt-FFN causal (\cyto{}~v2)} superando a FlashAttention-2 en $32\text{K}$ (\textbf{72,977} vs.\ \textbf{69,528}\,tok/s = $1.050\times$, $4.24\times$ menos FLOPs de FFN) mientras supera al Transformer ($-32.5$/$-53.9$\,PPL) y a Random-Skip ($-8.5$\,PPL) apagando el $56.7\%$ de la FFN (\texttt{EXP-P13})---todo respaldado por \textbf{71} teoremas en Lean~4.36.0 (\textbf{7/7} controles negativos), paridad Rust $<6.1{\times}10^{-8}$, pesos abiertos en Hugging Face y verificaci\'on v\'ia \texttt{python scripts/verify\_all.py}.
 
 % =============================================================================
 % Referencias

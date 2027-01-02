@@ -1,20 +1,20 @@
 cff-version: 1.2.0
 message: "If you use CytoCortex, its formal Lean 4 proofs, pure-Rust kernels, Triton 3.6.0 kernels, or polyneuronal benchmarks, please cite this work."
 type: software
-title: "CytoCortex: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes"
-version: 1.2.0
-doi: "10.5281/zenodo.25889127"
-date-released: 2027-01-01
+title: "CytoCortex: Polyneuronal Cortical Microcircuits with Formally Verified Memory Protection, Causal Metabolic Skipping, and Zero-Backprop Continual Learning"
+version: 2.0.0
+doi: "10.5281/zenodo.25764813"
+date-released: 2027-01-02
 license: MIT
-url: "https://doi.org/10.5281/zenodo.25889127"
+url: "https://doi.org/10.5281/zenodo.25764813"
 repository-code: "https://github.com/luisagreda-aidev/cytocortex"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25889127"
-    description: "Zenodo archival preprint and release bundle for CytoCortex v1.2.0"
-  - type: doi
     value: "10.5281/zenodo.25764813"
-    description: "Zenodo Concept DOI for all CytoCortex versions"
+    description: "Zenodo Concept DOI (always resolves to latest CytoCortex release; v2.0.0 TMLR edition)"
+  - type: doi
+    value: "10.5281/zenodo.25889127"
+    description: "Zenodo archival DOI for CytoCortex v1.2.0"
 authors:
   - family-names: "Agreda Gonzalez"
     given-names: "Luis Eduardo"
@@ -37,25 +37,24 @@ keywords:
   - lean 4
   - continual learning
 abstract: >-
-  Modern deep learning reduces the neocortex to a single homogeneous point-neuron
-  abstraction. CytoCortex v1.1 replaces homogeneous layers with a competitive
-  thalamic-gated parallel polyneuronal cortical microcircuit uniting six specialized
-  biophysical cell classes over one shared embedding: Pyramidal Dendrons (dCaAP +
-  chunked triangular-solve O(1) Gated DeltaNet), Metaplastic Key-Occupancy
-  Surprise-Shunting Interneurons, Non-Commutative Complex Phasor Oscillons in C^d
-  with progressive rational-phase locking, Tripartite Astrocytes with persistent
-  per-query 0-BP EpisodicDomainBank consolidation, Prior-Anchored Epistemic
-  Calibrons with active-subset wall-clock System-1/System-2 VOI halting, and
-  Sparsemax Pointers paired with Sign-Exact Neural ALUs, trained with DecoupledAdam.
-  All structural invariants are machine-checked in bare Lean 4.36.0 (63 theorems,
-  6 falsified negative controls), mirrored in a zero-dependency Rust crate (8/8
-  tests, <6.1e-8 PyTorch parity), and validated across twelve benchmarks (EXP-P1
-  to EXP-P12) including a 22.89M Spanish LM (EXP-P8), a 50M 3-way FineWeb-Edu
-  race beating FlashAttention-2 Transformer by -28.2% PPL at 8K with 4x smaller
-  KV-cache and 0.00000 0-BP continual forgetting (EXP-P10), the first 1.30B-param
-  polyneuronal cortical proof-of-trainability on H100 NVL with 6x smaller KV-cache
-  and 0.00% 0-BP forgetting (EXP-P11), and fused Triton v1.3 GPU kernels reaching
-  101,874 tok/s at 2K and 0.952x FlashAttention-2 at 32K on RTX 4090 (EXP-P12).
+  CytoCortex v2.0.0 replaces homogeneous point-neuron layers with a strictly causal,
+  single-embedding parallel polyneuronal cortical microcircuit uniting six specialized
+  biophysical cell classes (Pyramidal Dendrons + SRAM-tiled Flash-Metaplastic-DeltaNet,
+  Metaplastic Key-Occupancy Surprise-Shunting Interneurons, Non-Commutative Complex
+  Phasor Oscillons, Tripartite Astrocytes with persistent per-query 0-BP consolidation,
+  Prior-Anchored Epistemic Calibrons, and Sparsemax/Flash-SDPA Pointers with Neural
+  ALUs) plus v2 Strictly Causal Metabolic Shunt-FFN Compaction. All structural
+  invariants are machine-checked in bare Lean 4.36.0 (71 theorems, 7/7 falsified
+  negative controls rejected including non-causal Top-K MoD), mirrored in pure Rust
+  (8/8 tests, <6.1e-8 PyTorch parity), and validated across thirteen benchmarks
+  (EXP-P1 to EXP-P13): 90.57% unified 5-skill accuracy, 100.0% L=512 same-vocab
+  distractor survival, 93.59% overlapping-key 0-BP continual learning, 23M Spanish and
+  50M-1.30B English FineWeb-Edu scaling (4x-6x less KV-cache, 0.00% 0-BP forgetting),
+  and EXP-P13 v2 Metabolic Shunt-FFN beating FlashAttention-2 wall-clock throughput at
+  32K on RTX 4090 (72,977 vs 69,528 tok/s, 1.050x, 4.24x fewer FFN FLOPs), crushing
+  Transformer in a 4-way 54.6M FineWeb-Edu race (v1.3 Dense 139.7 PPL, v2 Shunt 151.0
+  PPL with 56.7% FFN off, v2 Random-Skip 159.5 PPL, Transformer 183.5 PPL; 134.9 /
+  145.7 vs 199.6 at 8K), and uncovering the forward-branching launchpad routing law.
 references:
   - type: software
     title: "Glypton-Dendron: Biophysical Active-Dendrite Compartmentalization, Zero-Forgetting 200-Task Continual Learning Without Task IDs or Replay, and VOI Routing"
