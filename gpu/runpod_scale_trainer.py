@@ -339,19 +339,28 @@ def load_stateless_checkpoint(
     }
 
 
-def run_phase0_gate_benchmark(preset: str, seq_len: int, device: torch.device, grad_ckpt: bool = False) -> Dict:
+def run_phase0_gate_benchmark(
+    preset: str,
+    seq_len: int,
+    device: torch.device,
+    grad_ckpt: bool = False,
+    use_compile: bool = False,
+    override_batch: int = 0,
+) -> Dict:
     """
     Fast 60-second Phase-0 Gate-1 Audit on GPU (or smoke check on CPU):
       1. Audits Flash-Metaplastic-DeltaNet Triton BF16 forward/backward exactness.
-      2. Measures real tok/s & peak VRAM for CytoCortex v1.2 vs Transformer (SDPA) vs DeltaNet!
+      2. Measures real tok/s & peak VRAM for CytoCortex v1.3 vs Transformer (SDPA) vs DeltaNet!
     """
-    print(f"=== PHASE-0 GATE-1 BENCHMARK (preset={preset}, seq_len={seq_len}, grad_ckpt={grad_ckpt}, device={device}) ===", flush=True)
+    print(f"=== PHASE-0 GATE-1 BENCHMARK (preset={preset}, seq_len={seq_len}, grad_ckpt={grad_ckpt}, compile={use_compile}, device={device}) ===", flush=True)
     kernel_audit = audit_flash_metaplastic_deltanet(device=device, benchmark=(device.type == "cuda"))
     print(f"  [KERNEL AUDIT] all_passed={kernel_audit['all_passed']} | fwd_fp32={kernel_audit['fwd_err_fp32']:.2e} | causality={kernel_audit['causality_err']}", flush=True)
 
     amp_dt = preferred_mm_dtype(device)
     use_amp = device.type == "cuda" and amp_dt != torch.float32
-    if device.type == "cuda":
+    if override_batch > 0:
+        B = override_batch
+    elif device.type == "cuda":
         if seq_len >= 8192 or preset in ("350m", "700m", "1.3b"):
             B = 1
         elif seq_len >= 4096 or preset == "150m":
@@ -361,12 +370,16 @@ def run_phase0_gate_benchmark(preset: str, seq_len: int, device: torch.device, g
     else:
         B = 2
     iters = 8 if device.type == "cuda" else 2
-    warmup = 3 if device.type == "cuda" else 1
-    results = {"preset": preset, "seq_len": seq_len, "batch": B, "grad_ckpt": grad_ckpt, "kernel_audit": kernel_audit, "models": {}}
+    warmup = 4 if (device.type == "cuda" and use_compile) else (3 if device.type == "cuda" else 1)
+    results = {"preset": preset, "seq_len": seq_len, "batch": B, "grad_ckpt": grad_ckpt, "compile": use_compile, "kernel_audit": kernel_audit, "models": {}}
 
     for arch in ["cytocortex", "transformer", "deltanet"]:
+        if use_compile and hasattr(torch, "_dynamo"):
+            torch._dynamo.reset()
         cfg = make_scaling_config(preset, arch, max_seq_len=max(seq_len, 2048), grad_ckpt=grad_ckpt)
         model = CytoCortexScalingLM(cfg).to(device)
+        if use_compile and device.type == "cuda":
+            model.compile_fast_submodules()
         opt = DecoupledMuonAdamW(model, base_lr=5e-4, use_muon=True)
         xb = torch.randint(0, cfg.vocab_size, (B, seq_len), device=device)
         yb = torch.randint(0, cfg.vocab_size, (B, seq_len), device=device)
@@ -440,6 +453,7 @@ def main():
     ap.add_argument("--cal-weight", type=float, default=0.05)
     ap.add_argument("--no-muon", action="store_true")
     ap.add_argument("--grad-ckpt", action="store_true")
+    ap.add_argument("--compile", action="store_true", help="Compile pure-PyTorch FFN/Pointer/Calibron submodules via torch.compile")
     ap.add_argument("--eval-every", type=int, default=100)
     ap.add_argument("--val-batches", type=int, default=8)
     ap.add_argument("--save-every-min", type=float, default=20.0)
@@ -461,7 +475,14 @@ def main():
         torch.backends.cudnn.allow_tf32 = True
 
     if args.bench_phase0:
-        out = run_phase0_gate_benchmark(args.preset, args.seq_len, device, grad_ckpt=args.grad_ckpt)
+        out = run_phase0_gate_benchmark(
+            args.preset,
+            args.seq_len,
+            device,
+            grad_ckpt=args.grad_ckpt,
+            use_compile=args.compile,
+            override_batch=args.micro_batch,
+        )
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "phase0_bench.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
@@ -488,6 +509,8 @@ def main():
 
     cfg = make_scaling_config(args.preset, args.arch, vocab_size=train_stream.vocab_size, max_seq_len=max(args.seq_len, 2048), grad_ckpt=args.grad_ckpt)
     model = CytoCortexScalingLM(cfg).to(device)
+    if args.compile and device.type == "cuda":
+        model.compile_fast_submodules()
     opt = DecoupledMuonAdamW(model, base_lr=args.lr, use_muon=(not args.no_muon))
 
     amp_dtype = preferred_mm_dtype(device)

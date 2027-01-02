@@ -102,93 +102,270 @@ def streaming_metaplastic_occ_reference(
 
 
 # ============================================================================
-# 2. Fused Triton SRAM Unit-Lower-Triangular WY Solver (Forward & Adjoint Bwd)
+# 2. v1.3 Block-Recursive Exact Triangular Inversion (16->32->64 Schur Lift)
+#    + FLA 2-Pass Parallel State Propagation (Zero NV Partial Reductions!)
 # ============================================================================
+_TRIL_MASK_CACHE = {}
+_WY_PREP_FN = None
+
+
+def _wy_prep_chunk_mats(
+    qc: torch.Tensor,
+    kc: torch.Tensor,
+    vc: torch.Tensor,
+    lc: torch.Tensor,
+    bc: torch.Tensor,
+    tril_incl: torch.Tensor,
+    tril_incl_f: torch.Tensor,
+    tril_strict_f: torch.Tensor,
+    use_bf16: bool,
+):
+    log_l = torch.log(lc.clamp(min=1e-4))
+    L_cum = torch.cumsum(log_l, dim=-1)
+    lam0 = torch.exp(L_cum.clamp(min=-40.0, max=1.0))
+    diff = L_cum.unsqueeze(-1) - L_cum.unsqueeze(-2)
+    safe_diff = torch.where(tril_incl, diff.clamp(min=-40.0, max=1.0), torch.zeros_like(diff))
+    Lambda = torch.exp(safe_diff) * tril_incl_f
+    if use_bf16:
+        k_mm = kc.to(torch.bfloat16)
+        q_mm = qc.to(torch.bfloat16)
+        kk = torch.matmul(k_mm, k_mm.transpose(-1, -2)).float()
+        qk = torch.matmul(q_mm, k_mm.transpose(-1, -2)).float()
+    else:
+        kk = torch.matmul(kc, kc.transpose(-1, -2))
+        qk = torch.matmul(qc, kc.transpose(-1, -2))
+    M = (bc.unsqueeze(-1) * Lambda * kk) * tril_strict_f
+    rhs_cat = torch.cat([(bc * lam0).unsqueeze(-1) * kc, bc.unsqueeze(-1) * vc], dim=-1)
+    A_qk = (Lambda * qk) * tril_incl_f
+    lam_end_all = Lambda[:, :, :, -1, :]
+    lam0_end_all = lam0[:, :, :, -1]
+    return lam0, M, rhs_cat, A_qk, lam_end_all, lam0_end_all
+
+
+def enable_compiled_wy_prep(enabled: bool = True, mode: str = "default") -> None:
+    global _WY_PREP_FN
+    if enabled and hasattr(torch, "compile"):
+        _WY_PREP_FN = torch.compile(_wy_prep_chunk_mats, mode=mode)
+    else:
+        _WY_PREP_FN = None
+
+
+def _get_tril_masks(device: torch.device, C: int):
+    key = (str(device), C)
+    hit = _TRIL_MASK_CACHE.get(key)
+    if hit is not None:
+        return hit
+    tril_incl = torch.tril(torch.ones(C, C, device=device, dtype=torch.bool))
+    tril_strict = torch.tril(torch.ones(C, C, device=device, dtype=torch.bool), diagonal=-1)
+    tril_incl_f = tril_incl.float()
+    tril_strict_f = tril_strict.float()
+    val = (tril_incl, tril_strict, tril_incl_f, tril_strict_f)
+    if len(_TRIL_MASK_CACHE) < 32:
+        _TRIL_MASK_CACHE[key] = val
+    return val
+
+
 if HAS_TRITON:
 
     @triton.jit
-    def _tril_unit_solve_fwd_kernel(
-        M_ptr, R_ptr, X_ptr,
-        stride_mb, stride_mi, stride_mj,
-        stride_rb, stride_ri, stride_rd,
-        D: tl.constexpr,
+    def _wy_decay_MA_fwd_kernel(
+        LC_ptr, BC_ptr, KK_ptr, QK_ptr,
+        LAM0_ptr, LAMEND_ptr, LAM0END_ptr, M_ptr, AQK_ptr,
+        stride_c_b, stride_c_i,
+        stride_m_b, stride_m_i, stride_m_j,
         C: tl.constexpr,
-        BLOCK_D: tl.constexpr,
     ):
         """
-        Solves (I_C + M_b) X_b = R_b where M_b is strictly lower-triangular (C x C),
-        in-place per (batch_chunk, D_tile) completely inside SRAM/registers.
+        Fused SRAM intra-chunk WY prep: computes L_cum, lam0, lam_end, lam0_end, M, A_qk in ONE pass!
+        NEVER writes diff, safe_diff, or Lambda (64x64) to HBM!
         """
-        pid_b = tl.program_id(0)
-        pid_d = tl.program_id(1)
-        offs_d = pid_d * BLOCK_D + tl.arange(0, BLOCK_D)
-        mask_d = offs_d < D
+        pid = tl.program_id(0)
+        offs = tl.arange(0, C)
+        lc = tl.load(LC_ptr + pid * stride_c_b + offs * stride_c_i).to(tl.float32)
+        bc = tl.load(BC_ptr + pid * stride_c_b + offs * stride_c_i).to(tl.float32)
 
-        m_base = M_ptr + pid_b * stride_mb
-        r_base = R_ptr + pid_b * stride_rb
-        x_base = X_ptr + pid_b * stride_rb
+        log_l = tl.log(tl.maximum(lc, 1e-4))
+        L_cum = tl.cumsum(log_l, axis=0)
+        lam0 = tl.exp(tl.minimum(tl.maximum(L_cum, -40.0), 1.0))
+        tl.store(LAM0_ptr + pid * stride_c_b + offs * stride_c_i, lam0)
 
-        # Row 0: X[0] = R[0]
-        r0 = tl.load(r_base + offs_d * stride_rd, mask=mask_d, other=0.0).to(tl.float32)
-        tl.store(x_base + offs_d * stride_rd, r0, mask=mask_d)
+        # lam0_end = lam0[C-1] and lam_end[j] = exp(clamp(L_cum[C-1] - L_cum[j], -40, 1))
+        L_last = tl.sum(tl.where(offs == (C - 1), L_cum, 0.0), axis=0)
+        lam0_end = tl.exp(tl.minimum(tl.maximum(L_last, -40.0), 1.0))
+        tl.store(LAM0END_ptr + pid, lam0_end)
+        lam_end = tl.exp(tl.minimum(tl.maximum(L_last - L_cum, -40.0), 1.0))
+        tl.store(LAMEND_ptr + pid * stride_c_b + offs * stride_c_i, lam_end)
 
-        # Forward substitution rows 1..C-1
-        for i in range(1, C):
-            acc = tl.load(r_base + i * stride_ri + offs_d * stride_rd, mask=mask_d, other=0.0).to(tl.float32)
-            for j in range(0, i):
-                m_ij = tl.load(m_base + i * stride_mi + j * stride_mj).to(tl.float32)
-                x_j = tl.load(x_base + j * stride_ri + offs_d * stride_rd, mask=mask_d, other=0.0).to(tl.float32)
-                acc -= m_ij * x_j
-            tl.store(x_base + i * stride_ri + offs_d * stride_rd, acc, mask=mask_d)
+        # Full CxC Lambda in registers -> immediately multiply by kk & qk!
+        diff = L_cum[:, None] - L_cum[None, :]
+        tril_incl = offs[:, None] >= offs[None, :]
+        tril_strict = offs[:, None] > offs[None, :]
+        lam_mat = tl.where(tril_incl, tl.exp(tl.minimum(tl.maximum(diff, -40.0), 1.0)), 0.0)
+
+        mat_off = pid * stride_m_b + offs[:, None] * stride_m_i + offs[None, :] * stride_m_j
+        kk = tl.load(KK_ptr + mat_off).to(tl.float32)
+        qk = tl.load(QK_ptr + mat_off).to(tl.float32)
+
+        M = tl.where(tril_strict, bc[:, None] * lam_mat * kk, 0.0)
+        Aqk = lam_mat * qk
+        tl.store(M_ptr + mat_off, M)
+        tl.store(AQK_ptr + mat_off, Aqk.to(AQK_ptr.dtype.element_ty))
 
     @triton.jit
-    def _tril_unit_solve_bwd_kernel(
-        M_ptr, DX_ptr, DR_ptr,
-        stride_mb, stride_mi, stride_mj,
-        stride_rb, stride_ri, stride_rd,
-        D: tl.constexpr,
+    def _wy_decay_MA_bwd_kernel(
+        LC_ptr, BC_ptr, KK_ptr, QK_ptr,
+        DLAM0_ptr, DLAMEND_ptr, DLAM0END_ptr, DM_ptr, DAQK_ptr,
+        DLC_ptr, DBC_ptr, DKK_ptr, DQK_ptr,
+        stride_c_b, stride_c_i,
+        stride_m_b, stride_m_i, stride_m_j,
         C: tl.constexpr,
-        BLOCK_D: tl.constexpr,
     ):
         """
-        Exact adjoint backward: solves (I_C + M_b^T) dR_b = dX_b via upper-triangular
-        back-substitution completely in SRAM/registers.
+        Exact fused analytical backward of _wy_decay_MA_fwd_kernel: recomputes Lambda in registers
+        (zero 64x64 HBM saves!) and emits dLC, dBC, dKK, dQK in ONE single kernel!
         """
-        pid_b = tl.program_id(0)
-        pid_d = tl.program_id(1)
-        offs_d = pid_d * BLOCK_D + tl.arange(0, BLOCK_D)
-        mask_d = offs_d < D
+        pid = tl.program_id(0)
+        offs = tl.arange(0, C)
+        c_off = pid * stride_c_b + offs * stride_c_i
+        lc = tl.load(LC_ptr + c_off).to(tl.float32)
+        bc = tl.load(BC_ptr + c_off).to(tl.float32)
+        dlam0 = tl.load(DLAM0_ptr + c_off).to(tl.float32)
+        dlam_end = tl.load(DLAMEND_ptr + c_off).to(tl.float32)
+        dlam0_end = tl.load(DLAM0END_ptr + pid).to(tl.float32)
 
-        m_base = M_ptr + pid_b * stride_mb
-        dx_base = DX_ptr + pid_b * stride_rb
-        dr_base = DR_ptr + pid_b * stride_rb
+        log_l = tl.log(tl.maximum(lc, 1e-4))
+        L_cum = tl.cumsum(log_l, axis=0)
+        lam0 = tl.exp(tl.minimum(tl.maximum(L_cum, -40.0), 1.0))
 
-        # Last row C-1: dR[C-1] = dX[C-1]
-        last = C - 1
-        d_last = tl.load(dx_base + last * stride_ri + offs_d * stride_rd, mask=mask_d, other=0.0).to(tl.float32)
-        tl.store(dr_base + last * stride_ri + offs_d * stride_rd, d_last, mask=mask_d)
+        diff = L_cum[:, None] - L_cum[None, :]
+        tril_incl = offs[:, None] >= offs[None, :]
+        tril_strict = offs[:, None] > offs[None, :]
+        in_rng = (diff >= -40.0) & (diff <= 1.0)
+        lam_mat = tl.where(tril_incl, tl.exp(tl.minimum(tl.maximum(diff, -40.0), 1.0)), 0.0)
 
-        # Backward substitution rows C-2..0
-        for rev in range(1, C):
-            i = C - 1 - rev
-            acc = tl.load(dx_base + i * stride_ri + offs_d * stride_rd, mask=mask_d, other=0.0).to(tl.float32)
-            for j in range(i + 1, C):
-                m_ji = tl.load(m_base + j * stride_mi + i * stride_mj).to(tl.float32)
-                dr_j = tl.load(dr_base + j * stride_ri + offs_d * stride_rd, mask=mask_d, other=0.0).to(tl.float32)
-                acc -= m_ji * dr_j
-            tl.store(dr_base + i * stride_ri + offs_d * stride_rd, acc, mask=mask_d)
+        mat_off = pid * stride_m_b + offs[:, None] * stride_m_i + offs[None, :] * stride_m_j
+        kk = tl.load(KK_ptr + mat_off).to(tl.float32)
+        qk = tl.load(QK_ptr + mat_off).to(tl.float32)
+        dM = tl.load(DM_ptr + mat_off).to(tl.float32)
+        dAqk = tl.load(DAQK_ptr + mat_off).to(tl.float32)
 
-    # ========================================================================
-    # 3. Fused SRAM Inter-Chunk State + Readout Kernel (BLOCK_V Tiled, ZERO Python loop!)
-    # ========================================================================
+        # dKK, dQK, dBC
+        dM_s = tl.where(tril_strict, dM, 0.0)
+        dkk = dM_s * (bc[:, None] * lam_mat)
+        dqk = dAqk * lam_mat
+        tl.store(DKK_ptr + mat_off, dkk.to(DKK_ptr.dtype.element_ty))
+        tl.store(DQK_ptr + mat_off, dqk.to(DQK_ptr.dtype.element_ty))
+        dbc = tl.sum(dM_s * lam_mat * kk, axis=1)
+        tl.store(DBC_ptr + c_off, dbc)
+
+        # dLambda -> dL_cum
+        dLam = tl.where(tril_incl, dAqk * qk, 0.0) + dM_s * (bc[:, None] * kk)
+        dLam = dLam + tl.where(offs[:, None] == (C - 1), dlam_end[None, :], 0.0)
+        g = tl.where(tril_incl & in_rng, dLam * lam_mat, 0.0)
+        dL_cum = tl.sum(g, axis=1) - tl.sum(g, axis=0)
+        dlam0_tot = dlam0 + tl.where(offs == (C - 1), dlam0_end, 0.0)
+        dL_cum = dL_cum + tl.where((L_cum >= -40.0) & (L_cum <= 1.0), dlam0_tot * lam0, 0.0)
+
+        # Reverse cumsum: dlog_l[k] = sum_{m >= k} dL_cum[m]
+        dlog_l = tl.sum(dL_cum, axis=0) - tl.cumsum(dL_cum, axis=0) + dL_cum
+        dlc = tl.where(lc >= 1e-4, dlog_l / tl.maximum(lc, 1e-4), 0.0)
+        tl.store(DLC_ptr + c_off, dlc)
+
     @triton.jit
-    def _wy_state_readout_fwd_kernel(
-        Q_ptr, K_ptr, W_ptr, U0_ptr, Aqk_ptr,
-        Lam0_ptr, LamEnd_ptr, Lam0End_ptr,
-        Out_ptr, U_ptr, Sckpt_ptr,
+    def _inv16_tile(M16):
+        """Helper: exact 15-step in-register inverse of (I_16 + M16) for strictly lower-triangular M16."""
+        offs = tl.arange(0, 16)
+        Inv = tl.where(offs[:, None] == offs[None, :], 1.0, 0.0).to(tl.float32)
+        for i in range(1, 16):
+            m_i = tl.sum(tl.where(offs[:, None] == i, M16, 0.0), axis=0)
+            row_i = -tl.sum(m_i[:, None] * Inv, axis=0)
+            row_i = tl.where(offs == i, 1.0, row_i)
+            Inv = tl.where(offs[:, None] == i, row_i[None, :], Inv)
+        return Inv
+
+    @triton.jit
+    def _unit_tril_inv64_fused_kernel(
+        M_ptr, Inv_ptr,
+        stride_b, stride_i, stride_j,
+    ):
+        """
+        Single-kernel exact 64x64 unit-lower-triangular inversion (16->32->64 Schur lift)
+        ZERO intermediate torch.zeros / torch.stack / HBM round-trips!
+        """
+        pid = tl.program_id(0)
+        o16 = tl.arange(0, 16)
+        o32 = tl.arange(0, 32)
+        bm = M_ptr + pid * stride_b
+        bi = Inv_ptr + pid * stride_b
+
+        # 1. Invert 4 diagonal 16x16 blocks in registers
+        A0 = _inv16_tile(tl.load(bm + o16[:, None] * stride_i + o16[None, :] * stride_j).to(tl.float32))
+        A1 = _inv16_tile(tl.load(bm + (16 + o16)[:, None] * stride_i + (16 + o16)[None, :] * stride_j).to(tl.float32))
+        A2 = _inv16_tile(tl.load(bm + (32 + o16)[:, None] * stride_i + (32 + o16)[None, :] * stride_j).to(tl.float32))
+        A3 = _inv16_tile(tl.load(bm + (48 + o16)[:, None] * stride_i + (48 + o16)[None, :] * stride_j).to(tl.float32))
+
+        # 2. Lift 16->32 for both diagonal 32x32 blocks
+        M10 = tl.load(bm + (16 + o16)[:, None] * stride_i + o16[None, :] * stride_j).to(tl.float32)
+        M32 = tl.load(bm + (48 + o16)[:, None] * stride_i + (32 + o16)[None, :] * stride_j).to(tl.float32)
+        B10 = -tl.dot(tl.dot(A1, M10, input_precision="ieee"), A0, input_precision="ieee")
+        B32 = -tl.dot(tl.dot(A3, M32, input_precision="ieee"), A2, input_precision="ieee")
+        Z16 = tl.zeros((16, 16), dtype=tl.float32)
+
+        # Store B0 (0:32, 0:32), B1 (32:64, 32:64) and upper-right zeros directly to Inv_ptr
+        tl.store(bi + o16[:, None] * stride_i + o16[None, :] * stride_j, A0.to(Inv_ptr.dtype.element_ty))
+        tl.store(bi + o16[:, None] * stride_i + (16 + o16)[None, :] * stride_j, Z16.to(Inv_ptr.dtype.element_ty))
+        tl.store(bi + (16 + o16)[:, None] * stride_i + o16[None, :] * stride_j, B10.to(Inv_ptr.dtype.element_ty))
+        tl.store(bi + (16 + o16)[:, None] * stride_i + (16 + o16)[None, :] * stride_j, A1.to(Inv_ptr.dtype.element_ty))
+
+        tl.store(bi + (32 + o16)[:, None] * stride_i + (32 + o16)[None, :] * stride_j, A2.to(Inv_ptr.dtype.element_ty))
+        tl.store(bi + (32 + o16)[:, None] * stride_i + (48 + o16)[None, :] * stride_j, Z16.to(Inv_ptr.dtype.element_ty))
+        tl.store(bi + (48 + o16)[:, None] * stride_i + (32 + o16)[None, :] * stride_j, B32.to(Inv_ptr.dtype.element_ty))
+        tl.store(bi + (48 + o16)[:, None] * stride_i + (48 + o16)[None, :] * stride_j, A3.to(Inv_ptr.dtype.element_ty))
+
+        # Zero upper-right 32x32 block
+        Z32 = tl.zeros((32, 32), dtype=tl.float32)
+        tl.store(bi + o32[:, None] * stride_i + (32 + o32)[None, :] * stride_j, Z32.to(Inv_ptr.dtype.element_ty))
+
+        # 3. Lift 32->64 bottom-left block: Inv_bl = -B1 @ M[32:64, 0:32] @ B0 (L1-resident reads!)
+        B0 = tl.load(bi + o32[:, None] * stride_i + o32[None, :] * stride_j).to(tl.float32)
+        B1 = tl.load(bi + (32 + o32)[:, None] * stride_i + (32 + o32)[None, :] * stride_j).to(tl.float32)
+        M_bl = tl.load(bm + (32 + o32)[:, None] * stride_i + o32[None, :] * stride_j).to(tl.float32)
+        Inv_bl = -tl.dot(tl.dot(B1, M_bl, input_precision="ieee"), B0, input_precision="ieee")
+        tl.store(bi + (32 + o32)[:, None] * stride_i + o32[None, :] * stride_j, Inv_bl.to(Inv_ptr.dtype.element_ty))
+
+    @triton.jit
+    def _unit_tril_inv16_kernel(
+        M_ptr, Inv_ptr,
+        stride_b, stride_i, stride_j,
+    ):
+        """
+        Inverts (I_16 + M_b) for strictly lower-triangular 16x16 M_b COMPLETELY IN REGISTERS
+        (zero HBM reads/writes inside the 15-step vectorized loop; 100% stable for any beta in [0, 2]).
+        """
+        pid = tl.program_id(0)
+        offs = tl.arange(0, 16)
+        base_m = M_ptr + pid * stride_b
+        base_inv = Inv_ptr + pid * stride_b
+
+        M16 = tl.load(base_m + offs[:, None] * stride_i + offs[None, :] * stride_j).to(tl.float32)
+        Inv = tl.where(offs[:, None] == offs[None, :], 1.0, 0.0).to(tl.float32)
+
+        for i in range(1, 16):
+            # Row i of strictly lower-triangular M16 (entries j >= i are 0)
+            m_i = tl.sum(tl.where(offs[:, None] == i, M16, 0.0), axis=0)
+            row_i = -tl.sum(m_i[:, None] * Inv, axis=0)
+            row_i = tl.where(offs == i, 1.0, row_i)
+            Inv = tl.where(offs[:, None] == i, row_i[None, :], Inv)
+
+        tl.store(base_inv + offs[:, None] * stride_i + offs[None, :] * stride_j, Inv)
+
+    @triton.jit
+    def _wy_state_only_fwd_kernel(
+        K_ptr, W_ptr, U0_ptr,
+        LamEnd_ptr, Lam0End_ptr,
+        U_ptr, Sckpt_ptr,
         NC,
         stride_bh_ctd, stride_nc_ctd, stride_c_ctd, stride_d_ctd,
-        stride_bh_cc, stride_nc_cc, stride_ci_cc, stride_cj_cc,
         stride_bh_c, stride_nc_c, stride_c_c,
         stride_bh_e, stride_nc_e,
         stride_bh_s, stride_nc_s, stride_sv_s, stride_sk_s,
@@ -198,8 +375,9 @@ if HAS_TRITON:
         USE_BF16: tl.constexpr,
     ):
         """
-        Value-tiled fused Triton program per (b*h, v_tile) holding S_tile (BLOCK_V x DH)
-        in FP32 registers across ALL NC chunks (~36 KB SRAM even at DH=128 -> fits Ada/Blackwell 101KB limit!).
+        FLA 2-Pass Forward — Pass 1 (State Propagation ONLY):
+        Runs ONLY 2 tl.dots per chunk (Wc @ S_t and Kc^T @ U_dec). ZERO Q/Aqk loads or O stores!
+        Readout O_c = lam0*(Qc @ S_ckpt^T) + Aqk @ U runs 100% in parallel via cuBLAS across all B*H*NC chunks.
         """
         pid_bh = tl.program_id(0)
         pid_v = tl.program_id(1)
@@ -207,65 +385,43 @@ if HAS_TRITON:
         offs_k = tl.arange(0, DH)
         offs_v = pid_v * BLOCK_V + tl.arange(0, BLOCK_V)
 
-        # S_t_tile has shape (DH, BLOCK_V) = S[v, k]^T -> avoids transposing S inside loop!
-        S_t = tl.zeros((DH, BLOCK_V), dtype=tl.float32)
+        S_t = tl.zeros((DH, BLOCK_V), dtype=tl.float32)  # S[v, k]^T
         dot_dtype = tl.bfloat16 if USE_BF16 else tl.float32
         prec: tl.constexpr = "tf32" if USE_BF16 else "ieee"
 
+        ck_off = offs_c[:, None] * stride_c_ctd + offs_k[None, :] * stride_d_ctd
+        cv_off = offs_c[:, None] * stride_c_ctd + offs_v[None, :] * stride_d_ctd
+        s_off = offs_v[:, None] * stride_sv_s + offs_k[None, :] * stride_sk_s
+
         for c_idx in range(0, NC):
             base_ctd = pid_bh * stride_bh_ctd + c_idx * stride_nc_ctd
-            base_cc = pid_bh * stride_bh_cc + c_idx * stride_nc_cc
             base_c = pid_bh * stride_bh_c + c_idx * stride_nc_c
             base_s = pid_bh * stride_bh_s + c_idx * stride_nc_s
 
-            # Store S_prev checkpoint (BLOCK_V x DH) for exact backward
-            s_ptrs = Sckpt_ptr + base_s + offs_v[:, None] * stride_sv_s + offs_k[None, :] * stride_sk_s
-            tl.store(s_ptrs, tl.trans(S_t).to(Sckpt_ptr.dtype.element_ty))
+            # Store S_prev[v, k] checkpoint
+            tl.store(Sckpt_ptr + base_s + s_off, tl.trans(S_t).to(Sckpt_ptr.dtype.element_ty))
 
-            # Load chunk tiles: Wc, Qc, Kc (C, DH); U0c (C, BLOCK_V)
-            ck_off = offs_c[:, None] * stride_c_ctd + offs_k[None, :] * stride_d_ctd
-            cv_off = offs_c[:, None] * stride_c_ctd + offs_v[None, :] * stride_d_ctd
             Wc = tl.load(W_ptr + base_ctd + ck_off).to(dot_dtype)
             U0c = tl.load(U0_ptr + base_ctd + cv_off).to(tl.float32)
-
-            # U_c = U0_c - W_c @ S_t  -> (C, BLOCK_V)
-            WS = tl.dot(Wc, S_t.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
-            Uc = U0c - WS
+            Uc = U0c - tl.dot(Wc, S_t.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
             tl.store(U_ptr + base_ctd + cv_off, Uc.to(U_ptr.dtype.element_ty))
 
-            # O_c = lam0 * (Q_c @ S_t) + Aqk @ U_c -> (C, BLOCK_V)
-            Qc = tl.load(Q_ptr + base_ctd + ck_off).to(dot_dtype)
-            Aqk = tl.load(Aqk_ptr + base_cc + offs_c[:, None] * stride_ci_cc + offs_c[None, :] * stride_cj_cc).to(dot_dtype)
-            lam0 = tl.load(Lam0_ptr + base_c + offs_c * stride_c_c).to(tl.float32)
-            QS = tl.dot(Qc, S_t.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
-            AU = tl.dot(Aqk, Uc.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
-            Oc = QS * lam0[:, None] + AU
-            tl.store(Out_ptr + base_ctd + cv_off, Oc.to(Out_ptr.dtype.element_ty))
-
-            # S_t = lam0_end * S_t + K_c^T @ (U_c * lam_end) -> (DH, BLOCK_V)
             Kc = tl.load(K_ptr + base_ctd + ck_off).to(dot_dtype)
             lam_end = tl.load(LamEnd_ptr + base_c + offs_c * stride_c_c).to(tl.float32)
             lam0_end = tl.load(Lam0End_ptr + pid_bh * stride_bh_e + c_idx * stride_nc_e).to(tl.float32)
             U_dec = (Uc * lam_end[:, None]).to(dot_dtype)
-            dS_t = tl.dot(tl.trans(Kc), U_dec, out_dtype=tl.float32, input_precision=prec)
-            S_t = lam0_end * S_t + dS_t
+            S_t = lam0_end * S_t + tl.dot(tl.trans(Kc), U_dec, out_dtype=tl.float32, input_precision=prec)
 
     @triton.jit
-    def _wy_state_readout_bwd_kernel(
-        Q_ptr, K_ptr, W_ptr, Aqk_ptr,
-        Lam0_ptr, LamEnd_ptr, Lam0End_ptr,
-        U_ptr, Sckpt_ptr, DOut_ptr,
-        DQ_ptr, DK_ptr, DW_ptr, DU0_ptr, DAqk_ptr,
-        DLam0_ptr, DLamEnd_ptr, DLam0End_ptr,
-        NC,
+    def _wy_state_only_bwd_kernel(
+        K_ptr, W_ptr, U_ptr, Sckpt_ptr,
+        LamEnd_ptr, Lam0End_ptr,
+        DUfromO_ptr, DSfromO_ptr,
+        DU_ptr, DSckpt_ptr, DLE_p_ptr, DL0E_p_ptr,
+        NC, NV,
         stride_bh_ctd, stride_nc_ctd, stride_c_ctd, stride_d_ctd,
-        stride_nv_ctd,
-        stride_bh_cc, stride_nc_cc, stride_ci_cc, stride_cj_cc,
-        stride_nv_cc,
         stride_bh_c, stride_nc_c, stride_c_c,
-        stride_nv_c,
         stride_bh_e, stride_nc_e,
-        stride_nv_e,
         stride_bh_s, stride_nc_s, stride_sv_s, stride_sk_s,
         C: tl.constexpr,
         DH: tl.constexpr,
@@ -273,9 +429,8 @@ if HAS_TRITON:
         USE_BF16: tl.constexpr,
     ):
         """
-        Value-tiled exact reverse-mode backward per (b*h, v_tile) keeping dS_t (DH x BLOCK_V)
-        in FP32 registers (~44 KB SRAM even at DH=128). Writes deterministic per-v-tile partial
-        reductions to NV slices (summed cleanly outside with zero atomic non-determinism!).
+        FLA 2-Pass Backward — Pass 1 (Reverse State Propagation ONLY + in-register dle/dl0e):
+        Runs ONLY 2 tl.dots per chunk AND computes dle/dl0e directly in registers (killing bmm #8 & 67MB HBM read)!
         """
         pid_bh = tl.program_id(0)
         pid_v = tl.program_id(1)
@@ -283,119 +438,191 @@ if HAS_TRITON:
         offs_k = tl.arange(0, DH)
         offs_v = pid_v * BLOCK_V + tl.arange(0, BLOCK_V)
 
-        dS_t = tl.zeros((DH, BLOCK_V), dtype=tl.float32)  # dS[v, k]^T
+        dS_t = tl.zeros((DH, BLOCK_V), dtype=tl.float32)  # dS_next[v, k]^T
         dot_dtype = tl.bfloat16 if USE_BF16 else tl.float32
         prec: tl.constexpr = "tf32" if USE_BF16 else "ieee"
+
+        ck_off = offs_c[:, None] * stride_c_ctd + offs_k[None, :] * stride_d_ctd
+        cv_off = offs_c[:, None] * stride_c_ctd + offs_v[None, :] * stride_d_ctd
+        s_off = offs_v[:, None] * stride_sv_s + offs_k[None, :] * stride_sk_s
 
         for rev in range(0, NC):
             c_idx = NC - 1 - rev
             base_ctd = pid_bh * stride_bh_ctd + c_idx * stride_nc_ctd
-            base_cc = pid_bh * stride_bh_cc + c_idx * stride_nc_cc
             base_c = pid_bh * stride_bh_c + c_idx * stride_nc_c
             base_s = pid_bh * stride_bh_s + c_idx * stride_nc_s
 
-            ck_off = offs_c[:, None] * stride_c_ctd + offs_k[None, :] * stride_d_ctd
-            cv_off = offs_c[:, None] * stride_c_ctd + offs_v[None, :] * stride_d_ctd
-            cc_off = offs_c[:, None] * stride_ci_cc + offs_c[None, :] * stride_cj_cc
-            s_off = offs_v[:, None] * stride_sv_s + offs_k[None, :] * stride_sk_s
+            # Store dS_next[v, k] for parallel cuBLAS dK outside!
+            dS_cur = tl.trans(dS_t)
+            tl.store(DSckpt_ptr + base_s + s_off, dS_cur.to(DSckpt_ptr.dtype.element_ty))
 
-            # S_prev: (BLOCK_V, DH)
+            # Compute partial dl0e = sum(dS_next * S_prev) right here!
             S_prev = tl.load(Sckpt_ptr + base_s + s_off).to(tl.float32)
-            S_prev_t = tl.trans(S_prev)  # (DH, BLOCK_V)
-            Uc = tl.load(U_ptr + base_ctd + cv_off).to(tl.float32)
-            dOc = tl.load(DOut_ptr + base_ctd + cv_off).to(tl.float32)
-            lam0 = tl.load(Lam0_ptr + base_c + offs_c * stride_c_c).to(tl.float32)
-            lam_end = tl.load(LamEnd_ptr + base_c + offs_c * stride_c_c).to(tl.float32)
-            lam0_end = tl.load(Lam0End_ptr + pid_bh * stride_bh_e + c_idx * stride_nc_e).to(tl.float32)
-
-            # 1. From S_t_next = lam0_end * S_prev_t + Kc^T @ (Uc * lam_end)
-            d_lam0_end = tl.sum(dS_t * S_prev_t)
-            tl.store(DLam0End_ptr + pid_v * stride_nv_e + pid_bh * stride_bh_e + c_idx * stride_nc_e, d_lam0_end)
+            dl0e_v = tl.sum(dS_cur * S_prev)
+            tl.store(DL0E_p_ptr + ((pid_bh * NC + c_idx) * NV + pid_v), dl0e_v)
 
             Kc = tl.load(K_ptr + base_ctd + ck_off).to(dot_dtype)
-            dU_dec = tl.dot(Kc, dS_t.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)            # (C, BLOCK_V)
-            dKc = tl.dot((Uc * lam_end[:, None]).to(dot_dtype), tl.trans(dS_t).to(dot_dtype), out_dtype=tl.float32, input_precision=prec)  # (C, DH)
-            tl.store(DK_ptr + pid_v * stride_nv_ctd + base_ctd + ck_off, dKc.to(DK_ptr.dtype.element_ty))
+            Uc = tl.load(U_ptr + base_ctd + cv_off).to(tl.float32)
+            lam_end = tl.load(LamEnd_ptr + base_c + offs_c * stride_c_c).to(tl.float32)
+            lam0_end = tl.load(Lam0End_ptr + pid_bh * stride_bh_e + c_idx * stride_nc_e).to(tl.float32)
+            dU_o = tl.load(DUfromO_ptr + base_ctd + cv_off).to(tl.float32)
 
-            d_lam_end = tl.sum(dU_dec * Uc, axis=1)
-            tl.store(DLamEnd_ptr + pid_v * stride_nv_c + base_c + offs_c * stride_c_c, d_lam_end)
-            dUc_from_S = dU_dec * lam_end[:, None]
+            dU_dec = tl.dot(Kc, dS_t.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
+            dle_v = tl.sum(Uc * dU_dec, axis=1)
+            tl.store(DLE_p_ptr + ((pid_bh * NC + c_idx) * NV + pid_v) * C + offs_c, dle_v)
 
-            # 2. From O_c = lam0 * (Qc @ S_prev_t) + Aqk @ Uc
-            Aqk = tl.load(Aqk_ptr + base_cc + cc_off).to(dot_dtype)
-            dAqk = tl.dot(dOc.to(dot_dtype), tl.trans(Uc).to(dot_dtype), out_dtype=tl.float32, input_precision=prec)  # (C, C)
-            tl.store(DAqk_ptr + pid_v * stride_nv_cc + base_cc + cc_off, dAqk.to(DAqk_ptr.dtype.element_ty))
+            dUc = dU_o + dU_dec * lam_end[:, None]
+            tl.store(DU_ptr + base_ctd + cv_off, dUc.to(DU_ptr.dtype.element_ty))
 
-            dUc = dUc_from_S + tl.dot(tl.trans(Aqk), dOc.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
-            tl.store(DU0_ptr + base_ctd + cv_off, dUc.to(DU0_ptr.dtype.element_ty))
-
-            Qc = tl.load(Q_ptr + base_ctd + ck_off).to(dot_dtype)
-            QS = tl.dot(Qc, S_prev_t.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)            # (C, BLOCK_V)
-            d_lam0 = tl.sum(dOc * QS, axis=1)
-            tl.store(DLam0_ptr + pid_v * stride_nv_c + base_c + offs_c * stride_c_c, d_lam0)
-
-            dO_scaled = (dOc * lam0[:, None]).to(dot_dtype)
-            dQc = tl.dot(dO_scaled, S_prev.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)      # (C, DH)
-            tl.store(DQ_ptr + pid_v * stride_nv_ctd + base_ctd + ck_off, dQc.to(DQ_ptr.dtype.element_ty))
-
-            # 3. From Uc = U0c - Wc @ S_prev_t
             Wc = tl.load(W_ptr + base_ctd + ck_off).to(dot_dtype)
-            dWc = -tl.dot(dUc.to(dot_dtype), S_prev.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
-            tl.store(DW_ptr + pid_v * stride_nv_ctd + base_ctd + ck_off, dWc.to(DW_ptr.dtype.element_ty))
-
-            # 4. Update dS_t = lam0_end * dS_t + Qc^T @ dO_scaled - Wc^T @ dUc -> (DH, BLOCK_V)
-            dS_from_O = tl.dot(tl.trans(Qc), dO_scaled, out_dtype=tl.float32, input_precision=prec)
+            dS_o = tl.load(DSfromO_ptr + base_s + s_off).to(tl.float32)  # (BLOCK_V, DH)
             dS_from_U = tl.dot(tl.trans(Wc), dUc.to(dot_dtype), out_dtype=tl.float32, input_precision=prec)
-            dS_t = lam0_end * dS_t + dS_from_O - dS_from_U
+            dS_t = lam0_end * dS_t + tl.trans(dS_o) - dS_from_U
+
+
+class _TritonWYDecayMAFn(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, lc: torch.Tensor, bc: torch.Tensor, kk: torch.Tensor, qk: torch.Tensor, use_bf16: bool):
+        B, H, NC, C = lc.shape
+        BN = B * H * NC
+        lc_f = lc.float().contiguous().view(BN, C)
+        bc_f = bc.float().contiguous().view(BN, C)
+        kk_c = kk.contiguous().view(BN, C, C)
+        qk_c = qk.contiguous().view(BN, C, C)
+        aqk_dt = torch.bfloat16 if use_bf16 else torch.float32
+
+        lam0 = torch.empty((BN, C), device=lc.device, dtype=torch.float32)
+        lam_end = torch.empty((BN, C), device=lc.device, dtype=torch.float32)
+        lam0_end = torch.empty((BN,), device=lc.device, dtype=torch.float32)
+        M = torch.empty((BN, C, C), device=lc.device, dtype=torch.float32)
+        Aqk = torch.empty((BN, C, C), device=lc.device, dtype=aqk_dt)
+
+        _wy_decay_MA_fwd_kernel[(BN,)](
+            lc_f, bc_f, kk_c, qk_c,
+            lam0, lam_end, lam0_end, M, Aqk,
+            lc_f.stride(0), lc_f.stride(1),
+            M.stride(0), M.stride(1), M.stride(2),
+            C=C, num_warps=4,
+        )
+        ctx.save_for_backward(lc_f, bc_f, kk_c, qk_c)
+        ctx.meta = (B, H, NC, C, kk.dtype, qk.dtype)
+        return (
+            lam0.view(B, H, NC, C),
+            lam_end.view(B, H, NC, C),
+            lam0_end.view(B, H, NC),
+            M.view(B, H, NC, C, C),
+            Aqk.view(B, H, NC, C, C),
+        )
+
+    @staticmethod
+    def backward(ctx, dlam0, dlam_end, dlam0_end, dM, dAqk):
+        lc_f, bc_f, kk_c, qk_c = ctx.saved_tensors
+        B, H, NC, C, kk_dt, qk_dt = ctx.meta
+        BN = B * H * NC
+        dl0 = dlam0.float().contiguous().view(BN, C)
+        dle = dlam_end.float().contiguous().view(BN, C)
+        dl0e = dlam0_end.float().contiguous().view(BN)
+        dMc = dM.float().contiguous().view(BN, C, C)
+        dAc = dAqk.float().contiguous().view(BN, C, C)
+
+        dlc = torch.empty_like(lc_f)
+        dbc = torch.empty_like(bc_f)
+        dkk = torch.empty((BN, C, C), device=lc_f.device, dtype=kk_dt)
+        dqk = torch.empty((BN, C, C), device=lc_f.device, dtype=qk_dt)
+        _wy_decay_MA_bwd_kernel[(BN,)](
+            lc_f, bc_f, kk_c, qk_c,
+            dl0, dle, dl0e, dMc, dAc,
+            dlc, dbc, dkk, dqk,
+            lc_f.stride(0), lc_f.stride(1),
+            dMc.stride(0), dMc.stride(1), dMc.stride(2),
+            C=C, num_warps=4,
+        )
+        return (
+            dlc.view(B, H, NC, C),
+            dbc.view(B, H, NC, C),
+            dkk.view(B, H, NC, C, C),
+            dqk.view(B, H, NC, C, C),
+            None,
+        )
+
+
+def _invert_unit_tril_64(M_flat: torch.Tensor) -> torch.Tensor:
+    """
+    Single-kernel exact 64x64 block-recursive Schur inversion of (I_64 + M_flat) in Triton SRAM.
+    Zero torch.zeros / torch.stack / intermediate HBM allocations!
+    """
+    Inv64 = torch.empty_like(M_flat)
+    _unit_tril_inv64_fused_kernel[(M_flat.shape[0],)](
+        M_flat, Inv64,
+        M_flat.stride(0), M_flat.stride(1), M_flat.stride(2),
+        num_warps=4,
+    )
+    return Inv64
 
 
 class _TritonUnitTrilSolveFn(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, M: torch.Tensor, R: torch.Tensor) -> torch.Tensor:
-        """Solves (I_C + M) X = R where M: (..., C, C) strictly lower-triangular, R: (..., C, D)."""
+    def forward(ctx, M: torch.Tensor, R: torch.Tensor, use_bf16: bool = False) -> torch.Tensor:
+        """
+        Solves (I_C + M) X = R where M: (..., C, C) strictly lower-triangular, R: (..., C, D).
+        For C=64 on CUDA+Triton uses exact block-recursive Schur inversion (16->32->64) + cuBLAS GEMM;
+        backward reuses Inv64 directly with ZERO triangular solve!
+        """
         orig_shape = R.shape
         C, D = orig_shape[-2], orig_shape[-1]
         M_flat = M.float().contiguous().view(-1, C, C)
-        R_flat = R.float().contiguous().view(-1, C, D)
         BN = M_flat.shape[0]
-        X_flat = torch.empty_like(R_flat)
-        BLOCK_D = min(64, triton.next_power_of_2(D))
-        grid = (BN, triton.cdiv(D, BLOCK_D))
-        _tril_unit_solve_fwd_kernel[grid](
-            M_flat, R_flat, X_flat,
-            M_flat.stride(0), M_flat.stride(1), M_flat.stride(2),
-            R_flat.stride(0), R_flat.stride(1), R_flat.stride(2),
-            D=D, C=C, BLOCK_D=BLOCK_D,
-        )
-        ctx.save_for_backward(M_flat, X_flat)
+        if C == 64:
+            Inv_flat = _invert_unit_tril_64(M_flat)
+        else:
+            eye = torch.eye(C, device=M_flat.device, dtype=torch.float32).unsqueeze(0).expand(BN, C, C)
+            Inv_flat = torch.linalg.solve_triangular(eye + M_flat, eye, upper=False, unitriangular=True)
+
+        if use_bf16:
+            Inv_io = Inv_flat.to(torch.bfloat16)
+            R_io = R.to(torch.bfloat16).contiguous().view(BN, C, D)
+            X_flat = torch.bmm(Inv_io, R_io)
+            ctx.save_for_backward(Inv_io, X_flat)
+            out = X_flat
+        else:
+            R_f = R.float().contiguous().view(BN, C, D)
+            X_flat = torch.bmm(Inv_flat, R_f)
+            ctx.save_for_backward(Inv_flat, X_flat)
+            out = X_flat
+
         ctx.orig_shape = orig_shape
         ctx.M_shape = M.shape
-        return X_flat.view(orig_shape)
+        ctx.R_dtype = R.dtype
+        ctx.use_bf16 = use_bf16
+        return out.view(orig_shape)
 
     @staticmethod
     def backward(ctx, dX: torch.Tensor):
-        M_flat, X_flat = ctx.saved_tensors
+        Inv_s, X_s = ctx.saved_tensors
         C, D = ctx.orig_shape[-2], ctx.orig_shape[-1]
-        BN = M_flat.shape[0]
-        dX_flat = dX.float().contiguous().view(BN, C, D)
-        dR_flat = torch.empty_like(dX_flat)
-        BLOCK_D = min(64, triton.next_power_of_2(D))
-        grid = (BN, triton.cdiv(D, BLOCK_D))
-        _tril_unit_solve_bwd_kernel[grid](
-            M_flat, dX_flat, dR_flat,
-            M_flat.stride(0), M_flat.stride(1), M_flat.stride(2),
-            dX_flat.stride(0), dX_flat.stride(1), dX_flat.stride(2),
-            D=D, C=C, BLOCK_D=BLOCK_D,
-        )
-        # dM = -(dR @ X^T) masked to strictly lower triangular
-        tril_strict = torch.tril(torch.ones(C, C, device=M_flat.device, dtype=torch.float32), diagonal=-1)
-        dM_flat = -torch.bmm(dR_flat, X_flat.transpose(-1, -2)) * tril_strict.unsqueeze(0)
-        return dM_flat.view(ctx.M_shape), dR_flat.view(ctx.orig_shape)
+        BN = Inv_s.shape[0]
+        _, _, _, tril_strict_f = _get_tril_masks(Inv_s.device, C)
+        if ctx.use_bf16:
+            dX_io = dX.to(torch.bfloat16).contiguous().view(BN, C, D)
+            dR_io = torch.bmm(Inv_s.transpose(-1, -2), dX_io)
+            dM_flat = -torch.bmm(dR_io, X_s.transpose(-1, -2)).float() * tril_strict_f.unsqueeze(0)
+            dR_out = dR_io.to(ctx.R_dtype)
+        else:
+            dX_f = dX.float().contiguous().view(BN, C, D)
+            dR_out = torch.bmm(Inv_s.transpose(-1, -2), dX_f).to(ctx.R_dtype)
+            dM_flat = -torch.bmm(dR_out.float(), X_s.transpose(-1, -2)) * tril_strict_f.unsqueeze(0)
+        return dM_flat.view(ctx.M_shape), dR_out.view(ctx.orig_shape), None
 
 
 class _TritonWYStateReadoutFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, qc, kc, W_all, U0_all, A_qk, lam0, lam_end, lam0_end, use_bf16: bool):
+        """
+        FLA 2-Pass Parallel Forward + Backward:
+          - Pass 1 (Triton): State-only propagation (2 tl.dots/chunk -> S_ckpt & U).
+          - Pass 2 (cuBLAS): 100% parallel readout O = lam0*(Q@S_ckpt^T) + Aqk@U across ALL B*H*NC chunks!
+          - Backward: 5/7 GEMMs run 100% in parallel via cuBLAS with ZERO NV partial reductions!
+        """
         B, H, NC, C, DH = qc.shape
         BH = B * H
         io_dt = torch.bfloat16 if use_bf16 else torch.float32
@@ -408,72 +635,94 @@ class _TritonWYStateReadoutFn(torch.autograd.Function):
         le_f = lam_end.float().contiguous().view(BH, NC, C)
         l0e_f = lam0_end.float().contiguous().view(BH, NC)
 
-        out_f = torch.empty((BH, NC, C, DH), device=qc.device, dtype=torch.float32)
         U_f = torch.empty((BH, NC, C, DH), device=qc.device, dtype=io_dt)
         S_ckpt = torch.empty((BH, NC, DH, DH), device=qc.device, dtype=io_dt)
 
-        BLOCK_V = 32 if DH >= 32 else DH
+        # Occupancy-aware V-tiling: use BLOCK_V=16 when BH is small (e.g., B=1 @ 8K) to saturate all SMs!
+        if DH >= 32 and BH * (DH // 32) < 64:
+            BLOCK_V = 16
+        elif DH >= 32:
+            BLOCK_V = 32
+        else:
+            BLOCK_V = DH
         NV = DH // BLOCK_V
-        grid = (BH, NV)
-        _wy_state_readout_fwd_kernel[grid](
-            qc_f, kc_f, W_f, U0_f, Aqk_f, l0_f, le_f, l0e_f,
-            out_f, U_f, S_ckpt,
+        _wy_state_only_fwd_kernel[(BH, NV)](
+            kc_f, W_f, U0_f, le_f, l0e_f,
+            U_f, S_ckpt,
             NC,
-            qc_f.stride(0), qc_f.stride(1), qc_f.stride(2), qc_f.stride(3),
-            Aqk_f.stride(0), Aqk_f.stride(1), Aqk_f.stride(2), Aqk_f.stride(3),
-            l0_f.stride(0), l0_f.stride(1), l0_f.stride(2),
+            kc_f.stride(0), kc_f.stride(1), kc_f.stride(2), kc_f.stride(3),
+            le_f.stride(0), le_f.stride(1), le_f.stride(2),
             l0e_f.stride(0), l0e_f.stride(1),
             S_ckpt.stride(0), S_ckpt.stride(1), S_ckpt.stride(2), S_ckpt.stride(3),
             C=C, DH=DH, BLOCK_V=BLOCK_V, USE_BF16=use_bf16,
             num_warps=4, num_stages=1,
         )
-        ctx.save_for_backward(qc_f, kc_f, W_f, Aqk_f, l0_f, le_f, l0e_f, U_f, S_ckpt)
-        ctx.shape_info = (B, H, NC, C, DH, BLOCK_V, use_bf16)
+
+        # Pass 2: 100% Parallel cuBLAS Tensor-Core readout across ALL BH*NC chunks!
+        BN = BH * NC
+        q_b = qc_f.view(BN, C, DH)
+        S_b = S_ckpt.view(BN, DH, DH)
+        QS_io = torch.bmm(q_b, S_b.transpose(-1, -2))
+        AU_io = torch.bmm(Aqk_f.view(BN, C, C), U_f.view(BN, C, DH))
+        out_f = (QS_io.float() * l0_f.view(BN, C, 1) + AU_io.float()).to(qc.dtype)
+
+        ctx.save_for_backward(qc_f, kc_f, W_f, Aqk_f, l0_f, le_f, l0e_f, U_f, S_ckpt, QS_io)
+        ctx.shape_info = (B, H, NC, C, DH, BLOCK_V, use_bf16, qc.dtype, W_all.dtype, A_qk.dtype)
         return out_f.view(B, H, NC, C, DH)
 
     @staticmethod
     def backward(ctx, dOut: torch.Tensor):
-        qc_f, kc_f, W_f, Aqk_f, l0_f, le_f, l0e_f, U_f, S_ckpt = ctx.saved_tensors
-        B, H, NC, C, DH, BLOCK_V, use_bf16 = ctx.shape_info
+        qc_f, kc_f, W_f, Aqk_f, l0_f, le_f, l0e_f, U_f, S_ckpt, QS_io = ctx.saved_tensors
+        B, H, NC, C, DH, BLOCK_V, use_bf16, q_dt, w_dt, aqk_dt = ctx.shape_info
         BH = B * H
+        BN = BH * NC
         NV = DH // BLOCK_V
         io_dt = torch.bfloat16 if use_bf16 else torch.float32
-        dO_f = dOut.to(io_dt).contiguous().view(BH, NC, C, DH)
 
-        dQ_p = torch.empty((NV, BH, NC, C, DH), device=qc_f.device, dtype=io_dt)
-        dK_p = torch.empty((NV, BH, NC, C, DH), device=qc_f.device, dtype=io_dt)
-        dW_p = torch.empty((NV, BH, NC, C, DH), device=qc_f.device, dtype=io_dt)
-        dU0 = torch.empty((BH, NC, C, DH), device=qc_f.device, dtype=torch.float32)
-        dAqk_p = torch.empty((NV, BH, NC, C, C), device=qc_f.device, dtype=io_dt)
-        dl0_p = torch.empty((NV, BH, NC, C), device=qc_f.device, dtype=torch.float32)
-        dle_p = torch.empty((NV, BH, NC, C), device=qc_f.device, dtype=torch.float32)
-        dl0e_p = torch.empty((NV, BH, NC), device=qc_f.device, dtype=torch.float32)
+        dO_32 = dOut.float().contiguous().view(BN, C, DH)
+        dO_io = dO_32.to(io_dt)
+        dO_sc_io = (dO_32 * l0_f.view(BN, C, 1)).to(io_dt)
 
-        grid = (BH, NV)
-        _wy_state_readout_bwd_kernel[grid](
-            qc_f, kc_f, W_f, Aqk_f, l0_f, le_f, l0e_f, U_f, S_ckpt, dO_f,
-            dQ_p, dK_p, dW_p, dU0, dAqk_p, dl0_p, dle_p, dl0e_p,
-            NC,
-            qc_f.stride(0), qc_f.stride(1), qc_f.stride(2), qc_f.stride(3),
-            dQ_p.stride(0),
-            Aqk_f.stride(0), Aqk_f.stride(1), Aqk_f.stride(2), Aqk_f.stride(3),
-            dAqk_p.stride(0),
-            l0_f.stride(0), l0_f.stride(1), l0_f.stride(2),
-            dl0_p.stride(0),
+        q_b = qc_f.view(BN, C, DH)
+        U_b = U_f.view(BN, C, DH)
+        S_b = S_ckpt.view(BN, DH, DH)
+        Aqk_b = Aqk_f.view(BN, C, C)
+
+        # Pass 2 Backward: 100% Parallel cuBLAS Tensor Cores (reuses saved QS_io -> kills 1 full bmm!)
+        dl0_out = (dO_32 * QS_io.float()).sum(dim=-1).view(B, H, NC, C)
+        dQ_out = torch.bmm(dO_sc_io, S_b).to(q_dt).view(B, H, NC, C, DH)
+        dAqk_out = torch.bmm(dO_io, U_b.transpose(-1, -2)).to(aqk_dt).view(B, H, NC, C, C)
+        dU_from_O = torch.bmm(Aqk_b.transpose(-1, -2), dO_io).view(BH, NC, C, DH)
+        dS_from_O = torch.bmm(dO_sc_io.transpose(-1, -2), q_b).view(BH, NC, DH, DH)
+
+        # Pass 1 Backward (Triton): State-only reverse propagation + in-register dle/dl0e!
+        dU_f = torch.empty((BH, NC, C, DH), device=qc_f.device, dtype=io_dt)
+        dS_ckpt = torch.empty((BH, NC, DH, DH), device=qc_f.device, dtype=io_dt)
+        dle_p = torch.empty((BH, NC, NV, C), device=qc_f.device, dtype=torch.float32)
+        dl0e_p = torch.empty((BH, NC, NV), device=qc_f.device, dtype=torch.float32)
+        _wy_state_only_bwd_kernel[(BH, NV)](
+            kc_f, W_f, U_f, S_ckpt, le_f, l0e_f,
+            dU_from_O, dS_from_O,
+            dU_f, dS_ckpt, dle_p, dl0e_p,
+            NC, NV,
+            kc_f.stride(0), kc_f.stride(1), kc_f.stride(2), kc_f.stride(3),
+            le_f.stride(0), le_f.stride(1), le_f.stride(2),
             l0e_f.stride(0), l0e_f.stride(1),
-            dl0e_p.stride(0),
-            S_ckpt.stride(0), S_ckpt.stride(1), S_ckpt.stride(2), S_ckpt.stride(3),
+            dS_ckpt.stride(0), dS_ckpt.stride(1), dS_ckpt.stride(2), dS_ckpt.stride(3),
             C=C, DH=DH, BLOCK_V=BLOCK_V, USE_BF16=use_bf16,
             num_warps=4, num_stages=1,
         )
-        dQ_out = (dQ_p[0].float() if NV == 1 else dQ_p.float().sum(dim=0)).view(B, H, NC, C, DH)
-        dK_out = (dK_p[0].float() if NV == 1 else dK_p.float().sum(dim=0)).view(B, H, NC, C, DH)
-        dW_out = (dW_p[0].float() if NV == 1 else dW_p.float().sum(dim=0)).view(B, H, NC, C, DH)
-        dAqk_out = (dAqk_p[0].float() if NV == 1 else dAqk_p.float().sum(dim=0)).view(B, H, NC, C, C)
-        dl0_out = (dl0_p[0] if NV == 1 else dl0_p.sum(dim=0)).view(B, H, NC, C)
-        dle_out = (dle_p[0] if NV == 1 else dle_p.sum(dim=0)).view(B, H, NC, C)
-        dl0e_out = (dl0e_p[0] if NV == 1 else dl0e_p.sum(dim=0)).view(B, H, NC)
-        return (dQ_out, dK_out, dW_out, dU0.view(B, H, NC, C, DH), dAqk_out, dl0_out, dle_out, dl0e_out, None)
+
+        # Final Parallel cuBLAS Grad Projections across ALL BH*NC chunks (only 2 bmm's: dW & dK)!
+        dU_b = dU_f.view(BN, C, DH)
+        dS_b = dS_ckpt.view(BN, DH, DH)
+        dW_out = (-torch.bmm(dU_b, S_b)).to(w_dt).view(B, H, NC, C, DH)
+        U_dec_io = (U_b.float() * le_f.view(BN, C, 1)).to(io_dt)
+        dK_out = torch.bmm(U_dec_io, dS_b).to(q_dt).view(B, H, NC, C, DH)
+        dle_out = dle_p.sum(dim=2).view(B, H, NC, C)
+        dl0e_out = dl0e_p.sum(dim=2).view(B, H, NC)
+
+        return (dQ_out, dK_out, dW_out, dU_f.to(w_dt).view(B, H, NC, C, DH), dAqk_out, dl0_out, dle_out, dl0e_out, None)
 
 
 # ============================================================================
@@ -513,55 +762,56 @@ def flash_wy_deltanet(
         beta_eff = F.pad(beta_eff, (0, pad), value=0.0)
     NC = (T + pad) // C
 
+    # 1. Parallel intra-chunk log-space decay factors, Gram matrices & WY RHS across ALL NC chunks
+    lc = lam_eff.float().view(B, H, NC, C)
+    bc = beta_eff.float().view(B, H, NC, C)
+    can_triton = bool(use_triton and HAS_TRITON and q.is_cuda and _is_power_of_two(C) and _is_power_of_two(dh) and dh <= 128)
+    mm_dt = preferred_mm_dtype(dev) if use_bf16_mm is None else (torch.bfloat16 if (use_bf16_mm and dev.type == "cuda") else torch.float32)
+    if can_triton and mm_dt in (torch.bfloat16, torch.float32):
+        # Zero-cast native BF16/FP32 path: eliminates redundant FP32<->BF16 full-tensor round-trips!
+        use_bf16 = (mm_dt == torch.bfloat16)
+        q_in = q.to(mm_dt).view(B, H, NC, C, dh)
+        k_in = k.to(mm_dt).view(B, H, NC, C, dh)
+        v_in = v.to(mm_dt).view(B, H, NC, C, dh)
+        kk = torch.matmul(k_in, k_in.transpose(-1, -2))
+        qk = torch.matmul(q_in, k_in.transpose(-1, -2))
+        lam0, lam_end_all, lam0_end_all, M, A_qk = _TritonWYDecayMAFn.apply(lc, bc, kk, qk, use_bf16)
+        rhs_cat = torch.cat([(bc * lam0).to(mm_dt).unsqueeze(-1) * k_in, bc.to(mm_dt).unsqueeze(-1) * v_in], dim=-1)
+        sol = _TritonUnitTrilSolveFn.apply(M, rhs_cat, use_bf16)
+        W_all, U0_all = sol.split(dh, dim=-1)
+        out_c = _TritonWYStateReadoutFn.apply(
+            q_in, k_in, W_all, U0_all, A_qk, lam0, lam_end_all, lam0_end_all, use_bf16
+        )
+        return out_c.reshape(B, H, NC * C, dh)[:, :, :T, :].to(q.dtype)
+
     qc = q.float().view(B, H, NC, C, dh)
     kc = k.float().view(B, H, NC, C, dh)
     vc = v.float().view(B, H, NC, C, dh)
-    lc = lam_eff.float().view(B, H, NC, C)
-    bc = beta_eff.float().view(B, H, NC, C)
-
-    # 1. Parallel intra-chunk log-space decay factors across ALL NC chunks
+    tril_incl, tril_strict, tril_incl_f, tril_strict_f = _get_tril_masks(dev, C)
     log_l = torch.log(lc.clamp(min=1e-4))
     L_cum = torch.cumsum(log_l, dim=-1)
     lam0 = torch.exp(L_cum.clamp(min=-40.0, max=1.0))
-
-    tril_incl = torch.tril(torch.ones(C, C, device=dev, dtype=torch.bool))
-    tril_strict = torch.tril(torch.ones(C, C, device=dev, dtype=torch.bool), diagonal=-1)
     diff = L_cum.unsqueeze(-1) - L_cum.unsqueeze(-2)
     safe_diff = torch.where(tril_incl, diff.clamp(min=-40.0, max=1.0), torch.zeros_like(diff))
-    Lambda = torch.exp(safe_diff) * tril_incl.to(safe_diff.dtype)
-
-    mm_dt = preferred_mm_dtype(dev) if use_bf16_mm is None else (torch.bfloat16 if (use_bf16_mm and dev.type == "cuda") else torch.float32)
+    Lambda = torch.exp(safe_diff) * tril_incl_f
     if mm_dt != torch.float32:
         kk = torch.matmul(kc.to(mm_dt), kc.to(mm_dt).transpose(-1, -2)).float()
         qk = torch.matmul(qc.to(mm_dt), kc.to(mm_dt).transpose(-1, -2)).float()
     else:
         kk = torch.matmul(kc, kc.transpose(-1, -2))
         qk = torch.matmul(qc, kc.transpose(-1, -2))
-
-    # 2. Unit-lower-triangular WY solve: (I + M)[W | U0] = [beta*lam0*K | beta*V]
-    M = (bc.unsqueeze(-1) * Lambda * kk) * tril_strict.to(kk.dtype)
+    M = (bc.unsqueeze(-1) * Lambda * kk) * tril_strict_f
     rhs_W = (bc * lam0).unsqueeze(-1) * kc
     rhs_U0 = bc.unsqueeze(-1) * vc
     rhs_cat = torch.cat([rhs_W, rhs_U0], dim=-1)
-
-    can_triton = bool(use_triton and HAS_TRITON and q.is_cuda and _is_power_of_two(C) and _is_power_of_two(dh) and dh <= 128)
-    if can_triton:
-        sol = _TritonUnitTrilSolveFn.apply(M, rhs_cat)
-    else:
-        eye = torch.eye(C, device=dev, dtype=torch.float32).view(1, 1, 1, C, C)
-        sol = torch.linalg.solve_triangular(eye + M, rhs_cat, upper=False, unitriangular=True)
-    W_all, U0_all = sol.split(dh, dim=-1)
-
-    A_qk = (Lambda * qk) * tril_incl.to(qk.dtype)
+    A_qk = (Lambda * qk) * tril_incl_f
     lam_end_all = Lambda[:, :, :, C - 1, :]
     lam0_end_all = lam0[:, :, :, C - 1]
 
-    # 3. Fused SRAM Inter-Chunk State + Readout (ZERO Python loop on CUDA+Triton!)
-    if can_triton:
-        out_c = _TritonWYStateReadoutFn.apply(
-            qc, kc, W_all, U0_all, A_qk, lam0, lam_end_all, lam0_end_all, (mm_dt == torch.bfloat16)
-        )
-        return out_c.reshape(B, H, NC * C, dh)[:, :, :T, :]
+    # 2. Unit-lower-triangular WY solve: (I + M)[W | U0] = [beta*lam0*K | beta*V]
+    eye = torch.eye(C, device=dev, dtype=torch.float32).view(1, 1, 1, C, C)
+    sol = torch.linalg.solve_triangular(eye + M, rhs_cat, upper=False, unitriangular=True)
+    W_all, U0_all = sol.split(dh, dim=-1)
 
     # Exact PyTorch reference fallback (CPU or non-power-of-two dh)
     S = torch.zeros(B, H, dh, dh, device=dev, dtype=torch.float32)
@@ -614,12 +864,12 @@ def flash_metaplastic_occ(
     mc = m_pre.float().view(B, H, NC, C)
 
     mm_dt = preferred_mm_dtype(dev) if use_bf16_mm is None else (torch.bfloat16 if (use_bf16_mm and dev.type == "cuda") else torch.float32)
-    tril_s = torch.tril(torch.ones(C, C, device=dev, dtype=torch.bool), diagonal=-1)
+    _, _, _, tril_strict_f = _get_tril_masks(dev, C)
     if mm_dt != torch.float32:
         kk = torch.matmul(kc.to(mm_dt), kc.to(mm_dt).transpose(-1, -2)).float()
     else:
         kk = torch.matmul(kc, kc.transpose(-1, -2))
-    kk2 = kk.pow(2) * tril_s.to(kk.dtype)
+    kk2 = kk.pow(2) * tril_strict_f
     occ_within = torch.matmul(kk2, mc.unsqueeze(-1)).squeeze(-1)
 
     km = kc * mc.unsqueeze(-1)

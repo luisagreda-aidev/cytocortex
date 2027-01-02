@@ -30,6 +30,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint as grad_ckpt
 
 from gpu.flash_metaplastic_deltanet import (
+    enable_compiled_wy_prep,
     flash_metaplastic_occ,
     flash_wy_deltanet,
     streaming_deltanet_reference,
@@ -38,6 +39,11 @@ from gpu.triton_kernels import (
     fast_causal_ema,
     fast_dcaap,
     fast_oscillon_scan,
+    fused_apical_combine,
+    fused_col_prep_dendron,
+    fused_oscillon_column,
+    fused_shunt_eps_mpre,
+    fused_shunt_finalize,
 )
 
 
@@ -48,6 +54,8 @@ class RMSNorm(nn.Module):
         self.weight = nn.Parameter(torch.ones(d))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if hasattr(F, "rms_norm"):
+            return F.rms_norm(x, (self.weight.shape[0],), self.weight.to(x.dtype), self.eps)
         xf = x.float()
         return (xf * torch.rsqrt(xf.pow(2).mean(-1, keepdim=True) + self.eps)).to(x.dtype) * self.weight
 
@@ -58,6 +66,60 @@ def _ste_gate(raw: torch.Tensor, training: bool) -> torch.Tensor:
         return hard
     soft = torch.sigmoid(2.0 * (raw - 0.5))
     return hard + (soft - soft.detach()) * 0.25
+
+
+def _dendron_qkv_gates_op(
+    q_raw: torch.Tensor, k_raw: torch.Tensor, v_raw: torch.Tensor, g_raw: torch.Tensor, H: int, dh: int
+):
+    B, T = q_raw.shape[0], q_raw.shape[1]
+    q = F.normalize(q_raw.float().view(B, T, H, dh), dim=-1, eps=1e-5)
+    k = F.normalize(k_raw.float().view(B, T, H, dh), dim=-1, eps=1e-5)
+    v = torch.tanh(v_raw.float().view(B, T, H, dh))
+    gf = g_raw.float().view(B, T, 3, H)
+    lam_b = torch.sigmoid(gf[:, :, 0]).clamp(0.05, 0.9995)
+    beta_b = 1.99 * torch.sigmoid(gf[:, :, 1])
+    ogate = torch.sigmoid(gf[:, :, 2])
+    return q, k, v, lam_b, beta_b, ogate
+
+
+def _shunt_finalize_op(
+    eps: torch.Tensor,
+    sal: torch.Tensor,
+    ge: torch.Tensor,
+    go: torch.Tensor,
+    gt: torch.Tensor,
+    ts: torch.Tensor,
+    occ_k_h: torch.Tensor,
+    occ_t_h: torch.Tensor,
+    lam_b: torch.Tensor,
+    beta_b: torch.Tensor,
+    training: bool,
+):
+    m_t = _ste_gate(
+        (ge * eps + sal - go * torch.log1p(occ_k_h.transpose(1, 2)) - gt * torch.log1p(occ_t_h.transpose(1, 2)) - ts) * 2.0,
+        training,
+    )
+    m_h = m_t.transpose(1, 2)
+    b_eff_h = m_h * beta_b.transpose(1, 2)
+    l_eff_h = 1.0 - m_h * (1.0 - lam_b.transpose(1, 2))
+    return m_t, b_eff_h, l_eff_h
+
+
+def _apical_combine_op(
+    o_h: torch.Tensor, ogate: torch.Tensor, phi_b: torch.Tensor, apical_alpha: torch.Tensor, out_dtype: torch.dtype
+):
+    B, H, T, dh = o_h.shape
+    D = H * dh
+    a_h = o_h.transpose(1, 2)
+    a_h = a_h * torch.rsqrt(a_h.pow(2).mean(-1, keepdim=True) + 1e-4) * ogate.unsqueeze(-1)
+    alp = apical_alpha.float().clamp(-2.0, 2.0).view(1, 1, H, 1)
+    r = (phi_b.float().view(B, T, H, dh) * (1.0 + alp * torch.tanh(a_h))).view(B, T, D)
+    return (r + a_h.reshape(B, T, D)).to(out_dtype)
+
+
+_FN_QKV_GATES = _dendron_qkv_gates_op
+_FN_SHUNT_FINAL = _shunt_finalize_op
+_FN_APICAL_COMB = _apical_combine_op
 
 
 def _build_rope(max_len: int, dh: int, base: float = 50000.0) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -207,100 +269,66 @@ class FusedCorticalRecurrentLayer(nn.Module):
         # Single fused Tensor-Core projection for the entire parallel column!
         proj = self.w_col_in(xn)
         dend_p = proj[..., : self.d_dend_in]
-        b_raw, q_raw, k_raw, v_raw = dend_p[..., : 4 * D].split(D, dim=-1)
-        g_raw = dend_p[..., 4 * D :].float().view(B, T, 3, H)
 
-        phi_b = fast_dcaap(b_raw)
-        q = F.normalize(q_raw.float().view(B, T, H, dh), dim=-1, eps=1e-5)
-        k = F.normalize(k_raw.float().view(B, T, H, dh), dim=-1, eps=1e-5)
-        v = torch.tanh(v_raw.float().view(B, T, H, dh))
-
-        lam_b = torch.sigmoid(g_raw[:, :, 0]).clamp(0.05, 0.9995)
-        beta_b = 1.99 * torch.sigmoid(g_raw[:, :, 1])   # negative Householder eigenvalues enabled!
-        ogate = torch.sigmoid(g_raw[:, :, 2])
+        # Single-pass fused Triton ColPrep: dCaAP + L2Norm(Q,K) + tanh(V) + gates -> pre-transposed (B,H,T,dh)!
+        phi_b, q_h, k_h, v_h, lam_h, beta_h, og_h = fused_col_prep_dendron(dend_p, H, dh, use_triton=x.is_cuda)
 
         # --- Branch 1 & 2: Pyramidal Dendron + Metaplastic Shunt-Gate ---
         with torch.amp.autocast(device_type=x.device.type, enabled=False):
             if self.use_shunt:
-                ge = F.softplus(self.gamma_eps.float()).view(1, 1, H)
-                go = F.softplus(self.gamma_occ.float()).view(1, 1, H)
-                gt = F.softplus(self.gamma_tot.float()).view(1, 1, H)
-                ts = self.tau_shunt.float().view(1, 1, H)
+                ge = F.softplus(self.gamma_eps.float())
+                go = F.softplus(self.gamma_occ.float())
+                gt = F.softplus(self.gamma_tot.float())
+                ts = self.tau_shunt.float()
 
-                c_fast = fast_causal_ema(xn.float(), self.fast_ema_decay, chunk_size=max(64, self.chunk_size))
-                c_prev = F.pad(c_fast[:, :-1], (0, 0, 1, 0)) if T > 1 else torch.zeros_like(c_fast)
+                c_prev_dt = fast_causal_ema(xn, self.fast_ema_decay, chunk_size=max(64, self.chunk_size), exclusive=True)
                 use_shunt_amp = x.is_cuda and x.dtype in (torch.bfloat16, torch.float16)
                 with torch.amp.autocast(device_type=x.device.type, dtype=x.dtype if use_shunt_amp else torch.bfloat16, enabled=use_shunt_amp):
-                    c_prev_dt = c_prev.to(x.dtype)
-                    v_pred = torch.tanh(self.w_vpred(c_prev_dt)).float().view(B, T, H, dh)
-                    sal = self.w_salience(torch.cat([xn, c_prev_dt], dim=-1)).float()
-                eps = (v - v_pred).pow(2).mean(-1).add(1e-6).sqrt()
-                m_pre = _ste_gate((ge * eps + sal - ts) * 2.0, self.training)
-                k_h = k.transpose(1, 2)
-                # Homeostatic occupancy meter K_occ / occ_tot is a detached causal state measurement
-                # (gamma_occ, gamma_tot, tau_shunt, w_salience, w_vpred still receive full direct gradients via m_t)
-                with torch.no_grad():
-                    occ_k_h, occ_t_h = flash_metaplastic_occ(k_h.detach(), m_pre.detach().transpose(1, 2), chunk_size=self.chunk_size)
-                m_t = _ste_gate(
-                    (
-                        ge * eps
-                        + sal
-                        - go * torch.log1p(occ_k_h.transpose(1, 2))
-                        - gt * torch.log1p(occ_t_h.transpose(1, 2))
-                        - ts
+                    v_pred_raw = self.w_vpred(c_prev_dt)
+                    # Zero-copy split GEMM: avoids allocating/copying a (B, T, 2*D) torch.cat tensor!
+                    sal = (
+                        F.linear(xn, self.w_salience.weight[:, :D], self.w_salience.bias)
+                        + F.linear(c_prev_dt, self.w_salience.weight[:, D:])
                     )
-                    * 2.0,
-                    self.training,
+                eps_h, m_pre_h = fused_shunt_eps_mpre(v_h, v_pred_raw, sal, ge, ts, use_triton=x.is_cuda)
+                # Homeostatic occupancy meter K_occ / occ_tot is a detached causal state measurement
+                with torch.no_grad():
+                    occ_k_h, occ_t_h = flash_metaplastic_occ(k_h.detach(), m_pre_h.detach(), chunk_size=self.chunk_size)
+                m_h, b_eff_h, l_eff_h = fused_shunt_finalize(
+                    eps_h, sal, occ_k_h, occ_t_h, lam_h, beta_h, ge, go, gt, ts, self.training, use_triton=x.is_cuda
                 )
-                self.last_write_rate = m_t.mean()
-                m_h = m_t.transpose(1, 2)
-                b_eff_h = m_h * beta_b.transpose(1, 2)
-                l_eff_h = 1.0 - m_h * (1.0 - lam_b.transpose(1, 2))
+                self.last_write_rate = m_h.mean()
             else:
-                k_h = k.transpose(1, 2)
-                b_eff_h = beta_b.transpose(1, 2)
-                l_eff_h = lam_b.transpose(1, 2)
+                b_eff_h = beta_h
+                l_eff_h = lam_h
                 self.last_write_rate = torch.ones((), device=x.device)
 
             if force_mode == "streaming":
-                o_h = streaming_deltanet_reference(q.transpose(1, 2), k_h, v.transpose(1, 2), l_eff_h, b_eff_h)
+                o_h = streaming_deltanet_reference(q_h, k_h, v_h, l_eff_h, b_eff_h)
             else:
                 o_h = flash_wy_deltanet(
-                    q.transpose(1, 2),
+                    q_h,
                     k_h,
-                    v.transpose(1, 2),
+                    v_h,
                     l_eff_h,
                     b_eff_h,
                     chunk_size=self.chunk_size,
                     use_triton=x.is_cuda,
                 )
-            a_h = o_h.transpose(1, 2)
-            a_h = a_h * torch.rsqrt(a_h.pow(2).mean(-1, keepdim=True) + 1e-4) * ogate.unsqueeze(-1)
+            dend_in = fused_apical_combine(o_h, og_h, phi_b, self.apical_alpha, x.dtype, use_triton=x.is_cuda)
 
-        alp = self.apical_alpha.float().clamp(-2.0, 2.0).view(1, 1, H, 1)
-        r = (phi_b.float().view(B, T, H, dh) * (1.0 + alp * torch.tanh(a_h))).view(B, T, D)
-        delta_dend = self.w_dend_out((r + a_h.reshape(B, T, D)).to(x.dtype))
+        delta_dend = self.w_dend_out(dend_in)
 
         if not self.use_oscillon:
             return x + delta_dend
 
-        # --- Branch 3: Parallel Non-Commutative Complex Phasor Oscillon ---
+        # --- Branch 3: Parallel Non-Commutative Complex Phasor Oscillon (v1.3 Fused 2-Level Parallel Triton!) ---
         dc = self.d_complex
-        osc_p = proj[..., self.d_dend_in : self.d_dend_in + self.d_osc_in].float().view(B, T, 7, dc)
+        osc_p = proj[..., self.d_dend_in : self.d_dend_in + self.d_osc_in].view(B, T, 7, dc)
         thal = 0.20 + 0.80 * torch.sigmoid(proj[..., -2:])  # non-starving [0.20, 1.0]^2
-        with torch.amp.autocast(device_type=x.device.type, enabled=False):
-            omega = osc_p[:, :, 0]
-            kr, ki = torch.cos(osc_p[:, :, 1]), torch.sin(osc_p[:, :, 1])
-            qr, qi = torch.cos(osc_p[:, :, 2]), torch.sin(osc_p[:, :, 2])
-            vr, vi = torch.tanh(osc_p[:, :, 3]), torch.tanh(osc_p[:, :, 4])
-            eta = _ste_gate(osc_p[:, :, 5], self.training)
-            alpha = (1.0 - eta * (0.35 + 0.65 * torch.sigmoid(osc_p[:, :, 6]))).clamp(min=0.05, max=1.0)
-            br = eta * (kr * vr - ki * vi)
-            bi = eta * (kr * vi + ki * vr)
-            or_c, oi_c = fast_oscillon_scan(
-                omega, alpha, br, bi, qr, qi, self.z0_re, self.z0_im, use_triton=x.is_cuda, chunk_size=self.chunk_size
-            )
-            osc_feat = torch.cat([or_c, oi_c], dim=-1)
+        osc_feat = fused_oscillon_column(
+            osc_p, self.z0_re, self.z0_im, self.training, use_triton=x.is_cuda, chunk_size=self.chunk_size
+        )
         delta_osc = self.w_osc_out(osc_feat.to(x.dtype))
         return x + thal[..., 0:1].to(x.dtype) * delta_dend + thal[..., 1:2].to(x.dtype) * delta_osc
 
@@ -399,7 +427,7 @@ class AstrocyteSwiGLUFFN(nn.Module):
         g, u = self.w_gate_up(xn).chunk(2, dim=-1)
         out = self.w_down(F.silu(g) * u)
         if self.use_astro:
-            c_seq = fast_causal_ema(xn.float(), decay=0.92, chunk_size=128).to(x.dtype)
+            c_seq = fast_causal_ema(xn, decay=0.92, chunk_size=128)
             gam = torch.tanh(self.w_astro_g(c_seq))
             out = out + self.w_astro_u(self.w_astro_v(xn) * gam)
         return x + out
@@ -650,6 +678,21 @@ class CytoCortexScalingLM(nn.Module):
         n_kv = len(self.cfg.pointer_layers)
         return 2 * n_kv * self.cfg.d_model * dtype_bytes
 
+    def compile_fast_submodules(self, mode: str = "default") -> "CytoCortexScalingLM":
+        """
+        In-place `nn.Module.compile()` on pure-PyTorch FFN, Pointer, and Calibron submodules
+        (zero `_orig_mod.` state_dict pollution, zero graph breaks against custom Triton kernels!).
+        """
+        if not hasattr(torch, "compile"):
+            return self
+        for lay in self.layers:
+            lay["ffn"].compile(mode=mode)
+            if isinstance(lay["mixer"], FastScalingPointerLayer):
+                lay["mixer"].compile(mode=mode)
+        if self.calibron is not None:
+            self.calibron.compile(mode=mode)
+        return self
+
     def sparsity_loss(self) -> torch.Tensor:
         ws = [
             lay["mixer"].last_write_rate
@@ -791,18 +834,21 @@ class CytoCortexScalingLM(nn.Module):
 # 6. DecoupledMuon + Per-Cell-Class DecoupledAdamW Optimizer
 # ============================================================================
 def _zeropower_newtonschulz5(G: torch.Tensor, steps: int = 5) -> torch.Tensor:
-    """Fast 5-step Newton-Schulz orthogonalization for Muon (BF16/FP32 safe)."""
+    """Fast 5-step Newton-Schulz orthogonalization for Muon (BF16 on large >=1024 mats, TF32 on smaller)."""
     a, b, c = (3.4445, -4.7750, 2.0315)
-    X = G.float()
+    use_bf16 = G.is_cuda and torch.cuda.is_bf16_supported() and min(G.shape) >= 1024
+    X = G.bfloat16() if use_bf16 else G.float()
     transposed = X.shape[0] > X.shape[1]
     if transposed:
         X = X.T
-    X = X / (X.norm() + 1e-7)
+    X = X / (X.norm().clamp(min=1e-7))
     for _ in range(steps):
         A = X @ X.T
         B = b * A + c * (A @ A)
         X = a * X + B @ X
-    return X.T if transposed else X
+    if transposed:
+        X = X.T
+    return X.to(G.dtype)
 
 
 class DecoupledMuonAdamW:
@@ -867,7 +913,11 @@ class DecoupledMuonAdamW:
             if nodecay_p:
                 adam_groups.append({"params": nodecay_p, "lr": base_lr * lr_mults[gname], "lr_mult": lr_mults[gname], "weight_decay": 0.0, "group_name": gname})
 
-        self.adam = torch.optim.AdamW(adam_groups, betas=(0.9, 0.95), eps=1e-8)
+        use_fused = any(p.is_cuda for g in adam_groups for p in g["params"])
+        try:
+            self.adam = torch.optim.AdamW(adam_groups, betas=(0.9, 0.95), eps=1e-8, fused=use_fused)
+        except Exception:
+            self.adam = torch.optim.AdamW(adam_groups, betas=(0.9, 0.95), eps=1e-8)
         self.muon_params = muon_params
         self.muon_momentum: Dict[int, torch.Tensor] = {}
         self.muon_beta = 0.95
