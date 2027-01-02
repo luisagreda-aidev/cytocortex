@@ -1,5 +1,5 @@
 """
-Master End-to-End Verification Script for CytoCortex v1.1 (Paper III — Glypton v7).
+Master End-to-End Verification Script for CytoCortex v1.2.0 (Paper III — Glypton v7).
 
 Audits EVERY claim and artifact in a single deterministic run:
   1. Bare Lean 4.36.0 formal proofs (63 theorems, 6 falsified negative controls, 0 sorry, 0 warnings)
@@ -7,8 +7,8 @@ Audits EVERY claim and artifact in a single deterministic run:
   3. Rust <-> PyTorch numerical parity (`scripts/verify_parity.py`, max err < 1e-5)
   4. CytoCortex v1.1 unit tests (triangular-streaming parity, causality, EpisodicDomainBank, DecoupledAdam)
   5. CytoCortex-25M v1.1 Kaggle 2x T4 pre-flight audit (`results/preflight_cytocortex_25m.json`)
-  6. All 8 empirical benchmark JSONs (`results/exp_p1..p8*.json`, incl. 23M real Spanish LM)
-  7. Publication-grade figures (`paper/figs/fig1..fig8.{pdf,png}`) & bilingual PDFs
+  6. All 12 empirical benchmark JSONs (`EXP-P1..P12`, incl. 23M Spanish LM, 50M FineWeb-Edu, 1.3B H100 POC & v1.3 Triton suite)
+  7. Publication-grade figures (`paper/figs/fig1..fig9.{pdf,png}`) & bilingual PDFs
 """
 import json
 import subprocess
@@ -41,7 +41,7 @@ def main():
     ok &= run_step("4. CytoCortex v1.1 Equivalence, Causality & Episodic Bank Tests", [PYTHON, "tests/test_cytocortex_v11.py"])
     ok &= run_step("5. CytoCortex-25M v1.1 Kaggle 2x T4 Pre-Flight Audit", [PYTHON, "gpu/test_cytocortex_25m_local.py"])
 
-    print("\n[VERIFY] === 6. Empirical Benchmark JSONs (P1-P8) ===")
+    print("\n[VERIFY] === 6. Empirical Benchmark JSONs (P1-P12) ===")
     expected_jsons = [
         "results/exp_p1_shunt_filler.json",
         "results/exp_p2_oscillon_bind.json",
@@ -51,6 +51,12 @@ def main():
         "results/exp_p6_unified_ablation.json",
         "results/exp_p7_stress_walls.json",
         "results/exp_p8_lm25m_real.json",
+        "results/phase0_rtx4090_50m_2k.json",
+        "results/phase0_rtx4090_150m_2k.json",
+        "results/phase0_rtx4090_50m_8k.json",
+        "results/phase1_50m_fineweb/phase1_50m_deep_eval.json",
+        "results/phase1_1.3b_h100/deep_eval_1.3b.json",
+        "results/v13_turbo_rtx4090.json",
     ]
     for rel in expected_jsons:
         p = ROOT / rel
@@ -59,7 +65,8 @@ def main():
             ok = False
         else:
             d = json.loads(p.read_text(encoding="utf-8"))
-            print(f"  [OK] {rel:38s} | {d.get('experiment', '')[:72]}")
+            tag = d.get("experiment") or d.get("device") or d.get("preset") or "OK"
+            print(f"  [OK] {rel:52s} | {str(tag)[:60]}")
 
     print("\n[VERIFY] === 7. Figures & Bilingual Monographs ===")
     expected_media = [
@@ -79,6 +86,8 @@ def main():
         "paper/figs/fig7_v11_stress_walls.png",
         "paper/figs/fig8_lm25m_real_continual.pdf",
         "paper/figs/fig8_lm25m_real_continual.png",
+        "paper/figs/fig9_scaling_50m_1.3b.pdf",
+        "paper/figs/fig9_scaling_50m_1.3b.png",
         "paper/cytocortex_paper_en.pdf",
         "paper/cytocortex_paper_es.pdf",
     ]

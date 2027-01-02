@@ -1,11 +1,12 @@
 {
   "title": "CytoCortex: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes",
-  "doi": "10.5281/zenodo.25764814",
-  "zenodo_record_id": 25764814,
-  "zenodo_url": "https://zenodo.org/records/25764814",
+  "doi": "10.5281/zenodo.25889127",
+  "concept_doi": "10.5281/zenodo.25764813",
+  "zenodo_record_id": 25889127,
+  "zenodo_url": "https://doi.org/10.5281/zenodo.25889127",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-29",
+  "publication_date": "2027-01-01",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",
@@ -13,10 +14,10 @@
       "orcid": "0009-0005-0761-9337"
     }
   ],
-  "description": "CytoCortex v1.1.0 (Glypton Research Program — Paper III / Glypton-v7 Lineage) replaces homogeneous additive point-neuron networks with a general, strictly causal, single-embedding parallel polyneuronal cortical microcircuit integrating six mathematically distinct biophysical cell classes under non-starving thalamic routing and per-cell-class DecoupledAdam optimization: (1) Pyramidal Dendrons (non-monotonic dCaAP + exact Parallel-Chunk WY solve_triangular O(1) Gated DeltaNet), (2) Metaplastic Key-Occupancy Surprise-Shunting Interneurons defeating both disjoint and same-vocabulary adversarial distractor streams up to L=512-1024 (100.0% recall at L=512, 98.23% exact zero veto), (3) Non-Commutative Complex Phasor Oscillons in C^d with exact unit-norm isometry and late narrow rational-phase locking, (4) Tripartite Astrocytes with persistent per-query 0-BP EpisodicDomainBank consolidation disambiguating overlapping-key contradictory domains (93.59%, 100.0% routing, 0.00 pp BWT), (5) Prior-Anchored Epistemic Calibrons with native single-pass dispersion U_epi (1.0000 far-OOD AUROC) and real active-subset 1.60x CPU wall-clock System-1/System-2 VOI halting, and (6) Bounded-Window QK-Norm Sparsemax Pointers paired with Multilinear Neural ALUs (NAU+NMU). All structural invariants are machine-checked in bare Lean 4.36.0 (63 theorems, 0 Mathlib, 0 sorryAx, 0 native_decide, 6/6 falsified negative controls rejected) and mirrored in a zero-dependency pure-Rust crate (8/8 tests, <6.1e-8 PyTorch numerical parity). Validated across eight benchmarks including EXP-P6 v1.1 (90.57% unified macro, +44.04 pp over Transformer, +38.69 pp over DeltaNet, +8.15 pp from DecoupledAdam, strict 6/6 ablation dominance) and EXP-P8 real natural-language modeling at 22.89M params / 50.0M Spanish tokens on Kaggle 2x Tesla T4 DDP using fused Triton 3.6.0 kernels (3.96x speedup to 22.5k tok/s, 4.0x smaller KV-cache, -0.139 bpb vs Transformer on held-out technical explanations, and 0.000 bpb earlier-domain / +0.004 bpb Wiki continual forgetting across 4 sequential unseen domains vs +1.980 bpb catastrophic collapse in Backprop-FT Transformer). Bilingual English and Spanish monographs, 8 vector figures, PyTorch/Triton/Rust/Lean source code, and audited JSON ledgers are included.",
+  "description": "CytoCortex v1.2.0 (Glypton Research Program — Paper III / Glypton-v7 Lineage) replaces homogeneous additive point-neuron networks with a general, strictly causal, single-embedding parallel polyneuronal cortical microcircuit uniting six mathematically distinct biophysical cell classes under non-starving thalamic routing and DecoupledAdam / DecoupledMuonAdamW optimization: (1) Pyramidal Dendrons (non-monotonic dCaAP + SRAM-tiled Flash-Metaplastic-DeltaNet O(1)), (2) Metaplastic Key-Occupancy Surprise-Shunting Interneurons defeating both disjoint and same-vocabulary adversarial distractor streams (100.0% recall at L=512, 98.23% exact zero veto), (3) Non-Commutative Complex Phasor Oscillons in C^d with exact unit-norm isometry and 2-level chunk-parallel Triton scan, (4) Tripartite Astrocytes with persistent per-query 0-BP EpisodicDomainBank and scalable low-rank LoRAEpisodicBank disambiguating overlapping-key contradictory domains (93.59%, 0.00 pp BWT), (5) Prior-Anchored Epistemic Calibrons with single-pass dispersion U_epi (1.0000 far-OOD AUROC) and real active-subset 1.60x CPU wall-clock System-1/System-2 VOI halting, and (6) QK-Norm Sparsemax / Flash-SDPA Pointers paired with Multilinear Neural ALUs (NAU+NMU). All structural invariants are machine-checked in bare Lean 4.36.0 (63 theorems, 0 Mathlib, 0 sorryAx, 6/6 falsified negative controls rejected) and mirrored in a zero-dependency pure-Rust crate (8/8 tests, <6.1e-8 PyTorch parity). New in v1.2.0 (EXP-P9..EXP-P12): (a) 50M 3-way English FineWeb-Edu race (250.1M tokens, RTX 4090) where CytoCortex-50M (4x smaller KV-cache) beats FlashAttention-2 Transformer by -0.207 nats at 2K and -28.2% PPL under zero-shot 4x extrapolation to 8K (89.27 -> 89.28 vs 110.40 -> 124.43) with 0.00000 base forgetting across 3 unseen 0-BP domains and 1.0000/0.9549 OOD AUROC; (b) first billion-scale polyneuronal Proof-of-Trainability with CytoCortex-1.3B (1,299,429,544 params, 6.0x smaller KV-cache) on 1x NVIDIA H100 NVL (0 NaN, 0 OOM, 52.5/93.6 GB VRAM, 11.23 -> 6.57 val_ce, flat 8K extrapolation Δ=+0.0008 nats, 0.00% 0-BP forgetting across 3 domains, 1.0000 loop OOD AUROC); and (c) fused Triton v1.3 GPU kernels (0.06 ms single-kernel 16->32->64 Schur inversion 11x faster than cuSOLVER, 2.07x faster Flash-Metaplastic-DeltaNet, 0.94 ms 8K 2-level Oscillon, 2D-tiled ColPrep/Apical/Shunt) reaching 101,874 tok/s at 50M@2K (+44.4%, -3.58 GB VRAM), 61,544 tok/s at 8K (+57.3%), and 0.952x FlashAttention-2 Transformer at 32K (while pure DeltaNet reaches 1.46x faster). Includes bilingual EN/ES monographs, 9 vector figures, PyTorch/Triton/Rust/Lean source, open Hugging Face weights, and audited JSON ledgers.",
   "access_right": "open",
   "license": "mit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "language": "eng",
   "languages": ["eng", "spa"],
   "keywords": [
@@ -47,6 +48,21 @@
       "identifier": "https://github.com/luisagreda-aidev/cytocortex",
       "relation": "isSupplementedBy",
       "resource_type": "software"
+    },
+    {
+      "identifier": "https://huggingface.co/collections/luisagreda-aidev/cytocortex-and-glypton-cortical-model-family-6b36b1dfb7650decf6caf836",
+      "relation": "isSupplementedBy",
+      "resource_type": "model"
+    },
+    {
+      "identifier": "https://huggingface.co/luisagreda-aidev/cytocortex-v12-50m-fineweb",
+      "relation": "isSupplementedBy",
+      "resource_type": "model"
+    },
+    {
+      "identifier": "https://huggingface.co/luisagreda-aidev/cytocortex-v12-1.3b-fineweb-poc",
+      "relation": "isSupplementedBy",
+      "resource_type": "model"
     },
     {
       "identifier": "10.5281/zenodo.25709170",

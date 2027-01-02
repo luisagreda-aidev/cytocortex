@@ -2,16 +2,19 @@ cff-version: 1.2.0
 message: "If you use CytoCortex, its formal Lean 4 proofs, pure-Rust kernels, Triton 3.6.0 kernels, or polyneuronal benchmarks, please cite this work."
 type: software
 title: "CytoCortex: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes"
-version: 1.1.0
-doi: "10.5281/zenodo.25764814"
-date-released: 2026-12-29
+version: 1.2.0
+doi: "10.5281/zenodo.25889127"
+date-released: 2027-01-01
 license: MIT
-url: "https://doi.org/10.5281/zenodo.25764814"
+url: "https://doi.org/10.5281/zenodo.25889127"
 repository-code: "https://github.com/luisagreda-aidev/cytocortex"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25764814"
-    description: "Zenodo archival preprint and release bundle for CytoCortex v1.1.0"
+    value: "10.5281/zenodo.25889127"
+    description: "Zenodo archival preprint and release bundle for CytoCortex v1.2.0"
+  - type: doi
+    value: "10.5281/zenodo.25764813"
+    description: "Zenodo Concept DOI for all CytoCortex versions"
 authors:
   - family-names: "Agreda Gonzalez"
     given-names: "Luis Eduardo"
@@ -46,10 +49,13 @@ abstract: >-
   Sparsemax Pointers paired with Sign-Exact Neural ALUs, trained with DecoupledAdam.
   All structural invariants are machine-checked in bare Lean 4.36.0 (63 theorems,
   6 falsified negative controls), mirrored in a zero-dependency Rust crate (8/8
-  tests, <6.1e-8 PyTorch parity), and validated across eight benchmarks including
-  a 22.89M-parameter real Spanish LM (50M tokens, Kaggle 2x T4 DDP, fused Triton
-  3.6.0 kernels with 3.96x speedup, 4x KV-cache reduction, and 0.000 bpb earlier-
-  domain continual learning forgetting across 4 unseen domains).
+  tests, <6.1e-8 PyTorch parity), and validated across twelve benchmarks (EXP-P1
+  to EXP-P12) including a 22.89M Spanish LM (EXP-P8), a 50M 3-way FineWeb-Edu
+  race beating FlashAttention-2 Transformer by -28.2% PPL at 8K with 4x smaller
+  KV-cache and 0.00000 0-BP continual forgetting (EXP-P10), the first 1.30B-param
+  polyneuronal cortical proof-of-trainability on H100 NVL with 6x smaller KV-cache
+  and 0.00% 0-BP forgetting (EXP-P11), and fused Triton v1.3 GPU kernels reaching
+  101,874 tok/s at 2K and 0.952x FlashAttention-2 at 32K on RTX 4090 (EXP-P12).
 references:
   - type: software
     title: "Glypton-Dendron: Biophysical Active-Dendrite Compartmentalization, Zero-Forgetting 200-Task Continual Learning Without Task IDs or Replay, and VOI Routing"

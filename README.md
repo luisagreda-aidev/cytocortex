@@ -1,16 +1,18 @@
-# CytoCortex v1.1: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes
+# CytoCortex v1.2: Polyneuronal Cortical Microcircuits (50M–1.3B Scaling, Fused Triton v1.3 Kernels & 63 Lean 4 Proofs)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25764814.svg)](https://doi.org/10.5281/zenodo.25764814)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25889127.svg)](https://doi.org/10.5281/zenodo.25889127)
 [![Lean 4.36.0 Verified](https://img.shields.io/badge/Lean%204.36.0-63%20Theorems%20%7C%206%2F6%20NegControls-brightgreen)](lean/CytoCortex.lean)
 [![Pure Rust Crate](https://img.shields.io/badge/Rust-cytocortex__rs%20(8%2F8%20tests%2C%200%20deps)-orange)](crates/cytocortex_rs/src/lib.rs)
 [![Rust-PyTorch Parity](https://img.shields.io/badge/Parity-Max%20Err%20%3C%206.1e--8-blue)](scripts/verify_parity.py)
-[![Triton 3.6.0 Kernels](https://img.shields.io/badge/Triton%203.6.0-3.96x%20T4%20Speedup-purple)](gpu/triton_kernels.py)
+[![Triton v1.3 Kernels](https://img.shields.io/badge/Triton%20v1.3-101.9k%20tok%2Fs%20%7C%200.95x%20Trf%20@%2032K-purple)](gpu/flash_metaplastic_deltanet.py)
+[![HF Collection](https://img.shields.io/badge/HuggingFace-50M%20Race%20%26%201.3B%20POC-yellow)](https://huggingface.co/collections/luisagreda-aidev/cytocortex-and-glypton-cortical-model-family-6b36b1dfb7650decf6caf836)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Glypton Research Program — Paper III (`v1.1.0` / Glypton-v7 Lineage)**
+> **Glypton Research Program — Paper III (`v1.2.0` / Glypton-v7 Lineage)**
 > **Author:** Luis Eduardo Agreda Gonzalez (Independent Researcher, Caracas, Venezuela · [ORCID: 0009-0005-0761-9337](https://orcid.org/0009-0005-0761-9337))
 > **Companion Monographs:** [Paper I: Glypton-Dendron (`doi:10.5281/zenodo.25709170`)](https://doi.org/10.5281/zenodo.25709170) · [Paper II: Glypton-Dendron-H2 (`doi:10.5281/zenodo.25738856`)](https://doi.org/10.5281/zenodo.25738856) · [PWTP (`doi:10.5281/zenodo.25706322`)](https://doi.org/10.5281/zenodo.25706322)
-> **Zenodo Archival Release:** [`doi:10.5281/zenodo.25764814`](https://doi.org/10.5281/zenodo.25764814)
+> **Zenodo Archival Release:** [`doi:10.5281/zenodo.25889127`](https://doi.org/10.5281/zenodo.25889127) *(Concept DOI: [`10.5281/zenodo.25764813`](https://doi.org/10.5281/zenodo.25764813))*
+> **Hugging Face Open Checkpoints:** [CytoCortex & Glypton Cortical Model Family Collection](https://huggingface.co/collections/luisagreda-aidev/cytocortex-and-glypton-cortical-model-family-6b36b1dfb7650decf6caf836) · [50M `FineWeb-Edu` 3-Way Race](https://huggingface.co/luisagreda-aidev/cytocortex-v12-50m-fineweb) · [1.3B H100 Proof-of-Trainability POC](https://huggingface.co/luisagreda-aidev/cytocortex-v12-1.3b-fineweb-poc)
 > **Bilingual Monographs:** [English PDF (`paper/cytocortex_paper_en.pdf`)](paper/cytocortex_paper_en.pdf) · [Spanish PDF (`paper/cytocortex_paper_es.pdf`)](paper/cytocortex_paper_es.pdf)
 
 ---
@@ -57,6 +59,9 @@ All experiments run across 5 fixed seeds (`101, 202, 303, 404, 505`) with paired
 | **EXP-P7b** (Wall 2 Stress) | 4 contradictory rules on **identical keys** `K0..K3` | **93.59%** (`100%` per-query route, `0.00 pp` BWT) | Key-Only Bank `25.62%` / BP-FT `24.53%` (`-90.4 pp` BWT) / Sanity `25.63%` | **+67.97 pp** vs Key-Only (`5/5`) |
 | **EXP-P8a** (23M Real LM) | 50M Spanish tokens (`2x T4`, Triton 3.6.0 + WY) | **1.9237 bpb** tech exp. (`1.501` wiki, `1.811` narr., **`4.0x` less KV**, `22.5k` tok/s) | Transformer-25M `2.0630` (`448 MB` KV) / DeltaNet-25M `2.0837` | **-0.139 bpb** vs Trf (`-0.160` vs DeltaNet); **`3.96x`** Triton speedup |
 | **EXP-P8b** (23M Continual) | 4 unseen Spanish technical domains (`D1..D4`, 0-BP) | **0.7811 bpb** (`100%` auto-route, **`0.000` earlier forget**, `+0.004` Wiki drift) | Transformer BP-FT `1.3638` (**`+1.980` Wiki**, `+0.906` earlier) / DeltaNet `1.7115` (**`+2.297` Wiki**) | **`483x` less Wiki drift**; **-0.583 bpb** better on new domains (`W_base` immutable) |
+| **EXP-P10** (50M `FineWeb-Edu`) | 250.1M English tok (`RTX 4090`, 3-way race) + 4× extrap. | **89.27 → 89.28 PPL** (`2K→8K`, **`4×` less KV**, **`0.00000`** 0-BP forgetting, `1.000` OOD) | Transformer-50M `110.40 → 124.43 PPL` / DeltaNet-50M `83.17 → 82.59` (no 0-BP/OOD) | **-28.2% PPL vs Trf @ 8K**; **-2.02 to -2.11 nats** 0-BP on 3 domains |
+| **EXP-P11** (1.30B H100 POC) | Billion-scale end-to-end trainability (`1× H100 NVL`) | **`1,299.4M` params**, **`6×` less KV**, `0 NaN/OOM`, `11.23 → 6.57`, flat `8K` (`Δ=+0.0008`) | First billion-scale 6-cell cortical POC (`32.2M` tok ≈ `0.12%` Chinchilla) | **`0.00%`** 0-BP forgetting (`-2.08..-2.31` nats, `6.7 MB/slot`); **`1.000` loop OOD** |
+| **EXP-P12** (Triton v1.3 Turbo) | Exact fused GPU kernels (`RTX 4090`, `2K → 32K`, `6/6` gates) | **`101,874 tok/s`** (`50M@2K`, **`+44.4%`**, `-3.58 GB`); **`61,544`** (`8K`, **`+57.3%`**); **`64,347`** (`32K`) | FlashAttention-2 Trf `152.8k` (`2K`) → **`67.6k` (`32K`)**; DeltaNet v1.3 **`98.95k` (`1.46×` Trf @ 32K)** | **`0.06 ms`** Schur-inv64 (**`11×`** vs cuSOLVER); **`0.952×` Trf @ 32K** |
 
 ---
 
@@ -70,9 +75,9 @@ cytocortex/
 ├── crates/cytocortex_rs/        # Zero-dependency pure-Rust reference crate (8/8 tests) + parity_cli binary
 ├── lean/                        # Bare Lean 4.36.0 proofs (63 theorems + 6 falsified negative controls)
 ├── benchmarks/                  # Reproducible 5-seed scripts EXP-P1 .. EXP-P7
-├── gpu/                         # Triton 3.6.0 fused kernels, Parallel-WY DeltaNet, CytoCortex-25M v1.1 & EXP-P8 2x T4 DDP
-├── paper/                       # Bilingual EN/ES LaTeX monographs, BibTeX, Zenodo metadata, 8 PDF/PNG figs
-├── results/                     # Audited JSON experimental evidence (EXP-P1..P8) & parity/preflight reports
+├── gpu/                         # Triton v1.3 fused kernels, Flash-Metaplastic-DeltaNet, 50M-1.3B scaling trainer & bench_v13_turbo.py
+├── paper/                       # Bilingual EN/ES LaTeX monographs, BibTeX, Zenodo metadata, 9 PDF/PNG figs
+├── results/                     # Audited JSON experimental evidence (EXP-P1..P12) & parity/preflight reports
 └── scripts/                     # verify_lean.py, verify_parity.py, verify_all.py
 ```
 
@@ -93,14 +98,14 @@ Verifies: (1) Lean 4.36.0 compilation of all **63 theorems** + 6/6 rejected nega
 See [CITATION.cff](CITATION.cff) or cite:
 
 ```bibtex
-@misc{agreda2026cytocortex,
+@misc{agreda2027cytocortex,
   author       = {Agreda Gonzalez, Luis Eduardo},
   title        = {CytoCortex: Polyneuronal Cortical Microcircuits Replacing Homogeneous Point Neurons with Six Formally Verified Biophysical Cell Classes},
-  howpublished = {Zenodo, doi:10.5281/zenodo.25764814},
+  howpublished = {Zenodo, doi:10.5281/zenodo.25889127},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25764814},
-  year         = {2026},
-  version      = {1.1.0},
+  doi          = {10.5281/zenodo.25889127},
+  year         = {2027},
+  version      = {1.2.0},
   license      = {MIT},
   url          = {https://github.com/luisagreda-aidev/cytocortex}
 }

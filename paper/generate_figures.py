@@ -735,6 +735,147 @@ def make_fig8():
     save_fig(fig, "fig8_lm25m_real_continual")
 
 
+# =============================================================================
+# FIG 9: EXP-P10 (50M FineWeb-Edu 3-Way + 8K Extrap) & EXP-P11 (1.3B H100 POC)
+# =============================================================================
+def make_fig9():
+    p50 = RES / "phase1_50m_fineweb"
+    p13 = RES / "phase1_1.3b_h100"
+    d50 = json.loads((p50 / "phase1_50m_deep_eval.json").read_text(encoding="utf-8"))
+    d13 = json.loads((p13 / "deep_eval_1.3b.json").read_text(encoding="utf-8"))
+
+    def _load_jsonl(path: Path):
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+    m_cyto = _load_jsonl(p50 / "cytocortex_50m_ctx2048" / "metrics.jsonl")
+    m_trf  = _load_jsonl(p50 / "transformer_50m_ctx2048" / "metrics.jsonl")
+    m_del  = _load_jsonl(p50 / "deltanet_50m_ctx2048" / "metrics.jsonl")
+    m_13b  = _load_jsonl(p13 / "metrics.jsonl")
+
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12.4, 7.6))
+
+    # Panel (a): 50M FineWeb-Edu 3-Way Validation CE Trajectory (250.1M tokens)
+    for recs, lbl, col, mk, lw in [
+        (m_trf,  "Transformer Flash-SDPA (54.60M, 1x KV)", C_ORANGE, "s", 1.9),
+        (m_cyto, "CytoCortex v1.2 (54.61M, 4x less KV)",   C_BLUE,   "o", 2.3),
+        (m_del,  "DeltaNet Triton-WY (54.45M, 0 KV)",      C_PURPLE, "^", 1.9),
+    ]:
+        vs = [r for r in recs if "val_ce" in r]
+        xs = [r["tokens_seen"] / 1e6 for r in vs]
+        ys = [r["val_ce"] for r in vs]
+        ax1.plot(xs, ys, color=col, marker=mk, markersize=4.0, lw=lw, label=lbl)
+    ax1.annotate("-0.207 nats (-18.7% PPL)\nvs Transformer (4x less KV)",
+                 xy=(250.1, 4.54), xytext=(122.0, 5.65),
+                 arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.25),
+                 fontsize=7.6, fontweight="bold", color=C_BLUE,
+                 bbox=dict(boxstyle="round,pad=0.25", fc="#EFF6FF", ec=C_BLUE, lw=0.85))
+    ax1.set_xlabel("FineWeb-Edu Tokens Seen (Millions)")
+    ax1.set_ylabel("Held-Out Validation CE (nats, lower is better)")
+    ax1.set_title("(a) EXP-P10: 50M FineWeb-Edu 3-Way Scaling (RTX 4090)")
+    ax1.set_xlim(0, 262)
+    ax1.set_ylim(4.30, 7.45)
+    ax1.legend(loc="upper right", fontsize=7.4, frameon=True)
+    ax1.grid(alpha=0.28)
+
+    # Panel (b): Zero-Shot 4x Context Extrapolation (2K -> 4K -> 8K)
+    ctxs = ["ctx_2048", "ctx_4096", "ctx_8192"]
+    xlbl = ["2,048\n(1x ID)", "4,096\n(2x OOD)", "8,192\n(4x OOD)"]
+    x = np.arange(len(ctxs))
+    w = 0.25
+    c_ppl = [d50["arms"]["cytocortex"]["context_extrapolation"][c]["ppl"] for c in ctxs]
+    t_ppl = [d50["arms"]["transformer"]["context_extrapolation"][c]["ppl"] for c in ctxs]
+    d_ppl = [d50["arms"]["deltanet"]["context_extrapolation"][c]["ppl"] for c in ctxs]
+
+    b1 = ax2.bar(x - w, c_ppl, width=w, color=C_BLUE,   edgecolor=C_DARK, lw=0.8, label="CytoCortex v1.2 (4x less KV)")
+    b2 = ax2.bar(x,     t_ppl, width=w, color=C_ORANGE, edgecolor=C_DARK, lw=0.8, label="Transformer Flash-SDPA (1x KV)")
+    b3 = ax2.bar(x + w, d_ppl, width=w, color=C_PURPLE, edgecolor=C_DARK, lw=0.8, label="DeltaNet Triton-WY (0 KV)")
+    for bars in (b1, b2, b3):
+        for rect in bars:
+            h = rect.get_height()
+            ax2.text(rect.get_x() + rect.get_width() / 2.0, h + 1.8, f"{h:.1f}",
+                     ha="center", va="bottom", fontsize=7.1,
+                     fontweight="bold" if bars is b1 else "normal", color=C_DARK)
+    ax2.annotate("-28.2% PPL @ 8K!\nFlat extrap: 89.3 -> 89.3\n(Trf degrades +14.0 PPL)",
+                 xy=(2 - w, c_ppl[2] + 10.0), xytext=(0.05, 134.0),
+                 arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.25),
+                 fontsize=7.3, fontweight="bold", color=C_BLUE,
+                 bbox=dict(boxstyle="round,pad=0.24", fc="#EFF6FF", ec=C_BLUE, lw=0.85))
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(xlbl, fontsize=8.2)
+    ax2.set_ylim(0, 168)
+    ax2.set_ylabel("Held-Out FineWeb-Edu Perplexity (lower is better)")
+    ax2.set_title("(b) EXP-P10: Zero-Shot 4x Length Extrapolation (50M)")
+    ax2.legend(loc="lower left", fontsize=7.1, frameon=True)
+    ax2.grid(axis="y", alpha=0.28)
+
+    # Panel (c): EXP-P11 CytoCortex-1.3B H100 NVL Convergence (1.30B params, 0 NaN)
+    xs_tr = [r["tokens_seen"] / 1e6 for r in m_13b]
+    ys_tr = [r["train_ce"] for r in m_13b]
+    vs_13 = [r for r in m_13b if "val_ce" in r]
+    xs_vl = [r["tokens_seen"] / 1e6 for r in vs_13]
+    ys_vl = [r["val_ce"] for r in vs_13]
+
+    ax3.plot(xs_tr, ys_tr, color=C_SKY, lw=1.4, alpha=0.85, label="Train CE (step 1..123, 0 NaN)")
+    ax3.plot(xs_vl, ys_vl, color=C_BLUE, marker="o", markersize=6.0, lw=2.3, label="Held-Out Val CE (11.23 -> 6.57)")
+    for xv, yv in zip(xs_vl, ys_vl):
+        ax3.text(xv, yv + 0.22, f"{yv:.2f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=C_BLUE)
+
+    c13_ext = d13["context_extrapolation"]
+    c13_cal = d13["epistemic_calibron"]
+    info_txt = (
+        f"1.299B params · 6.0x less KV\n"
+        f"H100 NVL: 52.5/93.6 GB · 0 NaN\n"
+        f"Grad norm: 25.2 -> 1.74\n"
+        f"8K extrap: {c13_ext['ctx_2048']['val_ce']:.3f} -> {c13_ext['ctx_8192']['val_ce']:.3f}\n"
+        f"Calibron loop OOD AUROC: {c13_cal['auroc_calibron_rare_loop_ood']:.4f}"
+    )
+    ax3.text(0.97, 0.96, info_txt, transform=ax3.transAxes, ha="right", va="top",
+             fontsize=7.3, color=C_DARK, family="monospace",
+             bbox=dict(boxstyle="round,pad=0.35", fc="#F8FAFC", ec=C_BLUE, lw=0.95))
+    ax3.set_xlabel("FineWeb-Edu Tokens Seen (Millions · ~0.12% Chinchilla POC)")
+    ax3.set_ylabel("Cross-Entropy Loss (nats)")
+    ax3.set_title("(c) EXP-P11: CytoCortex-1.3B H100 Proof-of-Trainability")
+    ax3.set_xlim(0, 34)
+    ax3.set_ylim(5.8, 11.7)
+    ax3.legend(loc="lower left", fontsize=7.4, frameon=True)
+    ax3.grid(alpha=0.28)
+
+    # Panel (d): Real Phase-2 0-BP Continual Learning at 50M & 1.3B Scale (0.00% Forgetting!)
+    cl50 = d50["arms"]["cytocortex"]["phase2_0bp_continual"]
+    cl13 = d13["phase2_0bp_continual"]
+    dom_keys = ["D1_aerospace", "D2_clinical", "D3_corporate"]
+    cats = ["FineWeb Base\nForgetting (Δ)", "D1 Aerospace\n(0-BP Drop)", "D2 Clinical\n(0-BP Drop)", "D3 Corporate\n(0-BP Drop)"]
+    v50 = [cl50["fineweb_forgetting_delta"]] + [cl50["domains_ce_drop"][k] for k in dom_keys]
+    v13 = [cl13["fineweb_forgetting_delta"]] + [cl13["domains_ce_drop"][k] for k in dom_keys]
+    x4 = np.arange(len(cats))
+    w4 = 0.34
+
+    r1 = ax4.bar(x4 - w4 / 2, v50, width=w4, color=C_GREEN, edgecolor=C_DARK, lw=0.85, label="CytoCortex-50M (rank=24, 4.9 MB/slot)")
+    r2 = ax4.bar(x4 + w4 / 2, v13, width=w4, color=C_BLUE,  edgecolor=C_DARK, lw=0.85, label="CytoCortex-1.3B (rank=32, 6.7 MB/slot)")
+    for i in range(len(cats)):
+        if i == 0:
+            ax4.text(x4[i] - w4 / 2, 0.06, "0.000", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#065F46")
+            ax4.text(x4[i] + w4 / 2, 0.06, "0.000", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=C_BLUE)
+        else:
+            ax4.text(x4[i] - w4 / 2, v50[i] + 0.05, f"-{v50[i]:.2f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#065F46")
+            ax4.text(x4[i] + w4 / 2, v13[i] + 0.05, f"-{v13[i]:.2f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=C_BLUE)
+    ax4.annotate("Exact 0.00% base forgetting\nW_base SHA-256 immutable\nDisable delta = 0.000000",
+                 xy=(0.0, 0.28), xytext=(-0.44, 1.38),
+                 arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+                 fontsize=7.0, fontweight="bold", color="#065F46",
+                 bbox=dict(boxstyle="round,pad=0.23", fc="#ECFDF5", ec=C_GREEN, lw=0.85))
+    ax4.set_xticks(x4)
+    ax4.set_xticklabels(cats, fontsize=7.8)
+    ax4.set_ylim(0, 3.05)
+    ax4.set_ylabel("Forgetting Drift / 0-BP CE Reduction (nats)")
+    ax4.set_title("(d) Zero-Forgetting 0-BP Continual Learning (50M & 1.3B)")
+    ax4.legend(loc="upper center", ncol=2, fontsize=6.8, frameon=True)
+    ax4.grid(axis="y", alpha=0.28)
+
+    fig.tight_layout(pad=1.35)
+    save_fig(fig, "fig9_scaling_50m_1.3b")
+
+
 def main():
     make_fig1()
     make_fig2()
@@ -744,6 +885,7 @@ def main():
     make_fig6()
     make_fig7()
     make_fig8()
+    make_fig9()
 
 
 if __name__ == "__main__":
