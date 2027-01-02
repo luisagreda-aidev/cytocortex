@@ -451,6 +451,10 @@ def main():
     ap.add_argument("--warmup-steps", type=int, default=100)
     ap.add_argument("--sp-weight", type=float, default=0.01)
     ap.add_argument("--cal-weight", type=float, default=0.05)
+    ap.add_argument("--atp-weight", type=float, default=0.50, help="Metabolic ATP budget loss weight for v2 shunt_compact FFN")
+    ap.add_argument("--metabolic-mode", choices=["dense", "shunt_compact", "random_compact"], default="dense")
+    ap.add_argument("--metabolic-rate", type=float, default=0.40, help="Target active FFN token fraction (rho) in v2")
+    ap.add_argument("--metabolic-ffn-mult", type=float, default=1.0, help="FFN width multiplier for iso-FLOP v2 scaling")
     ap.add_argument("--no-muon", action="store_true")
     ap.add_argument("--grad-ckpt", action="store_true")
     ap.add_argument("--compile", action="store_true", help="Compile pure-PyTorch FFN/Pointer/Calibron submodules via torch.compile")
@@ -507,7 +511,16 @@ def main():
     )
     total_steps = args.max_steps if args.max_steps > 0 else max(1, math.ceil(args.target_tokens / actual_global_tokens))
 
-    cfg = make_scaling_config(args.preset, args.arch, vocab_size=train_stream.vocab_size, max_seq_len=max(args.seq_len, 2048), grad_ckpt=args.grad_ckpt)
+    cfg = make_scaling_config(
+        args.preset,
+        args.arch,
+        vocab_size=train_stream.vocab_size,
+        max_seq_len=max(args.seq_len, 2048),
+        grad_ckpt=args.grad_ckpt,
+        metabolic_mode=args.metabolic_mode,
+        metabolic_target_rate=args.metabolic_rate,
+        metabolic_ffn_mult=args.metabolic_ffn_mult,
+    )
     model = CytoCortexScalingLM(cfg).to(device)
     if args.compile and device.type == "cuda":
         model.compile_fast_submodules()
@@ -598,6 +611,8 @@ def main():
                             loss = ce
                             if cfg.arch == "cytocortex":
                                 loss = loss + args.sp_weight * model.sparsity_loss() + args.cal_weight * aux["cal_loss"]
+                                if cfg.metabolic_mode == "shunt_compact":
+                                    loss = loss + args.atp_weight * model.metabolic_atp_loss()
                             loss_scaled = loss / grad_accum
                         if scaler.is_enabled():
                             scaler.scale(loss_scaled).backward()
@@ -650,6 +665,8 @@ def main():
                 scaler.update()
             else:
                 gnorm = opt.step()
+            if cfg.arch == "cytocortex" and cfg.metabolic_mode == "shunt_compact":
+                model.update_metabolic_thresholds(step_size=0.03)
 
             bad_streak = 0
             ema_loss = loss_ce_acc if ema_loss is None else (0.95 * ema_loss + 0.05 * loss_ce_acc)
@@ -658,6 +675,7 @@ def main():
             step_dt = time.perf_counter() - step_t0
             tok_s = actual_global_tokens / max(1e-6, step_dt)
 
+            ffn_act = model.metabolic_active_rate() if cfg.arch == "cytocortex" else 1.0
             rec = {
                 "step": step,
                 "tokens_seen": tokens_seen,
@@ -666,13 +684,14 @@ def main():
                 "lr": round(args.lr * lr_s, 7),
                 "tok_per_sec": round(tok_s, 1),
                 "write_rate": round(wr_acc, 4),
+                "ffn_active_rate": round(ffn_act, 4),
                 "elapsed_sec": round(time.perf_counter() - t_start, 2),
             }
 
             if step == 1 or step % max(1, min(20, args.eval_every)) == 0 or step == total_steps:
                 print(
                     f"  step {step:5d}/{total_steps} | tok={tokens_seen/1e6:7.2f}M | ce={loss_ce_acc:.4f} | "
-                    f"gn={gnorm:.2f} | wr={wr_acc:.3f} | {tok_s:8.1f} tok/s | lr={args.lr*lr_s:.2e}",
+                    f"gn={gnorm:.2f} | wr={wr_acc:.3f} | ffn_act={ffn_act:.3f} | {tok_s:8.1f} tok/s | lr={args.lr*lr_s:.2e}",
                     flush=True,
                 )
 

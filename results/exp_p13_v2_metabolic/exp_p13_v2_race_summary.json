@@ -1,0 +1,1153 @@
+{
+  "experiment": "EXP-P13b CytoCortex v2 Metabolic Shunt-FFN 4-Way FineWeb-Edu Race",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "preset": "50m",
+  "seq_len": 2048,
+  "target_tokens": 100000000,
+  "metabolic_rate": 0.4,
+  "metabolic_ffn_mult": 1.0,
+  "arms": {
+    "transformer": {
+      "params": 54600192,
+      "kv_bytes_per_tok": 16384,
+      "median_tok_per_sec": 195784.2,
+      "elapsed_sec": 528.1,
+      "best_val_ce": 5.2124,
+      "best_val_ppl": 183.53,
+      "final_ffn_active_rate": 1.0,
+      "extrapolation": {
+        "ctx_2048": {
+          "ce": 5.154,
+          "ppl": 173.12
+        },
+        "ctx_4096": {
+          "ce": 5.2299,
+          "ppl": 186.77
+        },
+        "ctx_8192": {
+          "ce": 5.2964,
+          "ppl": 199.61
+        }
+      },
+      "curve": [
+        {
+          "step": 1,
+          "tokens": 131072,
+          "train_ce": 10.9073,
+          "val_ce": 10.906,
+          "tok_s": 35749.5,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 50,
+          "tokens": 6553600,
+          "train_ce": 7.2621,
+          "val_ce": 7.3517,
+          "tok_s": 196632.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 100,
+          "tokens": 13107200,
+          "train_ce": 6.3065,
+          "val_ce": 6.4055,
+          "tok_s": 196126.5,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 150,
+          "tokens": 19660800,
+          "train_ce": 6.0252,
+          "val_ce": 6.1648,
+          "tok_s": 195904.6,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 200,
+          "tokens": 26214400,
+          "train_ce": 6.0986,
+          "val_ce": 5.9997,
+          "tok_s": 196387.1,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 250,
+          "tokens": 32768000,
+          "train_ce": 5.8107,
+          "val_ce": 5.8699,
+          "tok_s": 196025.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 300,
+          "tokens": 39321600,
+          "train_ce": 5.7456,
+          "val_ce": 5.7751,
+          "tok_s": 195985.2,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 350,
+          "tokens": 45875200,
+          "train_ce": 5.5724,
+          "val_ce": 5.6956,
+          "tok_s": 195790.6,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 400,
+          "tokens": 52428800,
+          "train_ce": 5.6404,
+          "val_ce": 5.5896,
+          "tok_s": 195506.6,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 450,
+          "tokens": 58982400,
+          "train_ce": 5.5577,
+          "val_ce": 5.497,
+          "tok_s": 195291.5,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 500,
+          "tokens": 65536000,
+          "train_ce": 5.3408,
+          "val_ce": 5.4258,
+          "tok_s": 195884.5,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 550,
+          "tokens": 72089600,
+          "train_ce": 5.3122,
+          "val_ce": 5.3704,
+          "tok_s": 194923.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 600,
+          "tokens": 78643200,
+          "train_ce": 5.269,
+          "val_ce": 5.3065,
+          "tok_s": 195890.6,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 650,
+          "tokens": 85196800,
+          "train_ce": 5.3366,
+          "val_ce": 5.2657,
+          "tok_s": 195560.7,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 700,
+          "tokens": 91750400,
+          "train_ce": 5.2293,
+          "val_ce": 5.2401,
+          "tok_s": 195327.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 750,
+          "tokens": 98304000,
+          "train_ce": 5.2321,
+          "val_ce": 5.2199,
+          "tok_s": 195549.1,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 763,
+          "tokens": 100007936,
+          "train_ce": 5.2379,
+          "val_ce": 5.2124,
+          "tok_s": 195754.0,
+          "ffn_act": 1.0
+        }
+      ]
+    },
+    "cytocortex_v2_shunt": {
+      "params": 54619104,
+      "kv_bytes_per_tok": 4096,
+      "median_tok_per_sec": 117735.3,
+      "elapsed_sec": 865.6,
+      "best_val_ce": 5.0172,
+      "best_val_ppl": 150.98,
+      "final_ffn_active_rate": 0.4327,
+      "extrapolation": {
+        "ctx_2048": {
+          "ce": 4.9461,
+          "ppl": 140.62
+        },
+        "ctx_4096": {
+          "ce": 4.9929,
+          "ppl": 147.36
+        },
+        "ctx_8192": {
+          "ce": 4.9813,
+          "ppl": 145.67
+        }
+      },
+      "curve": [
+        {
+          "step": 1,
+          "tokens": 131072,
+          "train_ce": 10.9324,
+          "val_ce": 10.9285,
+          "tok_s": 36514.4,
+          "ffn_act": 0.855
+        },
+        {
+          "step": 50,
+          "tokens": 6553600,
+          "train_ce": 7.3947,
+          "val_ce": 7.4966,
+          "tok_s": 119535.0,
+          "ffn_act": 0.281
+        },
+        {
+          "step": 100,
+          "tokens": 13107200,
+          "train_ce": 6.5009,
+          "val_ce": 6.5839,
+          "tok_s": 117730.6,
+          "ffn_act": 0.39
+        },
+        {
+          "step": 150,
+          "tokens": 19660800,
+          "train_ce": 6.059,
+          "val_ce": 6.1972,
+          "tok_s": 118251.5,
+          "ffn_act": 0.414
+        },
+        {
+          "step": 200,
+          "tokens": 26214400,
+          "train_ce": 6.0388,
+          "val_ce": 5.9229,
+          "tok_s": 117377.4,
+          "ffn_act": 0.409
+        },
+        {
+          "step": 250,
+          "tokens": 32768000,
+          "train_ce": 5.6696,
+          "val_ce": 5.7032,
+          "tok_s": 118101.8,
+          "ffn_act": 0.42
+        },
+        {
+          "step": 300,
+          "tokens": 39321600,
+          "train_ce": 5.5127,
+          "val_ce": 5.5391,
+          "tok_s": 118069.6,
+          "ffn_act": 0.432
+        },
+        {
+          "step": 350,
+          "tokens": 45875200,
+          "train_ce": 5.3063,
+          "val_ce": 5.4216,
+          "tok_s": 117447.4,
+          "ffn_act": 0.436
+        },
+        {
+          "step": 400,
+          "tokens": 52428800,
+          "train_ce": 5.3598,
+          "val_ce": 5.3079,
+          "tok_s": 117980.4,
+          "ffn_act": 0.434
+        },
+        {
+          "step": 450,
+          "tokens": 58982400,
+          "train_ce": 5.3164,
+          "val_ce": 5.2232,
+          "tok_s": 117614.5,
+          "ffn_act": 0.43
+        },
+        {
+          "step": 500,
+          "tokens": 65536000,
+          "train_ce": 5.0737,
+          "val_ce": 5.1636,
+          "tok_s": 116077.4,
+          "ffn_act": 0.434
+        },
+        {
+          "step": 550,
+          "tokens": 72089600,
+          "train_ce": 5.0603,
+          "val_ce": 5.125,
+          "tok_s": 116731.0,
+          "ffn_act": 0.435
+        },
+        {
+          "step": 600,
+          "tokens": 78643200,
+          "train_ce": 5.043,
+          "val_ce": 5.0791,
+          "tok_s": 117908.7,
+          "ffn_act": 0.454
+        },
+        {
+          "step": 650,
+          "tokens": 85196800,
+          "train_ce": 5.1361,
+          "val_ce": 5.0522,
+          "tok_s": 116888.9,
+          "ffn_act": 0.444
+        },
+        {
+          "step": 700,
+          "tokens": 91750400,
+          "train_ce": 5.023,
+          "val_ce": 5.0344,
+          "tok_s": 117754.2,
+          "ffn_act": 0.444
+        },
+        {
+          "step": 750,
+          "tokens": 98304000,
+          "train_ce": 5.0254,
+          "val_ce": 5.0226,
+          "tok_s": 117529.7,
+          "ffn_act": 0.441
+        },
+        {
+          "step": 763,
+          "tokens": 100007936,
+          "train_ce": 5.0307,
+          "val_ce": 5.0172,
+          "tok_s": 117836.4,
+          "ffn_act": 0.432
+        }
+      ],
+      "token_interpretability": {
+        "mean_ffn_active_rate": 0.4431,
+        "pearson_nll_vs_ffn_act": -0.3039,
+        "pearson_next_nll_vs_ffn_act": 0.0568,
+        "bottom20_easy_tokens_ffn_rate": 0.5029,
+        "top20_hard_tokens_ffn_rate": 0.3853,
+        "hard_minus_easy_pp": -11.76,
+        "next_hard_minus_easy_pp": 2.09,
+        "category_ffn_active_rates": {
+          "stopwords": 0.4941,
+          "punctuation": 0.5215,
+          "numbers": 0.5109,
+          "content_long": 0.324,
+          "capitalized": 0.476
+        },
+        "sample_paragraph_96tok": [
+          {
+            "tok": ".",
+            "ffn_frac": 0.625,
+            "nll": 1.02
+          },
+          {
+            "tok": " Her",
+            "ffn_frac": 0.625,
+            "nll": 5.7
+          },
+          {
+            "tok": " refusal",
+            "ffn_frac": 0.125,
+            "nll": 8.03
+          },
+          {
+            "tok": " of",
+            "ffn_frac": 0.375,
+            "nll": 3.21
+          },
+          {
+            "tok": " Mr",
+            "ffn_frac": 0.5,
+            "nll": 7.56
+          },
+          {
+            "tok": ".",
+            "ffn_frac": 0.625,
+            "nll": 0.09
+          },
+          {
+            "tok": " Dar",
+            "ffn_frac": 0.5,
+            "nll": 8.58
+          },
+          {
+            "tok": "cy",
+            "ffn_frac": 0.5,
+            "nll": 5.58
+          },
+          {
+            "tok": " while",
+            "ffn_frac": 0.5,
+            "nll": 9.69
+          },
+          {
+            "tok": " triggered",
+            "ffn_frac": 0.375,
+            "nll": 11.91
+          },
+          {
+            "tok": " by",
+            "ffn_frac": 0.5,
+            "nll": 3.87
+          },
+          {
+            "tok": " anger",
+            "ffn_frac": 0.375,
+            "nll": 7.57
+          },
+          {
+            "tok": " showed",
+            "ffn_frac": 0.375,
+            "nll": 11.84
+          },
+          {
+            "tok": " a",
+            "ffn_frac": 0.5,
+            "nll": 2.59
+          },
+          {
+            "tok": " level",
+            "ffn_frac": 0.125,
+            "nll": 8.96
+          },
+          {
+            "tok": " of",
+            "ffn_frac": 0.5,
+            "nll": 0.1
+          },
+          {
+            "tok": " independence",
+            "ffn_frac": 0.125,
+            "nll": 5.97
+          },
+          {
+            "tok": " that",
+            "ffn_frac": 0.25,
+            "nll": 3.67
+          },
+          {
+            "tok": " left",
+            "ffn_frac": 0.375,
+            "nll": 7.29
+          },
+          {
+            "tok": " him",
+            "ffn_frac": 0.375,
+            "nll": 3.52
+          },
+          {
+            "tok": " shocked",
+            "ffn_frac": 0.375,
+            "nll": 11.11
+          },
+          {
+            "tok": " and",
+            "ffn_frac": 0.5,
+            "nll": 3.13
+          },
+          {
+            "tok": " stunned",
+            "ffn_frac": 0.25,
+            "nll": 9.25
+          },
+          {
+            "tok": ".",
+            "ffn_frac": 0.625,
+            "nll": 2.03
+          },
+          {
+            "tok": "\n",
+            "ffn_frac": 0.625,
+            "nll": 1.23
+          },
+          {
+            "tok": "The",
+            "ffn_frac": 0.5,
+            "nll": 2.43
+          },
+          {
+            "tok": " freedom",
+            "ffn_frac": 0.25,
+            "nll": 7.13
+          },
+          {
+            "tok": " she",
+            "ffn_frac": 0.75,
+            "nll": 7.81
+          },
+          {
+            "tok": " exhibited",
+            "ffn_frac": 0.375,
+            "nll": 8.16
+          },
+          {
+            "tok": " in",
+            "ffn_frac": 0.375,
+            "nll": 2.17
+          },
+          {
+            "tok": " finally",
+            "ffn_frac": 0.375,
+            "nll": 10.68
+          },
+          {
+            "tok": " accepting",
+            "ffn_frac": 0.375,
+            "nll": 7.99
+          },
+          {
+            "tok": " him",
+            "ffn_frac": 0.375,
+            "nll": 4.42
+          },
+          {
+            "tok": " in",
+            "ffn_frac": 0.375,
+            "nll": 3.4
+          },
+          {
+            "tok": " direct",
+            "ffn_frac": 0.5,
+            "nll": 9.18
+          },
+          {
+            "tok": " defiance",
+            "ffn_frac": 0.25,
+            "nll": 9.29
+          },
+          {
+            "tok": " of",
+            "ffn_frac": 0.375,
+            "nll": 0.29
+          },
+          {
+            "tok": " Lady",
+            "ffn_frac": 0.375,
+            "nll": 10.39
+          },
+          {
+            "tok": " Catherine",
+            "ffn_frac": 0.25,
+            "nll": 7.78
+          },
+          {
+            "tok": " and",
+            "ffn_frac": 0.5,
+            "nll": 2.42
+          },
+          {
+            "tok": " knowing",
+            "ffn_frac": 0.375,
+            "nll": 11.01
+          },
+          {
+            "tok": " her",
+            "ffn_frac": 0.625,
+            "nll": 3.55
+          },
+          {
+            "tok": " father",
+            "ffn_frac": 0.375,
+            "nll": 5.04
+          },
+          {
+            "tok": " would",
+            "ffn_frac": 0.5,
+            "nll": 5.54
+          },
+          {
+            "tok": " disapprove",
+            "ffn_frac": 0.375,
+            "nll": 12.9
+          },
+          {
+            "tok": " was",
+            "ffn_frac": 0.5,
+            "nll": 7.71
+          },
+          {
+            "tok": " unusual",
+            "ffn_frac": 0.125,
+            "nll": 8.9
+          },
+          {
+            "tok": " even",
+            "ffn_frac": 0.375,
+            "nll": 7.02
+          },
+          {
+            "tok": " for",
+            "ffn_frac": 0.5,
+            "nll": 3.55
+          },
+          {
+            "tok": " Aust",
+            "ffn_frac": 0.5,
+            "nll": 11.19
+          },
+          {
+            "tok": "en",
+            "ffn_frac": 0.25,
+            "nll": 1.96
+          },
+          {
+            "tok": ".",
+            "ffn_frac": 0.625,
+            "nll": 1.09
+          },
+          {
+            "tok": " In",
+            "ffn_frac": 0.625,
+            "nll": 4.12
+          },
+          {
+            "tok": " her",
+            "ffn_frac": 0.5,
+            "nll": 2.58
+          },
+          {
+            "tok": " last",
+            "ffn_frac": 0.5,
+            "nll": 5.04
+          },
+          {
+            "tok": " book",
+            "ffn_frac": 0.375,
+            "nll": 4.75
+          },
+          {
+            "tok": " Anne",
+            "ffn_frac": 0.5,
+            "nll": 7.43
+          },
+          {
+            "tok": " Elliot",
+            "ffn_frac": 0.375,
+            "nll": 10.59
+          },
+          {
+            "tok": " is",
+            "ffn_frac": 0.5,
+            "nll": 3.98
+          },
+          {
+            "tok": " persuaded",
+            "ffn_frac": 0.25,
+            "nll": 9.3
+          },
+          {
+            "tok": " to",
+            "ffn_frac": 0.5,
+            "nll": 0.61
+          },
+          {
+            "tok": " refuse",
+            "ffn_frac": 0.375,
+            "nll": 8.03
+          },
+          {
+            "tok": " Captain",
+            "ffn_frac": 0.25,
+            "nll": 9.85
+          },
+          {
+            "tok": " Went",
+            "ffn_frac": 0.375,
+            "nll": 11.31
+          },
+          {
+            "tok": "worth",
+            "ffn_frac": 0.375,
+            "nll": 5.55
+          },
+          {
+            "tok": " at",
+            "ffn_frac": 0.75,
+            "nll": 3.89
+          },
+          {
+            "tok": " Lady",
+            "ffn_frac": 0.375,
+            "nll": 10.07
+          },
+          {
+            "tok": " Rus",
+            "ffn_frac": 0.5,
+            "nll": 9.43
+          },
+          {
+            "tok": "sel",
+            "ffn_frac": 0.25,
+            "nll": 5.8
+          },
+          {
+            "tok": "\ufffd",
+            "ffn_frac": 0.5,
+            "nll": 2.43
+          },
+          {
+            "tok": "\ufffd",
+            "ffn_frac": 0.5,
+            "nll": 0.0
+          },
+          {
+            "tok": "s",
+            "ffn_frac": 0.5,
+            "nll": 0.05
+          },
+          {
+            "tok": " insistence",
+            "ffn_frac": 0.25,
+            "nll": 9.24
+          },
+          {
+            "tok": ".",
+            "ffn_frac": 0.625,
+            "nll": 3.46
+          },
+          {
+            "tok": "\n",
+            "ffn_frac": 0.625,
+            "nll": 1.26
+          },
+          {
+            "tok": "Although",
+            "ffn_frac": 0.5,
+            "nll": 5.51
+          },
+          {
+            "tok": " Jane",
+            "ffn_frac": 0.5,
+            "nll": 7.7
+          },
+          {
+            "tok": " played",
+            "ffn_frac": 0.375,
+            "nll": 7.37
+          },
+          {
+            "tok": " by",
+            "ffn_frac": 0.5,
+            "nll": 4.85
+          },
+          {
+            "tok": " the",
+            "ffn_frac": 0.5,
+            "nll": 1.63
+          },
+          {
+            "tok": " rules",
+            "ffn_frac": 0.25,
+            "nll": 8.74
+          },
+          {
+            "tok": " of",
+            "ffn_frac": 0.375,
+            "nll": 0.59
+          },
+          {
+            "tok": " the",
+            "ffn_frac": 0.5,
+            "nll": 2.14
+          },
+          {
+            "tok": " day",
+            "ffn_frac": 0.5,
+            "nll": 5.96
+          },
+          {
+            "tok": ",",
+            "ffn_frac": 0.375,
+            "nll": 1.68
+          },
+          {
+            "tok": " all",
+            "ffn_frac": 0.375,
+            "nll": 6.84
+          },
+          {
+            "tok": " of",
+            "ffn_frac": 0.5,
+            "nll": 2.12
+          },
+          {
+            "tok": " her",
+            "ffn_frac": 0.625,
+            "nll": 1.65
+          },
+          {
+            "tok": " writing",
+            "ffn_frac": 0.125,
+            "nll": 6.17
+          },
+          {
+            "tok": " is",
+            "ffn_frac": 0.5,
+            "nll": 3.04
+          },
+          {
+            "tok": " infused",
+            "ffn_frac": 0.25,
+            "nll": 11.85
+          },
+          {
+            "tok": " with",
+            "ffn_frac": 0.5,
+            "nll": 0.4
+          },
+          {
+            "tok": " how",
+            "ffn_frac": 0.75,
+            "nll": 7.19
+          },
+          {
+            "tok": " she",
+            "ffn_frac": 0.5,
+            "nll": 1.67
+          },
+          {
+            "tok": " wanted",
+            "ffn_frac": 0.375,
+            "nll": 6.0
+          },
+          {
+            "tok": " life",
+            "ffn_frac": 0.375,
+            "nll": 8.33
+          }
+        ]
+      }
+    },
+    "cytocortex_v13_dense": {
+      "params": 54614988,
+      "kv_bytes_per_tok": 4096,
+      "median_tok_per_sec": 116755.1,
+      "elapsed_sec": 872.6,
+      "best_val_ce": 4.9396,
+      "best_val_ppl": 139.72,
+      "final_ffn_active_rate": 1.0,
+      "extrapolation": {
+        "ctx_2048": {
+          "ce": 4.8704,
+          "ppl": 130.37
+        },
+        "ctx_4096": {
+          "ce": 4.9163,
+          "ppl": 136.5
+        },
+        "ctx_8192": {
+          "ce": 4.9044,
+          "ppl": 134.88
+        }
+      },
+      "curve": [
+        {
+          "step": 1,
+          "tokens": 131072,
+          "train_ce": 10.9299,
+          "val_ce": 10.9263,
+          "tok_s": 43223.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 50,
+          "tokens": 6553600,
+          "train_ce": 7.3552,
+          "val_ce": 7.4581,
+          "tok_s": 117085.4,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 100,
+          "tokens": 13107200,
+          "train_ce": 6.4703,
+          "val_ce": 6.5603,
+          "tok_s": 116581.2,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 150,
+          "tokens": 19660800,
+          "train_ce": 6.0234,
+          "val_ce": 6.1574,
+          "tok_s": 117033.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 200,
+          "tokens": 26214400,
+          "train_ce": 5.9881,
+          "val_ce": 5.8684,
+          "tok_s": 116917.3,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 250,
+          "tokens": 32768000,
+          "train_ce": 5.6051,
+          "val_ce": 5.6352,
+          "tok_s": 116496.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 300,
+          "tokens": 39321600,
+          "train_ce": 5.4486,
+          "val_ce": 5.467,
+          "tok_s": 116712.3,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 350,
+          "tokens": 45875200,
+          "train_ce": 5.2391,
+          "val_ce": 5.3464,
+          "tok_s": 116763.2,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 400,
+          "tokens": 52428800,
+          "train_ce": 5.29,
+          "val_ce": 5.2315,
+          "tok_s": 116545.1,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 450,
+          "tokens": 58982400,
+          "train_ce": 5.2488,
+          "val_ce": 5.1446,
+          "tok_s": 116662.5,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 500,
+          "tokens": 65536000,
+          "train_ce": 5.0007,
+          "val_ce": 5.0848,
+          "tok_s": 117041.8,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 550,
+          "tokens": 72089600,
+          "train_ce": 4.9878,
+          "val_ce": 5.0475,
+          "tok_s": 116787.6,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 600,
+          "tokens": 78643200,
+          "train_ce": 4.9753,
+          "val_ce": 5.0017,
+          "tok_s": 116020.0,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 650,
+          "tokens": 85196800,
+          "train_ce": 5.0639,
+          "val_ce": 4.9739,
+          "tok_s": 116510.3,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 700,
+          "tokens": 91750400,
+          "train_ce": 4.9511,
+          "val_ce": 4.9576,
+          "tok_s": 116781.1,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 750,
+          "tokens": 98304000,
+          "train_ce": 4.956,
+          "val_ce": 4.9449,
+          "tok_s": 116717.0,
+          "ffn_act": 1.0
+        },
+        {
+          "step": 763,
+          "tokens": 100007936,
+          "train_ce": 4.9608,
+          "val_ce": 4.9396,
+          "tok_s": 117032.8,
+          "ffn_act": 1.0
+        }
+      ]
+    },
+    "cytocortex_v2_random": {
+      "params": 54614988,
+      "kv_bytes_per_tok": 4096,
+      "median_tok_per_sec": 121033.1,
+      "elapsed_sec": 842.5,
+      "best_val_ce": 5.0719,
+      "best_val_ppl": 159.47,
+      "final_ffn_active_rate": 0.3981,
+      "extrapolation": {
+        "ctx_2048": {
+          "ce": 4.9978,
+          "ppl": 148.09
+        },
+        "ctx_4096": {
+          "ce": 5.0474,
+          "ppl": 155.61
+        },
+        "ctx_8192": {
+          "ce": 5.0372,
+          "ppl": 154.04
+        }
+      },
+      "curve": [
+        {
+          "step": 1,
+          "tokens": 131072,
+          "train_ce": 10.9302,
+          "val_ce": 10.9265,
+          "tok_s": 40841.2,
+          "ffn_act": 0.404
+        },
+        {
+          "step": 50,
+          "tokens": 6553600,
+          "train_ce": 7.3734,
+          "val_ce": 7.4779,
+          "tok_s": 121355.4,
+          "ffn_act": 0.398
+        },
+        {
+          "step": 100,
+          "tokens": 13107200,
+          "train_ce": 6.5029,
+          "val_ce": 6.5943,
+          "tok_s": 121489.8,
+          "ffn_act": 0.398
+        },
+        {
+          "step": 150,
+          "tokens": 19660800,
+          "train_ce": 6.0703,
+          "val_ce": 6.2121,
+          "tok_s": 121731.6,
+          "ffn_act": 0.403
+        },
+        {
+          "step": 200,
+          "tokens": 26214400,
+          "train_ce": 6.0484,
+          "val_ce": 5.9323,
+          "tok_s": 121115.4,
+          "ffn_act": 0.401
+        },
+        {
+          "step": 250,
+          "tokens": 32768000,
+          "train_ce": 5.6868,
+          "val_ce": 5.7191,
+          "tok_s": 121700.3,
+          "ffn_act": 0.401
+        },
+        {
+          "step": 300,
+          "tokens": 39321600,
+          "train_ce": 5.5423,
+          "val_ce": 5.5645,
+          "tok_s": 121044.4,
+          "ffn_act": 0.402
+        },
+        {
+          "step": 350,
+          "tokens": 45875200,
+          "train_ce": 5.3463,
+          "val_ce": 5.4509,
+          "tok_s": 121278.0,
+          "ffn_act": 0.398
+        },
+        {
+          "step": 400,
+          "tokens": 52428800,
+          "train_ce": 5.4081,
+          "val_ce": 5.3448,
+          "tok_s": 120837.0,
+          "ffn_act": 0.399
+        },
+        {
+          "step": 450,
+          "tokens": 58982400,
+          "train_ce": 5.3673,
+          "val_ce": 5.2643,
+          "tok_s": 121301.5,
+          "ffn_act": 0.401
+        },
+        {
+          "step": 500,
+          "tokens": 65536000,
+          "train_ce": 5.1217,
+          "val_ce": 5.2084,
+          "tok_s": 121317.4,
+          "ffn_act": 0.401
+        },
+        {
+          "step": 550,
+          "tokens": 72089600,
+          "train_ce": 5.1058,
+          "val_ce": 5.173,
+          "tok_s": 120276.5,
+          "ffn_act": 0.4
+        },
+        {
+          "step": 600,
+          "tokens": 78643200,
+          "train_ce": 5.104,
+          "val_ce": 5.1313,
+          "tok_s": 120783.8,
+          "ffn_act": 0.399
+        },
+        {
+          "step": 650,
+          "tokens": 85196800,
+          "train_ce": 5.1943,
+          "val_ce": 5.1056,
+          "tok_s": 121285.7,
+          "ffn_act": 0.396
+        },
+        {
+          "step": 700,
+          "tokens": 91750400,
+          "train_ce": 5.0832,
+          "val_ce": 5.0894,
+          "tok_s": 120968.3,
+          "ffn_act": 0.397
+        },
+        {
+          "step": 750,
+          "tokens": 98304000,
+          "train_ce": 5.0883,
+          "val_ce": 5.0772,
+          "tok_s": 121177.9,
+          "ffn_act": 0.398
+        },
+        {
+          "step": 763,
+          "tokens": 100007936,
+          "train_ce": 5.0885,
+          "val_ce": 5.0719,
+          "tok_s": 121009.5,
+          "ffn_act": 0.4
+        }
+      ]
+    }
+  }
+}

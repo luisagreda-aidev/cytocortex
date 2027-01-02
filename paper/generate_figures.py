@@ -876,6 +876,217 @@ def make_fig9():
     save_fig(fig, "fig9_scaling_50m_1.3b")
 
 
+# =============================================================================
+# FIG 10: EXP-P13 CytoCortex v2 Metabolic Shunt-Guided Conditional Computation
+# =============================================================================
+def make_fig10():
+    p13_dir = RES / "exp_p13_v2_metabolic"
+    race_p = p13_dir / "exp_p13_v2_race_summary.json"
+    bench_p = p13_dir / "v2_speed_bench.json"
+    if not (race_p.exists() and bench_p.exists()):
+        print("[SKIP] fig10_v2_metabolic_shunt (missing EXP-P13 JSONs)")
+        return
+
+    race = json.loads(race_p.read_text(encoding="utf-8"))
+    bench = json.loads(bench_p.read_text(encoding="utf-8"))
+    arms = race["arms"]
+
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(13.6, 9.2))
+    fig.suptitle(
+        "EXP-P13 (CytoCortex v2): Strictly Causal Metabolic Shunt-FFN Compaction on RTX 4090 & FineWeb-Edu",
+        fontsize=12.4, fontweight="bold", color=C_DARK, y=0.992,
+    )
+
+    # --- Panel (a): 4-Way Controlled FineWeb-Edu Validation Curves + 8K Extrapolation ---
+    arm_styles = [
+        ("transformer",          "Transformer (100% FFN, 40.9 MF/tok)",          C_ORANGE, "--", "s"),
+        ("cytocortex_v2_random", "CytoCortex v2 Random-Skip (40.0% FFN)",        C_PURPLE, "-.", "^"),
+        ("cytocortex_v2_shunt",  "CytoCortex v2 Shunt-FFN (43.3% FFN, 3.1x less)", C_GREEN, "-",  "o"),
+        ("cytocortex_v13_dense", "CytoCortex v1.3 Dense (100% FFN)",             C_BLUE,   "-",  "D"),
+    ]
+    for key, lbl, col, ls, mk in arm_styles:
+        if key not in arms:
+            continue
+        pts = [p for p in arms[key]["curve"] if p["tokens"] >= 5_000_000]
+        xs = [p["tokens"] / 1e6 for p in pts]
+        ys = [p["val_ce"] for p in pts]
+        lw = 2.6 if key == "cytocortex_v2_shunt" else 1.9
+        ax1.plot(xs, ys, color=col, linestyle=ls, marker=mk, markersize=4.4, lw=lw, label=lbl)
+
+    trf_v = arms["transformer"]["best_val_ce"]
+    v2s_v = arms["cytocortex_v2_shunt"]["best_val_ce"]
+    v2r_v = arms["cytocortex_v2_random"]["best_val_ce"]
+    v13_v = arms["cytocortex_v13_dense"]["best_val_ce"]
+    trf_8k = arms["transformer"]["extrapolation"]["ctx_8192"]["ppl"]
+    v2s_8k = arms["cytocortex_v2_shunt"]["extrapolation"]["ctx_8192"]["ppl"]
+    v2r_8k = arms["cytocortex_v2_random"]["extrapolation"]["ctx_8192"]["ppl"]
+    v13_8k = arms["cytocortex_v13_dense"]["extrapolation"]["ctx_8192"]["ppl"]
+
+    box_a = (
+        f"100M Val CE (PPL)   | 8K Extrap (4x)\n"
+        f"Trf    (100%): {trf_v:.3f} ({arms['transformer']['best_val_ppl']:5.1f}) | {trf_8k:5.1f} PPL\n"
+        f"v2 Rnd  (40%): {v2r_v:.3f} ({arms['cytocortex_v2_random']['best_val_ppl']:5.1f}) | {v2r_8k:5.1f} PPL\n"
+        f"v2 Shnt (43%): {v2s_v:.3f} ({arms['cytocortex_v2_shunt']['best_val_ppl']:5.1f}) | {v2s_8k:5.1f} PPL\n"
+        f"v1.3   (100%): {v13_v:.3f} ({arms['cytocortex_v13_dense']['best_val_ppl']:5.1f}) | {v13_8k:5.1f} PPL"
+    )
+    ax1.text(0.975, 0.965, box_a, transform=ax1.transAxes, ha="right", va="top",
+             fontsize=7.1, family="monospace", color=C_DARK,
+             bbox=dict(boxstyle="round,pad=0.35", fc="#F8FAFC", ec=C_GREEN, lw=1.0))
+    ax1.annotate(
+        f"v2 Shunt beats Random (-{v2r_v - v2s_v:.3f} CE)\n& crushes Trf (-{trf_v - v2s_v:.3f} CE) w/ 56.7% FFN OFF",
+        xy=(100.0, v2s_v), xytext=(44.0, 6.45),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.3),
+        fontsize=7.3, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec=C_GREEN, lw=0.9),
+    )
+    ax1.set_xlabel("FineWeb-Edu Tokens Seen (Millions, 54.6M params @ 2K ctx)")
+    ax1.set_ylabel("Held-Out Validation Cross-Entropy (nats)")
+    ax1.set_title("(a) EXP-P13b: Controlled 4-Way FineWeb-Edu Race (54.6M)")
+    ax1.set_xlim(4, 104)
+    ax1.set_ylim(4.80, 7.65)
+    ax1.legend(loc="lower left", fontsize=7.2, frameon=True)
+    ax1.grid(alpha=0.28)
+
+    # --- Panel (b): EXP-P13a Throughput & 32K Crossover vs FlashAttention-2 ---
+    wl = bench["workloads"]
+    ctxs = ["50m_2k_B8", "50m_16k_B1_ckpt", "50m_32k_B1_ckpt"]
+    ctx_lbls = ["2K (B=8)", "16K (B=1, ckpt)", "32K (B=1, ckpt)"]
+    x2 = np.arange(len(ctxs))
+    w2 = 0.25
+    trf_tps = [wl[c]["transformer"]["tok_per_sec"] / 1e3 for c in ctxs]
+    v13_tps = [wl[c]["cytocortex_v13_dense"]["tok_per_sec"] / 1e3 for c in ctxs]
+    v2_tps  = [wl[c]["cytocortex_v2_rho35"]["tok_per_sec"] / 1e3 for c in ctxs]
+
+    b1 = ax2.bar(x2 - w2, trf_tps, width=w2, color=C_ORANGE, edgecolor=C_DARK, lw=0.8, label="Transformer (Flash-SDPA, 40.9 MF/tok)")
+    b2 = ax2.bar(x2,      v13_tps, width=w2, color=C_BLUE,   edgecolor=C_DARK, lw=0.8, label="CytoCortex v1.3 Dense (29.9 MF/tok)")
+    b3 = ax2.bar(x2 + w2, v2_tps,  width=w2, color=C_GREEN,  edgecolor=C_DARK, lw=0.8, label="CytoCortex v2 Shunt ρ=0.35 (9.7 MF/tok)")
+    for bars, col in ((b1, C_ORANGE), (b2, C_BLUE), (b3, "#065F46")):
+        for rect in bars:
+            h = rect.get_height()
+            ax2.text(rect.get_x() + rect.get_width() / 2, h + 2.2, f"{h:.1f}k",
+                     ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=col)
+
+    ratio_32k = wl["50m_32k_B1_ckpt"]["cytocortex_v2_rho35"]["vs_trf_ratio"]
+    ax2.annotate(
+        f"32K WALL-CLOCK CROSSOVER!\n{v2_tps[2]:.1f}k vs {trf_tps[2]:.1f}k tok/s ({ratio_32k:.3f}x Trf)\n4.24x fewer FFN FLOPs · 4x less KV",
+        xy=(2 + w2, v2_tps[2] + 6), xytext=(1.02, 128),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.4),
+        fontsize=7.3, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#ECFDF5", ec=C_GREEN, lw=1.0),
+    )
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(ctx_lbls, fontsize=8.4)
+    ax2.set_ylim(0, 182)
+    ax2.set_ylabel("Training Throughput (k tok/s, RTX 4090 BF16)")
+    ax2.set_title("(b) EXP-P13a: Context Scaling & 32K FlashAttention-2 Crossover")
+    ax2.legend(loc="upper right", fontsize=7.1, frameon=True)
+    ax2.grid(axis="y", alpha=0.28)
+
+    # --- Panel (c): Token-Level Linguistic Routing Audit (Forward-Branching Launchpad Law) ---
+    ti = arms["cytocortex_v2_shunt"]["token_interpretability"]
+    cats = ti["category_ffn_active_rates"]
+    cat_order = [
+        ("punctuation",  "Punctuation\n(., ↵)"),
+        ("numbers",      "Numbers\n(digits)"),
+        ("stopwords",    "Function / Stop\n(The, of, is)"),
+        ("capitalized",  "Capitalized /\nEntity Starts"),
+        ("content_long", "Long Content\n(≥6 chars)"),
+    ]
+    c_lbls = [lbl for _, lbl in cat_order]
+    c_vals = [cats[k] * 100.0 for k, _ in cat_order]
+    c_cols = [C_GREEN, C_GREEN, C_SKY, C_BLUE, C_GRAY]
+    x3 = np.arange(len(c_lbls))
+    bars3 = ax3.bar(x3, c_vals, width=0.58, color=c_cols, edgecolor=C_DARK, lw=0.85)
+    mean_pct = ti["mean_ffn_active_rate"] * 100.0
+    ax3.axhline(mean_pct, color=C_ORANGE, ls="--", lw=1.35, label=f"Mean FFN active ({mean_pct:.1f}%)")
+    for rect, val in zip(bars3, c_vals):
+        ax3.text(rect.get_x() + rect.get_width() / 2, val + 1.1, f"{val:.1f}%",
+                 ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=C_DARK)
+
+    law_box = (
+        f"Discovered Launchpad Law:\n"
+        f"r(incoming NLL $x_t$, FFN) = {ti['pearson_nll_vs_ffn_act']:+.3f}\n"
+        f"r(next-tok NLL $x_{{t+1}}$, FFN) = {ti['pearson_next_nll_vs_ffn_act']:+.3f}\n"
+        f"Skips {100.0 - cats['content_long']*100:.1f}% of long content words!\n"
+        f"Fires FFN at forward-branching\n"
+        f"launchpads (., The, of, digits, Dar-)"
+    )
+    ax3.text(0.975, 0.96, law_box, transform=ax3.transAxes, ha="right", va="top",
+             fontsize=7.2, color=C_DARK,
+             bbox=dict(boxstyle="round,pad=0.32", fc="#FFFBEB", ec=C_YELLOW, lw=0.95))
+    ax3.set_xticks(x3)
+    ax3.set_xticklabels(c_lbls, fontsize=7.9)
+    ax3.set_ylim(0, 74)
+    ax3.set_ylabel("Mean SwiGLU FFN Activation Rate Across Layers (%)")
+    ax3.set_title("(c) Mechanistic Interpretability: Causal FFN Routing by Token Class")
+    ax3.legend(loc="lower left", fontsize=7.5, frameon=True)
+    ax3.grid(axis="y", alpha=0.28)
+
+    # --- Panel (d): Real FineWeb-Edu Excerpt Color-Coded by Learned Causal FFN Activation ---
+    ax4.set_xlim(0, 1.0)
+    ax4.set_ylim(0, 1.0)
+    ax4.axis("off")
+    ax4.set_title("(d) Live FineWeb-Edu Excerpt Colored by Learned Causal FFN Usage", pad=8)
+
+    # Background parchment frame
+    ax4.add_patch(FancyBboxPatch((0.01, 0.17), 0.98, 0.79, boxstyle="round,pad=0.01,rounding_size=0.025",
+                                 facecolor="#F8FAFC", edgecolor="#CBD5E1", linewidth=1.1))
+
+    toks = ti.get("sample_paragraph_96tok", [])
+    cmap = plt.cm.Greens
+    cx, cy = 0.032, 0.90
+    line_h = 0.088
+    prev_repl = False
+    for item in toks:
+        raw = item["tok"]
+        if "\ufffd" in raw:
+            if prev_repl:
+                continue
+            txt = "'"
+            prev_repl = True
+        else:
+            prev_repl = False
+            txt = raw.replace("\n", "↵").strip() or "↵"
+        if len(txt) > 14:
+            txt = txt[:13] + "…"
+        frac = float(item["ffn_frac"])
+        pill_w = max(0.034, 0.0126 * len(txt) + 0.020)
+        if cx + pill_w > 0.968:
+            cx = 0.032
+            cy -= line_h
+            if cy < 0.21:
+                break
+        if frac >= 0.45:
+            fc = cmap(min(0.88, 0.25 + 0.72 * frac))
+            ec = "#065F46"
+            tc = "white" if frac >= 0.65 else "#052E16"
+        else:
+            fc = "#E5E7EB" if frac <= 0.18 else "#D1FAE5"
+            ec = "#9CA3AF" if frac <= 0.18 else "#6EE7B7"
+            tc = "#374151" if frac <= 0.18 else "#065F46"
+        ax4.add_patch(FancyBboxPatch((cx, cy - 0.027), pill_w - 0.006, 0.054,
+                                     boxstyle="round,pad=0.004,rounding_size=0.012",
+                                     facecolor=fc, edgecolor=ec, linewidth=0.75))
+        ax4.text(cx + (pill_w - 0.006) / 2, cy, txt, ha="center", va="center",
+                 fontsize=7.2, family="monospace", fontweight=("bold" if frac >= 0.55 else "normal"), color=tc)
+        cx += pill_w + 0.004
+
+    # Clean 2x2 legend grid below parchment frame (zero overlap!)
+    leg_items = [
+        (0.03, 0.088, "#E5E7EB", "#9CA3AF", "0–18% active (Skipped: 0 SwiGLU FLOPs)"),
+        (0.52, 0.088, "#D1FAE5", "#6EE7B7", "19–44% active (Light FFN)"),
+        (0.03, 0.020, cmap(0.62), "#065F46", "45–64% active (Forward Launchpad)"),
+        (0.52, 0.020, cmap(0.86), "#065F46", "65–100% active (Heavy System-2 FFN)"),
+    ]
+    for lx, ly, fc, ec, lbl in leg_items:
+        ax4.add_patch(FancyBboxPatch((lx, ly), 0.036, 0.044, boxstyle="round,pad=0.003,rounding_size=0.008",
+                                     facecolor=fc, edgecolor=ec, linewidth=0.85))
+        ax4.text(lx + 0.048, ly + 0.022, lbl, ha="left", va="center", fontsize=7.5, color=C_DARK)
+
+    fig.tight_layout(rect=[0, 0, 1, 0.968], pad=1.25)
+    save_fig(fig, "fig10_v2_metabolic_shunt")
+
+
 def main():
     make_fig1()
     make_fig2()
@@ -886,6 +1097,7 @@ def main():
     make_fig7()
     make_fig8()
     make_fig9()
+    make_fig10()
 
 
 if __name__ == "__main__":

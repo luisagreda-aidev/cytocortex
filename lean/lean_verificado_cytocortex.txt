@@ -1,9 +1,9 @@
 Module: CytoCortex.lean
 Compiler: Lean 4.36.0 (bare kernel, 0 Mathlib)
 ExitCode: 0
-DeclaredTheorems: 63
+DeclaredTheorems: 71
 ZeroSorry: True | ZeroNativeDecide: True | ZeroWarnings: True
-NegativeControlsRejected: 6/6
+NegativeControlsRejected: 7/7
 --- Negative Controls ---
   NegControl_CytoCortex_1.lean: exit=1 rejected=True
   NegControl_CytoCortex_2.lean: exit=1 rejected=True
@@ -11,6 +11,7 @@ NegativeControlsRejected: 6/6
   NegControl_CytoCortex_4.lean: exit=1 rejected=True
   NegControl_CytoCortex_5.lean: exit=1 rejected=True
   NegControl_CytoCortex_6.lean: exit=1 rejected=True
+  NegControl_CytoCortex_7.lean: exit=1 rejected=True
 --- Axiom Audit Output ---
 'CytoCortex.int_sq_nonneg' depends on axioms: [propext, Quot.sound]
 'CytoCortex.dendron_nonmonotonic_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -47,3 +48,11 @@ NegativeControlsRejected: 6/6
 'CytoCortex.episodic_bank_disabled_restores_base' does not depend on any axioms
 'CytoCortex.episodic_bank_per_query_zero_forgetting' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CytoCortex.cytocortex_v11_unified_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CytoCortex.causal_prefix_score_invariant' does not depend on any axioms
+'CytoCortex.metabolic_shunt_strict_causality' does not depend on any axioms
+'CytoCortex.metabolic_skipped_token_zero_ffn_flops' depends on axioms: [propext, Quot.sound]
+'CytoCortex.metabolic_skipped_token_preserves_astro_residual' depends on axioms: [propext, Quot.sound]
+'CytoCortex.metabolic_compaction_exact_equiv' depends on axioms: [propext]
+'CytoCortex.metabolic_seq_flops_exact_formula' depends on axioms: [propext]
+'CytoCortex.metabolic_strict_flop_speedup' depends on axioms: [propext, Quot.sound]
+'CytoCortex.cytocortex_v2_metabolic_soundness' depends on axioms: [propext, Quot.sound]

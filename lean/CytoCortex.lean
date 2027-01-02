@@ -731,6 +731,123 @@ theorem cytocortex_v11_unified_soundness
    episodic_bank_disabled_restores_base sys oldSlot x n,
    episodic_bank_per_query_zero_forgetting sys true oldSlot newSlot hne dW x n⟩
 
+-- ============================================================================
+-- PILLAR 9 (v2.0): METABOLIC SHUNT-GUIDED CONDITIONAL COMPUTATION
+--                  (STRICT CAUSALITY, EXACT COMPACTION & ATP FLOP SAVINGS)
+-- ============================================================================
+
+/-- Strictly causal metabolic FFN gate: activates iff causal surprise exceeds threshold tau. -/
+def metabolicActive (score tau : Int) : Bool := decide (tau < score)
+
+/-- Masked dense FFN evaluation (evaluates ffn on every token then multiplies by 0/1 gate). -/
+def denseMaskedFFN (score tau x astro ffnVal : Int) : Int :=
+  x + astro + (if metabolicActive score tau then ffnVal else 0)
+
+/-- Physically compacted sparse FFN evaluation (only invokes ffnVal when active). -/
+def compactedSparseFFN (score tau x astro : Int) (ffnFn : Int → Int) : Int :=
+  if metabolicActive score tau then x + astro + ffnFn x else x + astro
+
+/-- Per-token FLOP accounting: skipped tokens incur strictly 0 dense SwiGLU FLOPs. -/
+def metabolicTokenFlops (score tau : Int) (denseFlops astroFlops : Nat) : Nat :=
+  if metabolicActive score tau then denseFlops + astroFlops else astroFlops
+
+/-- Prefix-causal surprise accumulator depending ONLY on indices j <= t. -/
+def causalPrefixScore (feat : Nat → Int) : Nat → Int
+  | 0 => feat 0
+  | t + 1 => causalPrefixScore feat t + feat (t + 1)
+
+theorem causal_prefix_score_invariant
+    (fA fB : Nat → Int) (t : Nat) (hpref : ∀ j, j ≤ t → fA j = fB j) :
+    causalPrefixScore fA t = causalPrefixScore fB t := by
+  induction t with
+  | zero =>
+    unfold causalPrefixScore
+    exact hpref 0 (Nat.le_refl 0)
+  | succ k ih =>
+    unfold causalPrefixScore
+    have hk : causalPrefixScore fA k = causalPrefixScore fB k :=
+      ih (fun j hj => hpref j (Nat.le_trans hj (Nat.le_succ k)))
+    have hlast : fA (k + 1) = fB (k + 1) := hpref (k + 1) (Nat.le_refl (k + 1))
+    rw [hk, hlast]
+
+theorem metabolic_shunt_strict_causality
+    (fA fB : Nat → Int) (t : Nat) (tau x astro : Int) (ffnFn : Int → Int)
+    (hpref : ∀ j, j ≤ t → fA j = fB j) :
+    compactedSparseFFN (causalPrefixScore fA t) tau x astro ffnFn =
+      compactedSparseFFN (causalPrefixScore fB t) tau x astro ffnFn := by
+  rw [causal_prefix_score_invariant fA fB t hpref]
+
+theorem metabolic_skipped_token_zero_ffn_flops
+    (score tau : Int) (denseFlops astroFlops : Nat) (hskip : score ≤ tau) :
+    metabolicTokenFlops score tau denseFlops astroFlops = astroFlops := by
+  unfold metabolicTokenFlops metabolicActive
+  have hnot : ¬ (tau < score) := by omega
+  simp [hnot]
+
+theorem metabolic_skipped_token_preserves_astro_residual
+    (score tau x astro : Int) (ffnFn : Int → Int) (hskip : score ≤ tau) :
+    compactedSparseFFN score tau x astro ffnFn = x + astro := by
+  unfold compactedSparseFFN metabolicActive
+  have hnot : ¬ (tau < score) := by omega
+  simp [hnot]
+
+theorem metabolic_compaction_exact_equiv
+    (score tau x astro : Int) (ffnFn : Int → Int) :
+    compactedSparseFFN score tau x astro ffnFn = denseMaskedFFN score tau x astro (ffnFn x) := by
+  unfold compactedSparseFFN denseMaskedFFN
+  cases metabolicActive score tau <;> simp
+
+/-- Exact total FLOPs over a sequence of length T with k active tokens (k <= T). -/
+def seqActiveCount (scores : Nat → Int) (tau : Int) : Nat → Nat
+  | 0 => 0
+  | n + 1 => seqActiveCount scores tau n + (if metabolicActive (scores n) tau then 1 else 0)
+
+def seqMetabolicFlops (scores : Nat → Int) (tau : Int) (denseFlops astroFlops : Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => seqMetabolicFlops scores tau denseFlops astroFlops n +
+               metabolicTokenFlops (scores n) tau denseFlops astroFlops
+
+theorem metabolic_seq_flops_exact_formula
+    (scores : Nat → Int) (tau : Int) (denseFlops astroFlops T : Nat) :
+    seqMetabolicFlops scores tau denseFlops astroFlops T =
+      seqActiveCount scores tau T * denseFlops + T * astroFlops := by
+  induction T with
+  | zero => simp [seqMetabolicFlops, seqActiveCount]
+  | succ n ih =>
+    unfold seqMetabolicFlops seqActiveCount metabolicTokenFlops
+    rw [ih]
+    cases metabolicActive (scores n) tau
+    · simp [Nat.add_mul, Nat.add_assoc, Nat.add_comm]
+    · simp [Nat.add_mul, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+
+theorem metabolic_strict_flop_speedup
+    (k T denseFlops astroFlops : Nat) (hlt : k < T) (hd : 0 < denseFlops) :
+    k * denseFlops + T * astroFlops < T * (denseFlops + astroFlops) := by
+  rw [Nat.mul_add]
+  have hmul : k * denseFlops < T * denseFlops := Nat.mul_lt_mul_of_pos_right hlt hd
+  omega
+
+theorem cytocortex_v2_metabolic_soundness
+    (S lam beta ksq v k_vec : Q)
+    (fA fB : Nat → Int) (t : Nat) (hpref : ∀ j, j ≤ t → fA j = fB j)
+    (raw gammaOcc occ hi score tau x astro : Int)
+    (hdom : raw ≤ gammaOcc * occ) (hskip : score ≤ tau)
+    (ffnFn : Int → Int) (denseFlops astroFlops activeK seqT : Nat)
+    (hlt : activeK < seqT) (hd : 0 < denseFlops) :
+    (shuntDeltaUpdate S lam beta Q.zero ksq v k_vec ≈ S) ∧
+    (clampGate 0 hi (raw - gammaOcc * occ) = 0) ∧
+    (compactedSparseFFN (causalPrefixScore fA t) tau x astro ffnFn =
+      compactedSparseFFN (causalPrefixScore fB t) tau x astro ffnFn) ∧
+    (compactedSparseFFN score tau x astro ffnFn = denseMaskedFFN score tau x astro (ffnFn x)) ∧
+    (metabolicTokenFlops score tau denseFlops astroFlops = astroFlops) ∧
+    (activeK * denseFlops + seqT * astroFlops < seqT * (denseFlops + astroFlops)) :=
+  ⟨shunt_filler_state_invariant S lam beta ksq v k_vec,
+   metaplastic_occupied_key_exact_veto raw gammaOcc occ hi hdom,
+   metabolic_shunt_strict_causality fA fB t tau x astro ffnFn hpref,
+   metabolic_compaction_exact_equiv score tau x astro ffnFn,
+   metabolic_skipped_token_zero_ffn_flops score tau denseFlops astroFlops hskip,
+   metabolic_strict_flop_speedup activeK seqT denseFlops astroFlops hlt hd⟩
+
 end CytoCortex
 
 #print axioms CytoCortex.int_sq_nonneg
@@ -768,3 +885,11 @@ end CytoCortex
 #print axioms CytoCortex.episodic_bank_disabled_restores_base
 #print axioms CytoCortex.episodic_bank_per_query_zero_forgetting
 #print axioms CytoCortex.cytocortex_v11_unified_soundness
+#print axioms CytoCortex.causal_prefix_score_invariant
+#print axioms CytoCortex.metabolic_shunt_strict_causality
+#print axioms CytoCortex.metabolic_skipped_token_zero_ffn_flops
+#print axioms CytoCortex.metabolic_skipped_token_preserves_astro_residual
+#print axioms CytoCortex.metabolic_compaction_exact_equiv
+#print axioms CytoCortex.metabolic_seq_flops_exact_formula
+#print axioms CytoCortex.metabolic_strict_flop_speedup
+#print axioms CytoCortex.cytocortex_v2_metabolic_soundness

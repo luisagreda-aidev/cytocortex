@@ -1,0 +1,266 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.8.0+cu128",
+  "workloads": {
+    "50m_2k_B8": {
+      "transformer": {
+        "params": 54600192,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 160760.2,
+        "peak_vram_gb": 13.72,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 40.89,
+        "vs_trf_ratio": 1.0,
+        "vs_v13_ratio": 1.526
+      },
+      "cytocortex_v13_dense": {
+        "params": 54614988,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 105347.0,
+        "peak_vram_gb": 16.19,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 29.88,
+        "vs_trf_ratio": 0.655,
+        "vs_v13_ratio": 1.0
+      },
+      "cytocortex_v2_rho50": {
+        "params": 54619104,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 105510.1,
+        "peak_vram_gb": 16.29,
+        "actual_ffn_active_rate": 0.513,
+        "ffn_mflops_per_tok_fwd": 15.33,
+        "vs_trf_ratio": 0.656,
+        "vs_v13_ratio": 1.002
+      },
+      "cytocortex_v2_rho35": {
+        "params": 54619104,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 106361.7,
+        "peak_vram_gb": 15.89,
+        "actual_ffn_active_rate": 0.328,
+        "ffn_mflops_per_tok_fwd": 9.8,
+        "vs_trf_ratio": 0.662,
+        "vs_v13_ratio": 1.01
+      },
+      "cytocortex_v2_rho35_wide1.5x": {
+        "params": 61696992,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 104105.3,
+        "peak_vram_gb": 16.27,
+        "actual_ffn_active_rate": 0.338,
+        "ffn_mflops_per_tok_fwd": 14.9,
+        "vs_trf_ratio": 0.648,
+        "vs_v13_ratio": 0.988
+      }
+    },
+    "150m_2k_B4_ckpt": {
+      "transformer": {
+        "params": 141282048,
+        "kv_bytes_per_tok": 36864,
+        "tok_per_sec": 54280.2,
+        "peak_vram_gb": 6.71,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 148.64,
+        "vs_trf_ratio": 1.0,
+        "vs_v13_ratio": 1.565
+      },
+      "cytocortex_v13_dense": {
+        "params": 141687690,
+        "kv_bytes_per_tok": 9216,
+        "tok_per_sec": 34694.0,
+        "peak_vram_gb": 6.84,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 113.25,
+        "vs_trf_ratio": 0.639,
+        "vs_v13_ratio": 1.0
+      },
+      "cytocortex_v2_rho50": {
+        "params": 141696936,
+        "kv_bytes_per_tok": 9216,
+        "tok_per_sec": 32779.7,
+        "peak_vram_gb": 6.75,
+        "actual_ffn_active_rate": 0.512,
+        "ffn_mflops_per_tok_fwd": 57.94,
+        "vs_trf_ratio": 0.604,
+        "vs_v13_ratio": 0.945
+      },
+      "cytocortex_v2_rho35": {
+        "params": 141696936,
+        "kv_bytes_per_tok": 9216,
+        "tok_per_sec": 33745.2,
+        "peak_vram_gb": 7.29,
+        "actual_ffn_active_rate": 0.35,
+        "ffn_mflops_per_tok_fwd": 39.69,
+        "vs_trf_ratio": 0.622,
+        "vs_v13_ratio": 0.973
+      },
+      "cytocortex_v2_rho35_wide1.5x": {
+        "params": 170008488,
+        "kv_bytes_per_tok": 9216,
+        "tok_per_sec": 31941.9,
+        "peak_vram_gb": 6.97,
+        "actual_ffn_active_rate": 0.349,
+        "ffn_mflops_per_tok_fwd": 59.29,
+        "vs_trf_ratio": 0.588,
+        "vs_v13_ratio": 0.921
+      }
+    },
+    "350m_2k_B2_ckpt": {
+      "transformer": {
+        "params": 355640320,
+        "kv_bytes_per_tok": 81920,
+        "tok_per_sec": 15389.7,
+        "peak_vram_gb": 6.81,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 440.4,
+        "vs_trf_ratio": 1.0,
+        "vs_v13_ratio": 1.301
+      },
+      "cytocortex_v13_dense": {
+        "params": 356808512,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 11825.1,
+        "peak_vram_gb": 10.28,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 330.3,
+        "vs_trf_ratio": 0.768,
+        "vs_v13_ratio": 1.0
+      },
+      "cytocortex_v2_rho50": {
+        "params": 356829044,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 10329.0,
+        "peak_vram_gb": 9.07,
+        "actual_ffn_active_rate": 0.517,
+        "ffn_mflops_per_tok_fwd": 170.88,
+        "vs_trf_ratio": 0.671,
+        "vs_v13_ratio": 0.873
+      },
+      "cytocortex_v2_rho35": {
+        "params": 356829044,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 10489.6,
+        "peak_vram_gb": 9.28,
+        "actual_ffn_active_rate": 0.351,
+        "ffn_mflops_per_tok_fwd": 115.84,
+        "vs_trf_ratio": 0.682,
+        "vs_v13_ratio": 0.887
+      },
+      "cytocortex_v2_rho35_wide1.5x": {
+        "params": 439404404,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 9738.8,
+        "peak_vram_gb": 8.78,
+        "actual_ffn_active_rate": 0.359,
+        "ffn_mflops_per_tok_fwd": 178.07,
+        "vs_trf_ratio": 0.633,
+        "vs_v13_ratio": 0.824
+      }
+    },
+    "50m_16k_B1_ckpt": {
+      "transformer": {
+        "params": 54600192,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 92580.2,
+        "peak_vram_gb": 12.74,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 40.89,
+        "vs_trf_ratio": 1.0,
+        "vs_v13_ratio": 1.152
+      },
+      "cytocortex_v13_dense": {
+        "params": 54614988,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 80364.9,
+        "peak_vram_gb": 11.15,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 29.88,
+        "vs_trf_ratio": 0.868,
+        "vs_v13_ratio": 1.0
+      },
+      "cytocortex_v2_rho50": {
+        "params": 54619104,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 77884.3,
+        "peak_vram_gb": 10.88,
+        "actual_ffn_active_rate": 0.515,
+        "ffn_mflops_per_tok_fwd": 15.4,
+        "vs_trf_ratio": 0.841,
+        "vs_v13_ratio": 0.969
+      },
+      "cytocortex_v2_rho35": {
+        "params": 54619104,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 78483.0,
+        "peak_vram_gb": 11.04,
+        "actual_ffn_active_rate": 0.33,
+        "ffn_mflops_per_tok_fwd": 9.87,
+        "vs_trf_ratio": 0.848,
+        "vs_v13_ratio": 0.977
+      },
+      "cytocortex_v2_rho35_wide1.5x": {
+        "params": 61696992,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 78902.5,
+        "peak_vram_gb": 10.94,
+        "actual_ffn_active_rate": 0.339,
+        "ffn_mflops_per_tok_fwd": 14.93,
+        "vs_trf_ratio": 0.852,
+        "vs_v13_ratio": 0.982
+      }
+    },
+    "50m_32k_B1_ckpt": {
+      "transformer": {
+        "params": 54600192,
+        "kv_bytes_per_tok": 16384,
+        "tok_per_sec": 69527.5,
+        "peak_vram_gb": 12.8,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 40.89,
+        "vs_trf_ratio": 1.0,
+        "vs_v13_ratio": 0.978
+      },
+      "cytocortex_v13_dense": {
+        "params": 54614988,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 71090.4,
+        "peak_vram_gb": 12.74,
+        "actual_ffn_active_rate": 1.0,
+        "ffn_mflops_per_tok_fwd": 29.88,
+        "vs_trf_ratio": 1.022,
+        "vs_v13_ratio": 1.0
+      },
+      "cytocortex_v2_rho50": {
+        "params": 54619104,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 72200.4,
+        "peak_vram_gb": 12.71,
+        "actual_ffn_active_rate": 0.514,
+        "ffn_mflops_per_tok_fwd": 15.35,
+        "vs_trf_ratio": 1.038,
+        "vs_v13_ratio": 1.016
+      },
+      "cytocortex_v2_rho35": {
+        "params": 54619104,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 72976.6,
+        "peak_vram_gb": 12.88,
+        "actual_ffn_active_rate": 0.323,
+        "ffn_mflops_per_tok_fwd": 9.65,
+        "vs_trf_ratio": 1.05,
+        "vs_v13_ratio": 1.027
+      },
+      "cytocortex_v2_rho35_wide1.5x": {
+        "params": 61696992,
+        "kv_bytes_per_tok": 4096,
+        "tok_per_sec": 72318.0,
+        "peak_vram_gb": 12.6,
+        "actual_ffn_active_rate": 0.33,
+        "ffn_mflops_per_tok_fwd": 14.53,
+        "vs_trf_ratio": 1.04,
+        "vs_v13_ratio": 1.017
+      }
+    }
+  }
+}

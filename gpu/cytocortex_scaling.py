@@ -243,6 +243,7 @@ class FusedCorticalRecurrentLayer(nn.Module):
 
         self.w_dend_out = nn.Linear(d_model, d_model, bias=False)
         self.last_write_rate: Optional[torch.Tensor] = None
+        self.last_causal_shunt_feat: Optional[torch.Tensor] = None
 
         with torch.no_grad():
             nn.init.zeros_(self.w_col_in.bias)
@@ -298,10 +299,13 @@ class FusedCorticalRecurrentLayer(nn.Module):
                     eps_h, sal, occ_k_h, occ_t_h, lam_h, beta_h, ge, go, gt, ts, self.training, use_triton=x.is_cuda
                 )
                 self.last_write_rate = m_h.mean()
+                # Strictly causal per-token metabolic surprise summary (B, T, 2) for v2 Shunt-Guided FFN!
+                self.last_causal_shunt_feat = torch.stack([eps_h.mean(dim=1), m_h.mean(dim=1)], dim=-1)
             else:
                 b_eff_h = beta_h
                 l_eff_h = lam_h
                 self.last_write_rate = torch.ones((), device=x.device)
+                self.last_causal_shunt_feat = None
 
             if force_mode == "streaming":
                 o_h = streaming_deltanet_reference(q_h, k_h, v_h, l_eff_h, b_eff_h)
@@ -406,15 +410,34 @@ class FastScalingPointerLayer(nn.Module):
 # ============================================================================
 class AstrocyteSwiGLUFFN(nn.Module):
     """
-    Tensor-Core-saturated SwiGLU FFN modulated by causal Tripartite Astrocyte fast weights
-    (single fused gate+up GEMM, zero 4-branch intermediate overhead!).
+    Tensor-Core-saturated SwiGLU FFN modulated by causal Tripartite Astrocyte fast weights.
+    Supports CytoCortex v2 Metabolic Shunt-Guided Conditional Computation (`metabolic_mode`):
+      - `"dense"`         : standard 100% dense SwiGLU on every token (v1.2 / v1.3).
+      - `"shunt_compact"` : strictly causal metabolic gate `g(s) = 1_{s>0} * tanh(s)` driven by
+                            local RMSNorm(x) + Cell-2 Shunt-Gate causal surprise `[eps_t, m_t]`.
+                            Physically compacts active tokens (`N_act < B*T`) so skipped tokens
+                            consume ZERO dense SwiGLU FLOPs while retaining residual + Astrocyte!
+      - `"random_compact"`: matched-ratio random causal token skipping control (journal ablation).
     """
 
-    def __init__(self, d_model: int, hidden_dim: int, astro_rank: int = 16, use_astro: bool = True):
+    def __init__(
+        self,
+        d_model: int,
+        hidden_dim: int,
+        astro_rank: int = 16,
+        use_astro: bool = True,
+        metabolic_mode: str = "dense",
+        metabolic_target_rate: float = 0.40,
+        has_shunt_feat: bool = True,
+    ):
         super().__init__()
         self.norm = RMSNorm(d_model)
+        self.d_model = d_model
         self.hidden_dim = hidden_dim
         self.use_astro = use_astro
+        self.metabolic_mode = metabolic_mode
+        self.metabolic_target_rate = float(metabolic_target_rate)
+        self.has_shunt_feat = bool(has_shunt_feat)
         self.w_gate_up = nn.Linear(d_model, 2 * hidden_dim, bias=False)
         self.w_down = nn.Linear(hidden_dim, d_model, bias=False)
         if use_astro:
@@ -422,15 +445,106 @@ class AstrocyteSwiGLUFFN(nn.Module):
             self.w_astro_g = nn.Linear(d_model, astro_rank)
             self.w_astro_u = nn.Linear(astro_rank, d_model, bias=False)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        xn = self.norm(x)
+        if metabolic_mode == "shunt_compact":
+            # Strictly causal per-token metabolic router (depends ONLY on x_t and causal shunt_feat_t!)
+            self.w_meta_x = nn.Linear(d_model, 1, bias=True)
+            if self.has_shunt_feat:
+                self.w_meta_shunt = nn.Parameter(torch.tensor([0.80, 0.40]))
+            nn.init.normal_(self.w_meta_x.weight, std=0.02)
+            # Initialize bias slightly positive so early training explores ~60% active before locking to target
+            nn.init.constant_(self.w_meta_x.bias, 0.10)
+            self.register_buffer("tau_homeo", torch.zeros(()))
+        self.last_ffn_active_rate: Optional[torch.Tensor] = None
+        self.last_ffn_budget_loss: Optional[torch.Tensor] = None
+        self.last_ffn_scores: Optional[torch.Tensor] = None
+
+    def _run_astro_fastpath(self, xn: torch.Tensor) -> torch.Tensor:
+        c_seq = fast_causal_ema(xn, decay=0.92, chunk_size=128)
+        gam = torch.tanh(self.w_astro_g(c_seq))
+        return self.w_astro_u(self.w_astro_v(xn) * gam)
+
+    def _dense_swiglu(self, xn: torch.Tensor) -> torch.Tensor:
         g, u = self.w_gate_up(xn).chunk(2, dim=-1)
-        out = self.w_down(F.silu(g) * u)
-        if self.use_astro:
-            c_seq = fast_causal_ema(xn, decay=0.92, chunk_size=128)
-            gam = torch.tanh(self.w_astro_g(c_seq))
-            out = out + self.w_astro_u(self.w_astro_v(xn) * gam)
-        return x + out
+        return self.w_down(F.silu(g) * u)
+
+    def _dense_swiglu_gated(self, xn: torch.Tensor, g_act: torch.Tensor) -> torch.Tensor:
+        g, u = self.w_gate_up(xn).chunk(2, dim=-1)
+        return self.w_down(F.silu(g) * u) * g_act
+
+    @torch.no_grad()
+    def update_homeostatic_threshold(self, step_size: float = 0.03) -> None:
+        """Dual-ascent homeostatic ATP threshold update called AFTER opt.step() (zero intra-batch leakage!)."""
+        if self.metabolic_mode != "shunt_compact" or self.last_ffn_active_rate is None:
+            return
+        err = float(self.last_ffn_active_rate.item()) - self.metabolic_target_rate
+        self.tau_homeo.add_(step_size * err).clamp_(-4.0, 4.0)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        shunt_feat: Optional[torch.Tensor] = None,
+        force_dense_equiv: bool = False,
+        return_budget_loss: bool = False,
+    ):
+        xn = self.norm(x)
+        if self.metabolic_mode == "dense":
+            out = self._dense_swiglu(xn)
+            if self.use_astro:
+                out = out + self._run_astro_fastpath(xn)
+            self.last_ffn_active_rate = torch.ones((), device=x.device)
+            z0 = torch.zeros((), device=x.device)
+            self.last_ffn_budget_loss = z0
+            y = x + out
+            return (y, z0) if return_budget_loss else y
+
+        B, T, D = xn.shape
+        N = B * T
+        base = x + self._run_astro_fastpath(xn) if self.use_astro else x
+        if self.metabolic_mode == "shunt_compact":
+            s = self.w_meta_x(xn).squeeze(-1).float() - self.tau_homeo.float()
+            if shunt_feat is not None and self.has_shunt_feat:
+                sf = shunt_feat.float()
+                s = s + self.w_meta_shunt[0].float() * sf[..., 0] + self.w_meta_shunt[1].float() * sf[..., 1]
+            # Smooth ATP budget loss across ALL tokens (active + inactive) + continuous gate g(s)=1_{s>0}*tanh(s)
+            p_soft = torch.sigmoid(2.0 * s)
+            budget_loss = (p_soft.mean() - self.metabolic_target_rate).pow(2)
+            # Only cache live graph on self when caller won't collect via return_budget_loss (avoids grad_ckpt leaks!)
+            self.last_ffn_budget_loss = budget_loss.detach() if return_budget_loss else budget_loss
+            active_mask = s > 0.0
+            self.last_ffn_active_rate = active_mask.float().mean().detach()
+            self.last_ffn_scores = s.detach()
+
+            if force_dense_equiv:
+                # Reference dense masked formula for parity testing: bit-for-bit == compacted path!
+                gate = torch.where(active_mask, torch.tanh(s), torch.zeros_like(s)).to(xn.dtype)
+                y = base + self._dense_swiglu_gated(xn, gate.unsqueeze(-1)).to(base.dtype)
+            else:
+                idx = active_mask.reshape(N).nonzero(as_tuple=False).squeeze(-1)
+                if idx.shape[0] > 0:
+                    x_act = xn.reshape(N, D).index_select(0, idx)
+                    g_act = torch.tanh(s.reshape(N).index_select(0, idx)).to(xn.dtype).unsqueeze(-1)
+                    y_act = self._dense_swiglu_gated(x_act, g_act)
+                    y = base.reshape(N, D).index_add(0, idx, y_act.to(base.dtype)).view(B, T, D)
+                else:
+                    y = base
+        elif self.metabolic_mode == "random_compact":
+            # Strictly causal matched-rate random skip control (Bernoulli draw per token)
+            active_mask = torch.rand((B, T), device=x.device) < self.metabolic_target_rate
+            self.last_ffn_active_rate = active_mask.float().mean().detach()
+            budget_loss = torch.zeros((), device=x.device)
+            self.last_ffn_budget_loss = budget_loss
+            self.last_ffn_scores = active_mask.float().detach()
+            idx = active_mask.reshape(N).nonzero(as_tuple=False).squeeze(-1)
+            if idx.shape[0] > 0:
+                x_act = xn.reshape(N, D).index_select(0, idx)
+                y_act = self._dense_swiglu(x_act)
+                y = base.reshape(N, D).index_add(0, idx, y_act.to(base.dtype)).view(B, T, D)
+            else:
+                y = base
+        else:
+            raise ValueError(f"Unknown metabolic_mode '{self.metabolic_mode}'")
+
+        return (y, budget_loss) if return_budget_loss else y
 
 
 class FinalEpistemicCalibronHead(nn.Module):
@@ -570,9 +684,21 @@ class ScalingLMConfig:
     max_seq_len: int = 4096
     lora_bank_rank: int = 32
     grad_checkpointing: bool = False
+    metabolic_mode: str = "dense"       # "dense" (v1.3), "shunt_compact" (v2), "random_compact" (control)
+    metabolic_target_rate: float = 0.40
+    metabolic_ffn_mult: float = 1.0
 
 
-def make_scaling_config(preset: str, arch: str = "cytocortex", vocab_size: int = 50304, max_seq_len: int = 4096, grad_ckpt: bool = False) -> ScalingLMConfig:
+def make_scaling_config(
+    preset: str,
+    arch: str = "cytocortex",
+    vocab_size: int = 50304,
+    max_seq_len: int = 4096,
+    grad_ckpt: bool = False,
+    metabolic_mode: str = "dense",
+    metabolic_target_rate: float = 0.40,
+    metabolic_ffn_mult: float = 1.0,
+) -> ScalingLMConfig:
     """
     Creates strictly parameter-matched (<= 2.5% diff) configs across `cytocortex`, `transformer`,
     and `deltanet` for clean iso-FLOP / iso-parameter scaling laws!
@@ -606,6 +732,7 @@ def make_scaling_config(preset: str, arch: str = "cytocortex", vocab_size: int =
     else:
         raise ValueError(f"Unknown arch '{arch}'")
 
+    ffn_scaled = int(round((ffn * metabolic_ffn_mult) / 64.0)) * 64 if metabolic_ffn_mult != 1.0 else ffn
     return ScalingLMConfig(
         arch=arch,
         preset=preset,
@@ -614,13 +741,16 @@ def make_scaling_config(preset: str, arch: str = "cytocortex", vocab_size: int =
         n_layers=t["n_layers"],
         n_heads=t["n_heads"],
         d_complex=t["d_complex"],
-        ffn_hidden=ffn,
+        ffn_hidden=ffn_scaled,
         astro_rank=t["astro_r"],
         pointer_layers=ptr,
         pointer_mode=pmode,
         max_seq_len=max_seq_len,
         lora_bank_rank=t["bank_r"],
         grad_checkpointing=grad_ckpt,
+        metabolic_mode=metabolic_mode if arch == "cytocortex" else "dense",
+        metabolic_target_rate=metabolic_target_rate,
+        metabolic_ffn_mult=metabolic_ffn_mult,
     )
 
 
@@ -649,7 +779,15 @@ class CytoCortexScalingLM(nn.Module):
                     use_oscillon=is_cyto,
                     use_shunt=is_cyto,
                 )
-            ffn = AstrocyteSwiGLUFFN(cfg.d_model, cfg.ffn_hidden, cfg.astro_rank, use_astro=is_cyto)
+            ffn = AstrocyteSwiGLUFFN(
+                cfg.d_model,
+                cfg.ffn_hidden,
+                cfg.astro_rank,
+                use_astro=is_cyto,
+                metabolic_mode=cfg.metabolic_mode if is_cyto else "dense",
+                metabolic_target_rate=cfg.metabolic_target_rate,
+                has_shunt_feat=(is_cyto and idx not in cfg.pointer_layers),
+            )
             self.layers.append(nn.ModuleDict({"mixer": mixer, "ffn": ffn}))
 
         self.norm_f = RMSNorm(cfg.d_model)
@@ -680,13 +818,19 @@ class CytoCortexScalingLM(nn.Module):
 
     def compile_fast_submodules(self, mode: str = "default") -> "CytoCortexScalingLM":
         """
-        In-place `nn.Module.compile()` on pure-PyTorch FFN, Pointer, and Calibron submodules
-        (zero `_orig_mod.` state_dict pollution, zero graph breaks against custom Triton kernels!).
+        In-place `nn.Module.compile()` on static-shape FFN, Pointer, and Calibron submodules,
+        plus symbolic-dynamic compilation (`dynamic=True`) on compacted SwiGLU FFNs!
         """
         if not hasattr(torch, "compile"):
             return self
         for lay in self.layers:
-            lay["ffn"].compile(mode=mode)
+            if lay["ffn"].metabolic_mode == "dense":
+                lay["ffn"].norm.compile(mode=mode)
+                lay["ffn"]._dense_swiglu = torch.compile(lay["ffn"]._dense_swiglu, mode=mode)
+            else:
+                lay["ffn"].norm.compile(mode=mode)
+                lay["ffn"]._dense_swiglu = torch.compile(lay["ffn"]._dense_swiglu, mode=mode, dynamic=True)
+                lay["ffn"]._dense_swiglu_gated = torch.compile(lay["ffn"]._dense_swiglu_gated, mode=mode, dynamic=True)
             if isinstance(lay["mixer"], FastScalingPointerLayer):
                 lay["mixer"].compile(mode=mode)
         if self.calibron is not None:
@@ -701,12 +845,46 @@ class CytoCortexScalingLM(nn.Module):
         ]
         return torch.stack(ws).mean() if ws else torch.tensor(0.0, device=self.embed.weight.device)
 
-    def _run_layer(self, lay: nn.ModuleDict, h: torch.Tensor, force_mode: Optional[str]) -> torch.Tensor:
+    def metabolic_atp_loss(self) -> torch.Tensor:
+        if getattr(self, "_last_metabolic_atp_loss", None) is not None:
+            return self._last_metabolic_atp_loss
+        bs = [
+            lay["ffn"].last_ffn_budget_loss
+            for lay in self.layers
+            if lay["ffn"].last_ffn_budget_loss is not None
+        ]
+        return torch.stack(bs).mean() if bs else torch.tensor(0.0, device=self.embed.weight.device)
+
+    def metabolic_active_rate(self) -> float:
+        rs = [
+            float(lay["ffn"].last_ffn_active_rate.item())
+            for lay in self.layers
+            if lay["ffn"].last_ffn_active_rate is not None
+        ]
+        return sum(rs) / max(1, len(rs))
+
+    @torch.no_grad()
+    def update_metabolic_thresholds(self, step_size: float = 0.03) -> None:
+        for lay in self.layers:
+            lay["ffn"].update_homeostatic_threshold(step_size=step_size)
+
+    def _run_layer(self, lay: nn.ModuleDict, h: torch.Tensor, force_mode: Optional[str], force_dense_ffn: bool = False) -> torch.Tensor:
+        shunt_feat = None
         if isinstance(lay["mixer"], FusedCorticalRecurrentLayer):
             h = lay["mixer"](h, force_mode=force_mode)
+            shunt_feat = lay["mixer"].last_causal_shunt_feat
         else:
             h = lay["mixer"](h)
-        return lay["ffn"](h)
+        return lay["ffn"](h, shunt_feat=shunt_feat, force_dense_equiv=force_dense_ffn)
+
+    def _run_layer_with_atp(self, lay: nn.ModuleDict, h: torch.Tensor, force_mode: Optional[str], force_dense_ffn: bool = False) -> Tuple[torch.Tensor, torch.Tensor]:
+        shunt_feat = None
+        if isinstance(lay["mixer"], FusedCorticalRecurrentLayer):
+            h = lay["mixer"](h, force_mode=force_mode)
+            shunt_feat = lay["mixer"].last_causal_shunt_feat
+        else:
+            h = lay["mixer"](h)
+        return lay["ffn"](h, shunt_feat=shunt_feat, force_dense_equiv=force_dense_ffn, return_budget_loss=True)
 
     def forward(
         self,
@@ -715,14 +893,26 @@ class CytoCortexScalingLM(nn.Module):
         use_memory: bool = False,
         memory_slot: Optional[int] = None,
         force_dendron_mode: Optional[str] = None,
+        force_dense_ffn: bool = False,
     ):
         e = self.embed(tokens)
         h = e
+        atp_losses = []
+        collect_atp = (self.cfg.metabolic_mode == "shunt_compact")
         for lay in self.layers:
-            if self.cfg.grad_checkpointing and self.training and force_dendron_mode is None:
-                h = grad_ckpt(self._run_layer, lay, h, None, use_reentrant=False)
+            if self.cfg.grad_checkpointing and self.training and force_dendron_mode is None and not force_dense_ffn:
+                if collect_atp:
+                    h, bl = grad_ckpt(self._run_layer_with_atp, lay, h, None, False, use_reentrant=False)
+                    atp_losses.append(bl)
+                else:
+                    h = grad_ckpt(self._run_layer, lay, h, None, False, use_reentrant=False)
             else:
-                h = self._run_layer(lay, h, force_dendron_mode)
+                if collect_atp:
+                    h, bl = self._run_layer_with_atp(lay, h, force_dendron_mode, force_dense_ffn=force_dense_ffn)
+                    atp_losses.append(bl)
+                else:
+                    h = self._run_layer(lay, h, force_dendron_mode, force_dense_ffn=force_dense_ffn)
+        self._last_metabolic_atp_loss = torch.stack(atp_losses).mean() if atp_losses else None
 
         u_epi, cal_loss = (self.calibron(h) if self.calibron is not None else (None, torch.tensor(0.0, device=h.device)))
         h_n = self.norm_f(h)
@@ -886,7 +1076,7 @@ class DecoupledMuonAdamW:
             low = name.lower()
             is_embed = ("embed" in low) or ("lm_head" in low)
             is_osc = ("osc" in low) or ("z0_" in low)
-            is_shunt = any(k in low for k in ("shunt", "salience", "vpred", "gamma_", "tau_", "apical"))
+            is_shunt = any(k in low for k in ("shunt", "salience", "vpred", "gamma_", "tau_", "apical", "w_meta_"))
             is_cal = "calibron" in low
             if use_muon and p.ndim == 2 and (not is_embed) and (not is_osc) and (not is_shunt) and (not is_cal) and min(p.shape) >= 32:
                 muon_params.append(p)

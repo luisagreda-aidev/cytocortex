@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "active_rate_tested": 0.291,
+  "ffn_compacted_vs_dense_fwd_err": 2.384185791015625e-07,
+  "ffn_compacted_vs_dense_bwd_err": 7.62939453125e-06,
+  "full4L_compacted_vs_dense_fwd_err": 5.036592483520508e-06,
+  "full4L_compacted_vs_dense_bwd_err": 2.621673047542572e-07,
+  "strict_causality_err": 0.0,
+  "grad_ckpt_err": 0.0,
+  "unused_params": 0,
+  "tau_homeo_updated": true
+}
